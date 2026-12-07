@@ -1,11 +1,11 @@
-// 3DS-style home screen. Content lives in index.html (#plain); this file turns it into channels + low-poly 3D models.
+// Desk + 3DS home screen. Content lives in index.html (#plain); this file turns it into channels + low-poly 3D models.
 import * as THREE from 'three';
+import { createDesk } from './desk.js';
 
 const $ = s => document.querySelector(s);
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const canvas = $('#gl'), info = $('#info'), top = $('#top'), gridEl = $('#grid'), bottom = $('#bottom'), pane = $('#pane');
-const mobile = innerWidth / innerHeight < 1.25;
+const canvas = $('#gl'), info = $('#info'), top = $('#top'), gridEl = $('#grid'), bottom = $('#bottom'), pane = $('#pane'), ui = $('#ui'), pip = $('#pip');
 
 /* ---------- channels (read from the page) ---------- */
 const els = [...document.querySelectorAll('#s-works .proj'), $('#s-about'), $('#s-research'), $('#s-contact')];
@@ -16,17 +16,17 @@ const channels = els.map((el, i) => ({
   meta: el.querySelector('.meta')?.textContent || '',
   link: el.querySelector('.links a.btn'),
 }));
-const COLS = mobile ? 4 : 6, ROWS = mobile ? 4 : 3;
 $('#coins').textContent = channels.length;
 
-let sel = -1, sound = false, nIdx = 0, opened = false, tab = 'all', visible = [];
+let COLS = 6, book = false, sel = -1, sound = false, nIdx = 0, opened = false, inDS = false, tab = 'all', visible = [];
+let paused = true, frameKick = () => {}, setModelImpl = () => {}, resizeImpl = () => {};
+let spinStart = -1, appMode = false;
 const notes = ['c', 'g', 'd', 'a'];
 function pluck(i) { if (!sound) return; const a = new Audio(`assets/audio/pizz-${notes[(i ?? nIdx++) % 4]}.mp3`); a.volume = 0.55; a.play().catch(() => {}); }
 function setSound(v) { sound = v; $('#bX').setAttribute('aria-pressed', v); }
 
 /* ---------- plain view toggle ---------- */
-let paused = false, frameKick = () => {}, setModelImpl = () => {};
-function plain(on) { if (on) closePane(); root.classList.toggle('plain-view', on); paused = on; if (on) scrollTo(0, 0); else frameKick(); }
+function plain(on) { if (on) hidePip(true); root.classList.toggle('plain-view', on); if (on) { paused = true; scrollTo(0, 0); } else if (inDS) { paused = false; frameKick(); } }
 $('#bY').addEventListener('click', () => plain(true));
 $('#worldBtn').addEventListener('click', () => plain(false));
 $('#bX').addEventListener('click', () => { setSound(!sound); pluck(); });
@@ -43,18 +43,17 @@ function showInfo() {
 /* ---------- tabs ---------- */
 const ICONS = {
   all: '<path d="M8 1 1 7h2v7h4V10h2v4h4V7h2z"/>',
-  featured: '<path d="m8 1 2 4.5 5 .5-3.8 3.3 1.2 5L8 11.8 3.6 14.300 4.800 9.300 1 6l5-.5z"/>',
+  featured: '<path d="m8 1 2 4.5 5 .5-3.8 3.3 1.2 5L8 11.8 3.6 14.3 4.8 9.3 1 6l5-.5z"/>',
   hacks: '<path d="M9 0 2 9h5l-1 7 8-10H9z"/>',
   tools: '<path d="M11 1a4 4 0 0 0-3.600 5.500L1 13l2 2 6.500-6.400A4 4 0 0 0 15 5l-2.500 2.500L10 6l2.500-2.500A4 4 0 0 0 11 1z"/>',
   me: '<path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM5.500 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM4.500 10h7a3.500 3.500 0 0 1-7 0z"/>',
 };
 const LABEL = { all: 'All', featured: 'Featured', hacks: 'Hackathons', tools: 'Tools', me: 'Me' };
-const tabBtns = {};
-for (const k of Object.keys(ICONS)) {
+const tabBtns = {}, tabKeys = Object.keys(ICONS);
+for (const k of tabKeys) {
   const b = el('button', 'tab'); b.type = 'button'; b.title = b.ariaLabel = LABEL[k]; b.setAttribute('aria-pressed', k === tab);
   b.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[k]}</svg>`; b.addEventListener('click', () => setTab(k)); $('#tabs').append(b); tabBtns[k] = b;
 }
-const tabKeys = Object.keys(ICONS);
 function setTab(k) {
   tab = k; for (const t in tabBtns) tabBtns[t].setAttribute('aria-pressed', t === k);
   visible = channels.filter(c => k === 'all' || c.cat === k); const show = new Set(visible);
@@ -67,10 +66,10 @@ const tiles = [];
 channels.forEach(c => {
   const li = document.createElement('li'), b = el('button', 'tile'); b.type = 'button'; b.style.setProperty('--c', c.color);
   const ph = el('div', 'ph', c.short[0]); b.append(ph, el('span', '', c.short)); li.append(b); gridEl.append(li); c.tile = b; c.ph = ph; c.li = li; tiles.push(b);
-  b.addEventListener('click', () => { if (sel === c.i) openPane(c.i); else select(c.i); });
+  b.addEventListener('click', () => { if (opened) return; if (sel === c.i) openApp(c.i); else select(c.i); });
 });
-gridEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`; gridEl.style.gridTemplateRows = `repeat(${ROWS}, 1fr)`;
 visible = channels.slice();
+function setGrid(cols, rows) { COLS = cols; gridEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`; gridEl.style.gridTemplateRows = `repeat(${rows}, 1fr)`; }
 
 function select(i, focus = false) {
   sel = i; tiles.forEach((t, k) => t.setAttribute('aria-current', k === i));
@@ -84,27 +83,57 @@ function step(dx, dy) {
   if (n >= 0 && n < visible.length) select(visible[n].i, true);
 }
 
-/* ---------- opened state: bottom screen turns into the manual ---------- */
-function openPane(i) {
+/* ---------- launching a channel: the model spins, the screen flashes, the lower screen pops out as a picture-in-picture ---------- */
+function openApp(i) {
+  if (opened || !inDS) return; opened = true; bottom.classList.add('opened'); $('#open').hidden = true; $('#back').hidden = false;
+  const c = channels[i], v = $('#visit'); if (c.link) { v.href = c.link.href; v.textContent = c.link.textContent.trim() || 'Visit'; v.hidden = false; } else v.hidden = true;
+  if (reduce) { appMode = true; showPip(i); return; }
+  spinStart = performance.now(); setTimeout(() => top.classList.add('flash'), 560);
+  setTimeout(() => { spinStart = -1; appMode = true; showPip(i); top.classList.remove('flash'); }, 1000);
+}
+function showPip(i) {
   const c = channels[i]; pane.textContent = '';
   if (c.el.classList.contains('proj')) pane.append(c.el.cloneNode(true)); else [...c.el.children].forEach(k => pane.append(k.cloneNode(true)));
-  opened = true; bottom.classList.add('opened'); pane.hidden = false; pane.scrollTop = 0; pane.focus();
-  $('#back').hidden = false; $('#open').hidden = true;
-  const v = $('#visit'); if (c.link) { v.href = c.link.href; v.textContent = (c.link.textContent.trim() || 'Visit'); v.hidden = false; } else v.hidden = true;
+  $('#pipTitle').textContent = (c.el.dataset.title || c.name).toUpperCase();
+  pip.hidden = false; pane.scrollTop = 0; pane.focus();
+  if (!reduce) { const f = bottom.getBoundingClientRect(), t = pip.getBoundingClientRect();
+    pip.animate([{ transform: `translate(${f.left + f.width / 2 - t.left - t.width / 2}px, ${f.top + f.height / 2 - t.top - t.height / 2}px) scale(${f.width / t.width}, ${f.height / t.height})`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.2,.4,1)' }); }
 }
-function closePane() {
-  if (!opened) return; opened = false; bottom.classList.remove('opened'); pane.hidden = true; $('#back').hidden = true; $('#open').hidden = false; $('#visit').hidden = false; $('#visit').textContent = 'Manual'; $('#visit').href = 'https://github.com/chaseum';
+function hidePip(instant) {
+  if (pip.hidden) { if (opened) closeApp(); return; }
+  const done = () => { pip.hidden = true; closeApp(); };
+  if (instant || reduce) return done();
+  const f = bottom.getBoundingClientRect(), t = pip.getBoundingClientRect();
+  pip.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${f.left + f.width / 2 - t.left - t.width / 2}px, ${f.top + f.height / 2 - t.top - t.height / 2}px) scale(${f.width / t.width}, ${f.height / t.height})`, opacity: 0 }], { duration: 260, easing: 'ease-in' }).onfinish = done;
+}
+function closeApp() {
+  opened = false; appMode = false; spinStart = -1; bottom.classList.remove('opened'); top.classList.remove('flash'); $('#open').hidden = false; $('#back').hidden = true; $('#visit').hidden = true;
   sel >= 0 && tiles[sel].focus({ preventScroll: true });
 }
-$('#back').addEventListener('click', closePane);
-$('#open').addEventListener('click', () => { if (sel >= 0) openPane(sel); else if (visible[0]) select(visible[0].i, true); });
-$('#bA').addEventListener('click', () => { if (!opened) $('#open').click(); });
-$('#bB').addEventListener('click', closePane);
-$('#dLeft').addEventListener('click', () => step(-1, 0)); $('#dRight').addEventListener('click', () => step(1, 0));
-$('#dUp').addEventListener('click', () => step(0, -1)); $('#dDown').addEventListener('click', () => step(0, 1));
+$('#back').addEventListener('click', () => hidePip()); $('#pipClose').addEventListener('click', () => hidePip());
+$('#open').addEventListener('click', () => { if (sel >= 0) openApp(sel); else if (visible[0]) select(visible[0].i, true); });
+
+/* ---------- desk: click the DS, camera drops in, screens boot ---------- */
+let desk = null, first = true;
+function layout(r) {
+  book = r.book; ui.classList.toggle('book', book); ui.style.setProperty('--u', (r.top.w / (book ? 240 : 400)) + 'px');
+  for (const [e, k] of [[top, r.top], [bottom, r.bottom]]) Object.assign(e.style, { left: k.x + 'px', top: k.y + 'px', width: k.w + 'px', height: k.h + 'px' });
+  book ? setGrid(3, 5) : r.top.w < 520 ? setGrid(4, 4) : setGrid(6, 3); resizeImpl();
+}
+for (const s of [top, bottom]) { const f = el('div', 'bootfx'); if (s === top) f.append('CHASE', document.createElement('i')); s.append(f); }
+function boot(r) {
+  ui.hidden = false; ui.classList.remove('booted'); root.classList.add('in-ds'); layout(r);
+  const bar = top.querySelector('.bootfx i'), steps = first ? 10 : 3; let n = 0; first = false;
+  const id = setInterval(() => { bar.style.setProperty('--p', (++n / steps * 100) + '%'); if (n >= steps) { clearInterval(id); ui.classList.add('booted'); paused = false; frameKick(); resizeImpl(); } }, reduce ? 1 : 130);
+}
+function powerOn() { if (!desk || inDS || desk.state !== 'desk') return; inDS = true; desk.enter(boot); }
+function powerOff() { if (!inDS) return; hidePip(true); inDS = false; paused = true; ui.hidden = true; root.classList.remove('in-ds'); desk.leave(); }
+$('#deskHint').addEventListener('click', powerOn); $('#desk').addEventListener('ds-click', powerOn); $('#bDesk').addEventListener('click', powerOff);
+
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || root.classList.contains('plain-view')) return;
-  if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'b' || e.key === 'B') { if (opened) { e.preventDefault(); closePane(); } return; }
+  if (!inDS) { if (e.key === 'Enter' && e.target === document.body) powerOn(); return; }
+  if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'b' || e.key === 'B') { e.preventDefault(); opened ? hidePip() : e.key === 'Escape' && powerOff(); return; }
   if (opened) return;
   const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (k) { e.preventDefault(); step(...k); }
@@ -112,7 +141,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'e' || e.key === 'E') setTab(tabKeys[(tabKeys.indexOf(tab) + 1) % tabKeys.length]);
   else if (e.key === 'x' || e.key === 'X') $('#bX').click();
   else if (e.key === 'y' || e.key === 'Y') $('#bY').click();
-  else if (e.key === 'a' || e.key === 'A') $('#bA').click();
+  else if (e.key === 'a' || e.key === 'A') $('#open').click();
 });
 
 /* clock: 12/9 (Tue) 16:04 */
@@ -121,10 +150,9 @@ showInfo();
 
 /* ---------- three.js ---------- */
 let renderer = null;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' }); if (!renderer.getContext()) renderer = null; } catch { renderer = null; }
-if (!renderer) { root.classList.add('plain-view'); } else init();
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' }); if (!renderer.getContext()) renderer = null; desk = renderer && createDesk($('#desk'), { onLayout: layout }); } catch { renderer = null; desk = null; }
+if (!renderer || !desk) { root.classList.add('plain-view'); } else init();
 $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 1200);
-
 
 function init() {
   const COL = { bg: 0x142018, deep: 0x213327, mid: 0x355241, sage: 0xb5c99a, matcha: 0xcfe1a8, mint: 0xe9f5db, cream: 0xe8e7d3, pink: 0xe6afc2, ink: 0x0b120e, tan: 0xd9c9a0, dark: 0x0f1a13 };
@@ -255,10 +283,12 @@ function init() {
   let cur = null, curKey = -1, next = null, nextKey = -2, grow = 1, spin = 0;
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
-    const W = Math.round(w / (mobile ? 2.2 : 2.6)), H = Math.round(h / (mobile ? 2.2 : 2.6));
-    renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
-    cam.setViewOffset(W, H, 0, H * 0.15, W, H);
+    const W = book ? 240 : 400, H = Math.max(1, Math.round(h / (w / W)));   // render at the DS's own pixel grid
+    renderer.setSize(W, H, false); cam.aspect = W / H;
+    const pr = $('.plate').getBoundingClientRect(), cr = canvas.getBoundingClientRect(), cy = (pr.top + pr.height / 2 - cr.top) / cr.height;
+    cam.zoom = Math.max(.3, (0.8 * pr.height / cr.height) / 0.428); cam.setViewOffset(W, H, 0, (0.5 - cy) * H, W, H); cam.updateProjectionMatrix();
   }
+  resizeImpl = resize;
   new ResizeObserver(resize).observe(canvas); renderer.setClearColor(0x000000, 0);
 
   let last = performance.now(), t = 0, running = false;
@@ -272,15 +302,16 @@ function init() {
       grow = reduce ? 0 : Math.max(0, grow - dt * 6);
       if (grow <= 0) { if (cur) holder.remove(cur); curKey = want; cur = want < 0 ? make(99, MODELS.viola) : make(want); cur.userData.s = cur.scale.x; holder.add(cur); grow = 0; }
     } else grow = Math.min(1, grow + dt * 2.4);
-    if (cur) { const k = reduce ? 1 : (curKey === want ? ease(grow) : grow); cur.scale.setScalar(cur.userData.s * Math.max(.001, k)); }
-    spin += dt * .6; holder.rotation.y = reduce ? -.5 : spin; holder.position.y = .36 + (reduce ? 0 : Math.sin(t * 1.6) * .06);
+    const sp = spinStart >= 0 ? Math.min(1, (now - spinStart) / 1000) : 0, boost = spinStart >= 0 ? 1 + .45 * sp * sp : appMode ? 1.3 : 1;
+    if (cur) { const k = reduce ? 1 : (curKey === want ? ease(grow) : grow); cur.scale.setScalar(cur.userData.s * Math.max(.001, k) * boost); }
+    spin += dt * .6; holder.rotation.y = reduce ? -.5 : spin + sp * sp * Math.PI * 6; holder.position.y = .36 + (reduce ? 0 : Math.sin(t * 1.6) * .06);
     ring.material.opacity = .35 + Math.sin(t * 2) * .1; motes.position.y = 0; const p = motes.geometry.attributes.position; for (let i = 0; i < 50; i++) { let y = p.getY(i) + dt * .25; if (y > 5) y = 0; p.setY(i, y); } p.needsUpdate = true;
     renderer.render(scene, cam); requestAnimationFrame(frame);
   }
   frameKick = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
   document.addEventListener('visibilitychange', () => !document.hidden && frameKick());
   setModelImpl = i => { next = i; };
-  resize(); frameKick();
+  resize();
   window.__home = { select, channels };
 }
 function setModel(i) { setModelImpl(i); }

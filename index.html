@@ -16,9 +16,10 @@
 <body>
   <div id="boot" aria-hidden="true">CHASE<span class="blink">_</span></div>
 
-  <div class="device" id="console">
-    <div class="shell upper">
-      <div class="deco left" aria-hidden="true"><div class="grill"></div><div class="vol"><i></i></div></div>
+  <canvas id="desk" aria-hidden="true"></canvas>
+  <button id="deskHint" type="button">Click the DS to turn it on</button>
+
+  <div id="ui" hidden>
       <section class="screen top" id="top" aria-label="Selected channel" style="--c:#cfe1a8">
         <div class="sbar" aria-hidden="true">
           <svg class="sig" viewBox="0 0 12 10"><rect x="0" y="7" width="2" height="3"/><rect x="3" y="5" width="2" height="5"/><rect x="6" y="3" width="2" height="7"/><rect x="9" y="0" width="2" height="10"/></svg>
@@ -32,36 +33,21 @@
         <div class="bubble" id="info" aria-live="polite"></div>
         <div class="tbar" aria-hidden="true"><span>(Y) Plain view</span><span>Q / E Tabs</span></div>
       </section>
-      <div class="deco right" aria-hidden="true"><div class="grill"></div><div class="slider"><i></i></div></div>
-    </div>
-    <div class="hinge" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="shell lower">
-      <div class="side left">
-        <div class="cpad" aria-hidden="true"></div>
-        <div class="dpad" role="group" aria-label="Move selection">
-          <button id="dUp" aria-label="Up">▲</button><button id="dLeft" aria-label="Left">◀</button><button id="dRight" aria-label="Right">▶</button><button id="dDown" aria-label="Down">▼</button>
-        </div>
+    <section class="screen bottom" id="bottom" aria-label="Channels">
+      <div class="tabs" role="group" aria-label="Categories" id="tabs"></div>
+      <ul class="grid" id="grid"></ul>
+      <div class="obar">
+        <a id="visit" class="man" href="#" hidden>Visit</a>
+        <button id="back" class="open" hidden>Back</button>
+        <button id="open" class="open">Open</button>
       </div>
-      <section class="screen bottom" id="bottom" aria-label="Channels">
-        <div class="tabs" role="group" aria-label="Categories" id="tabs"></div>
-        <ul class="grid" id="grid"></ul>
-        <div class="pane" id="pane" tabindex="-1" hidden></div>
-        <div class="obar">
-          <a id="visit" class="man" href="#" hidden>Visit</a>
-          <button id="back" class="open" hidden>Back</button>
-          <button id="open" class="open">Open</button>
-        </div>
-      </section>
-      <div class="side right">
-        <div class="abxy" role="group" aria-label="Buttons">
-          <button id="bX" class="x" aria-label="Toggle sound" aria-pressed="false">X</button>
-          <button id="bY" class="y" aria-label="Plain view">Y</button>
-          <button id="bA" class="a" aria-label="Open selected">A</button>
-          <button id="bB" class="b" aria-label="Back">B</button>
-        </div>
-        <div class="smh" aria-hidden="true"><i></i><i></i></div>
-      </div>
-      <div class="home" aria-hidden="true"></div>
+    </section>
+    <nav id="bar" aria-label="Controls">
+      <button id="bDesk">◀ Desk</button><button id="bX" aria-pressed="false">Sound</button><button id="bY">Plain view</button>
+    </nav>
+    <div id="pip" role="dialog" aria-modal="true" aria-label="Details" hidden>
+      <div class="pip-head"><span id="pipTitle"></span><button id="pipClose" aria-label="Close">✕</button></div>
+      <div class="pip-body" id="pane" tabindex="-1"></div>
     </div>
   </div>
 
