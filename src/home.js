@@ -1,4 +1,4 @@
-// Desk + 3DS home screen. Content lives in index.html (#plain); this file turns it into channels + low-poly 3D models.
+// Desk + 3DS home screen. Content lives in index.html (#plain); this file turns it into projects + low-poly 3D models.
 import * as THREE from 'three';
 import { createDesk } from './desk.js';
 
@@ -35,7 +35,7 @@ $('#bX').addEventListener('click', () => { setSound(!sound); pluck(); });
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function showInfo() {
   info.textContent = '';
-  if (sel < 0) { info.append(el('h1', '', 'Chase Beeler'), el('p', 'meta', 'CS student · backend · ML · viola'), el('p', 'blurb', 'Pick a channel on the bottom screen.')); return; }
+  if (sel < 0) { info.append(el('h1', '', 'Chase Beeler'), el('p', 'meta', 'CS student · backend · ML · viola'), el('p', 'blurb', 'Pick a project on the bottom screen.')); return; }
   const c = channels[sel];
   info.append(el('h2', '', c.name), el('p', 'meta', c.meta), el('p', 'blurb', c.blurb));
 }
