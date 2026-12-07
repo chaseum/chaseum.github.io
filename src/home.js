@@ -18,7 +18,7 @@ const channels = els.map((el, i) => ({
 }));
 $('#coins').textContent = channels.length;
 
-let COLS = 6, book = false, sel = -1, sound = false, nIdx = 0, opened = false, inDS = false, tab = 'all', visible = [];
+let COLS = 5, sel = -1, sound = false, nIdx = 0, opened = false, inDS = false, tab = 'all', visible = [];
 let paused = true, frameKick = () => {}, setModelImpl = () => {}, resizeImpl = () => {};
 let spinStart = -1, appMode = false;
 const notes = ['c', 'g', 'd', 'a'];
@@ -40,24 +40,24 @@ function showInfo() {
   info.append(el('h2', '', c.name), el('p', 'meta', c.meta), el('p', 'blurb', c.blurb));
 }
 
-/* ---------- tabs ---------- */
+/* ---------- applet row (category filter) ---------- */
 const ICONS = {
-  all: '<path d="M8 1 1 7h2v7h4V10h2v4h4V7h2z"/>',
-  featured: '<path d="m8 1 2 4.5 5 .5-3.8 3.3 1.2 5L8 11.8 3.6 14.3 4.8 9.3 1 6l5-.5z"/>',
-  hacks: '<path d="M9 0 2 9h5l-1 7 8-10H9z"/>',
-  tools: '<path d="M11 1a4 4 0 0 0-3.600 5.500L1 13l2 2 6.500-6.400A4 4 0 0 0 15 5l-2.500 2.500L10 6l2.500-2.500A4 4 0 0 0 11 1z"/>',
-  me: '<path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM5.500 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM4.500 10h7a3.500 3.500 0 0 1-7 0z"/>',
+  all: ['#6fb3e0', '<path d="M8 1 1 7h2v7h4V10h2v4h4V7h2z"/>'],
+  featured: ['#f2b84b', '<path d="m8 1 2 4.5 5 .5-3.8 3.3 1.2 5L8 11.8 3.6 14.3 4.8 9.3 1 6l5-.5z"/>'],
+  hacks: ['#ee7d8b', '<path d="M9 0 2 9h5l-1 7 8-10H9z"/>'],
+  tools: ['#82c36a', '<path d="M11 1a4 4 0 0 0-3.600 5.500L1 13l2 2 6.500-6.400A4 4 0 0 0 15 5l-2.500 2.500L10 6l2.500-2.500A4 4 0 0 0 11 1z"/>'],
+  me: ['#b595e0', '<path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM5.500 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM4.500 10h7a3.500 3.500 0 0 1-7 0z"/>'],
 };
 const LABEL = { all: 'All', featured: 'Featured', hacks: 'Hackathons', tools: 'Tools', me: 'Me' };
 const tabBtns = {}, tabKeys = Object.keys(ICONS);
 for (const k of tabKeys) {
-  const b = el('button', 'tab'); b.type = 'button'; b.title = b.ariaLabel = LABEL[k]; b.setAttribute('aria-pressed', k === tab);
-  b.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[k]}</svg>`; b.addEventListener('click', () => setTab(k)); $('#tabs').append(b); tabBtns[k] = b;
+  const b = el('button', 'applet'); b.type = 'button'; b.title = b.ariaLabel = LABEL[k]; b.style.setProperty('--a', ICONS[k][0]); b.setAttribute('aria-pressed', k === tab);
+  b.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[k][1]}</svg>`; b.addEventListener('click', () => setTab(k)); $('#tabs').append(b); tabBtns[k] = b;
 }
 function setTab(k) {
   tab = k; for (const t in tabBtns) tabBtns[t].setAttribute('aria-pressed', t === k);
   visible = channels.filter(c => k === 'all' || c.cat === k); const show = new Set(visible);
-  channels.forEach(c => { c.li.hidden = !show.has(c); });
+  channels.forEach(c => { c.li.hidden = !show.has(c); }); visible.forEach((c, n) => c.tile.style.setProperty('--i', n));
   sel = -1; tiles.forEach(t => t.setAttribute('aria-current', false)); top.style.setProperty('--c', '#cfe1a8'); showInfo(); setModel(-1);
 }
 
@@ -65,11 +65,10 @@ function setTab(k) {
 const tiles = [];
 channels.forEach(c => {
   const li = document.createElement('li'), b = el('button', 'tile'); b.type = 'button'; b.style.setProperty('--c', c.color);
-  const ph = el('div', 'ph', c.short[0]); b.append(ph, el('span', '', c.short)); li.append(b); gridEl.append(li); c.tile = b; c.ph = ph; c.li = li; tiles.push(b);
+  b.style.setProperty('--i', c.i); b.setAttribute('aria-label', c.name); const ph = el('div', 'ph', c.short[0]); b.append(ph, el('span', '', c.short)); li.append(b); gridEl.append(li); c.tile = b; c.ph = ph; c.li = li; tiles.push(b);
   b.addEventListener('click', () => { if (opened) return; if (sel === c.i) openApp(c.i); else select(c.i); });
 });
 visible = channels.slice();
-function setGrid(cols, rows) { COLS = cols; gridEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`; gridEl.style.gridTemplateRows = `repeat(${rows}, 1fr)`; }
 
 function select(i, focus = false) {
   sel = i; tiles.forEach((t, k) => t.setAttribute('aria-current', k === i));
@@ -83,19 +82,26 @@ function step(dx, dy) {
   if (n >= 0 && n < visible.length) select(visible[n].i, true);
 }
 
-/* ---------- launching a channel: the model spins, the screen flashes, the lower screen pops out as a picture-in-picture ---------- */
-function openApp(i) {
-  if (opened || !inDS) return; opened = true; bottom.classList.add('opened'); $('#open').hidden = true; $('#back').hidden = false;
-  const c = channels[i], v = $('#visit'); if (c.link) { v.href = c.link.href; v.textContent = c.link.textContent.trim() || 'Visit'; v.hidden = false; } else v.hidden = true;
-  if (reduce) { appMode = true; showPip(i); return; }
-  spinStart = performance.now(); setTimeout(() => top.classList.add('flash'), 560);
-  setTimeout(() => { spinStart = -1; appMode = true; showPip(i); top.classList.remove('flash'); }, 1000);
+/* ---------- launching a channel: icon pops, the model spins, screens white out, then the description pops out beside the DS ---------- */
+function openApp(i, quick) {
+  if (opened || !inDS) return; opened = true; bottom.classList.add('opened'); $('#open').hidden = $('#manual').hidden = true; $('#back').hidden = false;
+  if (sel !== i) select(i);
+  if (quick || reduce) { appMode = true; showPip(i); return; }
+  const t = channels[i].tile; t.classList.add('launch'); spinStart = performance.now();
+  setTimeout(() => ui.classList.add('flash'), 520);
+  setTimeout(() => { spinStart = -1; appMode = true; ui.classList.remove('flash'); t.classList.remove('launch'); showPip(i); }, 950);
+}
+function placePip() {
+  const t = top.getBoundingClientRect(), b = bottom.getBoundingClientRect(), right = Math.max(t.right, b.right), space = innerWidth - right - 24;
+  const r = space >= 300 ? { left: right + 40, top: 16, width: Math.min(560, space - 32), height: Math.min(innerHeight - 32, 680) } : { left: 8, top: b.top, width: innerWidth - 16, height: innerHeight - b.top - 8 };
+  for (const k in r) pip.style[k] = r[k] + 'px';
 }
 function showPip(i) {
   const c = channels[i]; pane.textContent = '';
   if (c.el.classList.contains('proj')) pane.append(c.el.cloneNode(true)); else [...c.el.children].forEach(k => pane.append(k.cloneNode(true)));
   $('#pipTitle').textContent = (c.el.dataset.title || c.name).toUpperCase();
-  pip.hidden = false; pane.scrollTop = 0; pane.focus();
+  const v = $('#visit'); if (c.link) { v.href = c.link.href; v.textContent = c.link.textContent.trim() || 'Visit'; v.hidden = false; } else v.hidden = true;
+  placePip(); pip.hidden = false; pane.scrollTop = 0; pane.focus();
   if (!reduce) { const f = bottom.getBoundingClientRect(), t = pip.getBoundingClientRect();
     pip.animate([{ transform: `translate(${f.left + f.width / 2 - t.left - t.width / 2}px, ${f.top + f.height / 2 - t.top - t.height / 2}px) scale(${f.width / t.width}, ${f.height / t.height})`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.2,.4,1)' }); }
 }
@@ -107,24 +113,31 @@ function hidePip(instant) {
   pip.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${f.left + f.width / 2 - t.left - t.width / 2}px, ${f.top + f.height / 2 - t.top - t.height / 2}px) scale(${f.width / t.width}, ${f.height / t.height})`, opacity: 0 }], { duration: 260, easing: 'ease-in' }).onfinish = done;
 }
 function closeApp() {
-  opened = false; appMode = false; spinStart = -1; bottom.classList.remove('opened'); top.classList.remove('flash'); $('#open').hidden = false; $('#back').hidden = true; $('#visit').hidden = true;
+  opened = false; appMode = false; spinStart = -1; bottom.classList.remove('opened'); ui.classList.remove('flash'); channels.forEach(c => c.tile.classList.remove('launch'));
+  $('#open').hidden = $('#manual').hidden = false; $('#back').hidden = true;
   sel >= 0 && tiles[sel].focus({ preventScroll: true });
 }
-$('#back').addEventListener('click', () => hidePip()); $('#pipClose').addEventListener('click', () => hidePip());
+$('#back').addEventListener('click', () => hidePip()); $('#pipClose').addEventListener('click', () => hidePip()); $('#pipBack').addEventListener('click', () => hidePip());
 $('#open').addEventListener('click', () => { if (sel >= 0) openApp(sel); else if (visible[0]) select(visible[0].i, true); });
+$('#manual').addEventListener('click', () => { if (sel >= 0) openApp(sel, true); else if (visible[0]) select(visible[0].i, true); });
+addEventListener('resize', () => { if (!pip.hidden) placePip(); });
 
 /* ---------- desk: click the DS, camera drops in, screens boot ---------- */
 let desk = null, first = true;
 function layout(r) {
-  book = r.book; ui.classList.toggle('book', book); ui.style.setProperty('--u', (r.top.w / (book ? 240 : 400)) + 'px');
+  ui.style.setProperty('--u', (r.top.w / 400) + 'px');
   for (const [e, k] of [[top, r.top], [bottom, r.bottom]]) Object.assign(e.style, { left: k.x + 'px', top: k.y + 'px', width: k.w + 'px', height: k.h + 'px' });
-  book ? setGrid(3, 5) : r.top.w < 520 ? setGrid(4, 4) : setGrid(6, 3); resizeImpl();
+  resizeImpl(); if (!pip.hidden) placePip();
 }
-for (const s of [top, bottom]) { const f = el('div', 'bootfx'); if (s === top) f.append('CHASE', document.createElement('i')); s.append(f); }
+const VIOLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="11" y="1" width="2" height="9"/><circle cx="12" cy="1.8" r="1.6"/><ellipse cx="12" cy="11" rx="4" ry="3.6"/><ellipse cx="12" cy="17.4" rx="5.8" ry="5.4"/><path d="M9.5 15.5l1 3M14.5 15.5l-1 3" stroke="#f6fbef" stroke-width="1" fill="none"/><rect x="10" y="19.5" width="4" height="1" fill="#f6fbef"/></svg>';
+top.append(Object.assign(el('div', 'bootfx'), { innerHTML: `<div class="logo">${VIOLA}<span>Chase Beeler</span></div>` }));
+bottom.append(Object.assign(el('div', 'bootfx'), { innerHTML: '<div class="dots"><i></i><i></i><i></i></div>' }));
 function boot(r) {
-  ui.hidden = false; ui.classList.remove('booted'); root.classList.add('in-ds'); layout(r);
-  const bar = top.querySelector('.bootfx i'), steps = first ? 10 : 3; let n = 0; first = false;
-  const id = setInterval(() => { bar.style.setProperty('--p', (++n / steps * 100) + '%'); if (n >= steps) { clearInterval(id); ui.classList.add('booted'); paused = false; frameKick(); resizeImpl(); } }, reduce ? 1 : 130);
+  ui.hidden = false; ui.classList.remove('booted', 'lit', 'ready', 'flash'); root.classList.add('in-ds'); layout(r);
+  const T = first ? [350, 600, 2300] : [80, 200, 800]; first = false;
+  setTimeout(() => ui.classList.add('flash'), T[0]);          // screens blink white,
+  setTimeout(() => ui.classList.add('lit'), T[0] + 150);      // black becomes the light boot screens with the logo,
+  setTimeout(() => { ui.classList.remove('flash'); ui.classList.add('booted', 'ready'); paused = false; frameKick(); resizeImpl(); }, T[2]); // then HOME fades in and the icons pop in
 }
 function powerOn() { if (!desk || inDS || desk.state !== 'desk') return; inDS = true; desk.enter(boot); }
 function powerOff() { if (!inDS) return; hidePip(true); inDS = false; paused = true; ui.hidden = true; root.classList.remove('in-ds'); desk.leave(); }
@@ -142,6 +155,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'x' || e.key === 'X') $('#bX').click();
   else if (e.key === 'y' || e.key === 'Y') $('#bY').click();
   else if (e.key === 'a' || e.key === 'A') $('#open').click();
+  else if (e.key === 'm' || e.key === 'M') $('#manual').click();
 });
 
 /* clock: 12/9 (Tue) 16:04 */
@@ -272,7 +286,7 @@ function init() {
 
   /* ---------- 3D thumbnails for the grid (rendered once) ---------- */
   const T = 160; renderer.setSize(T, T, false); renderer.setClearColor(0x000000, 0); ped.visible = ring.visible = motes.visible = false; scene.fog = null;
-  const tcam = new THREE.PerspectiveCamera(28, 1, .1, 50); tcam.position.set(1.7, 2.9, 6.3); tcam.lookAt(0, 1.2, 0);
+  const tcam = new THREE.PerspectiveCamera(28, 1, .1, 50); tcam.position.set(1.4, 2.5, 5.2); tcam.lookAt(0, 1.15, 0);
   for (const c of channels) {
     const m = make(c.i); m.rotation.y = -.5; holder.add(m); holder.position.y = 0; renderer.render(scene, tcam);
     const img = new Image(); img.alt = ''; img.src = canvas.toDataURL('image/png'); c.ph.replaceWith(img); holder.remove(m);
@@ -283,10 +297,10 @@ function init() {
   let cur = null, curKey = -1, next = null, nextKey = -2, grow = 1, spin = 0;
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
-    const W = book ? 240 : 400, H = Math.max(1, Math.round(h / (w / W)));   // render at the DS's own pixel grid
+    const W = 400, H = Math.max(1, Math.round(h / (w / W)));   // render at the DS's own pixel grid
     renderer.setSize(W, H, false); cam.aspect = W / H;
     const pr = $('.plate').getBoundingClientRect(), cr = canvas.getBoundingClientRect(), cy = (pr.top + pr.height / 2 - cr.top) / cr.height;
-    cam.zoom = Math.max(.3, (0.8 * pr.height / cr.height) / 0.428); cam.setViewOffset(W, H, 0, (0.5 - cy) * H, W, H); cam.updateProjectionMatrix();
+    cam.zoom = Math.max(.3, (0.95 * pr.height / cr.height) / 0.428); cam.setViewOffset(W, H, 0, (0.5 - cy) * H, W, H); cam.updateProjectionMatrix();
   }
   resizeImpl = resize;
   new ResizeObserver(resize).observe(canvas); renderer.setClearColor(0x000000, 0);

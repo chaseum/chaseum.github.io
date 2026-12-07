@@ -1,6 +1,6 @@
 # chaseum.github.io
 
-Portfolio as a low-poly desk with a 3DS on it. Click the DS and the camera drops onto it, the screens boot, and the home screen lists my projects. Opening one spins its model on the top screen and pops the lower screen out as a picture-in-picture with the write-up. Pixel font (VT323), matcha palette from my Dark Matcha theme.
+Portfolio as a 3DS on a desk. Click the DS and the camera drops into it: the screens power on and show a HOME menu of my projects. Opening one spins its model on the top screen, whites out the screens, and pops the write-up out beside the DS like the 3DS manual. Rounded sans for the 3DS screens, VT323 for everything else, matcha palette from my Dark Matcha theme.
 
 - Content lives in `index.html` (`#plain`). The home screen reads it into channels and detail windows. **Y / PLAIN** (or no WebGL, or no JS) shows it as a normal page.
 - Keyboard: arrows move, **A** opens, **Esc** goes back (and off the DS), **Q / E** switch tabs, **X** toggles sound, **Y** plain view.
