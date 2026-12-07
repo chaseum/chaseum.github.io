@@ -189,8 +189,9 @@ function init() {
     const o = [...half.map(([x, y]) => new THREE.Vector2(x, y)), ...half.slice(1, -1).reverse().map(([x, y]) => new THREE.Vector2(-x, y))];
     const geo = new THREE.ExtrudeGeometry(new THREE.Shape(o), { depth: 0.26, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 1, curveSegments: 1 }); geo.translate(0, 0, -0.13);
     const v = new THREE.Group(); v.scale.setScalar(sc); g.add(v);
-    P(v, geo, COL.sage, 0, 0, 0, 0.05, COL.mid); P(v, box(.15, 1.2, .13), COL.deep, 0, 1.35, 0); P(v, box(.17, 1.55, .05), 0x0e1712, 0, 1.1, .18, 0);
-    P(v, box(.22, .34, .15), COL.deep, 0, 2.08, 0); P(v, ico(.17), COL.pink, 0, 2.3, 0, 0); P(v, box(.3, .05, .12), COL.pink, 0, -.2, .25, 0); P(v, box(.15, .42, .05), 0x0e1712, 0, -.62, .2, 0);
+    const WOOD = 0xa65a2c, DARKW = 0x6a3920, EBONY = 0x17110d; P(v, geo, WOOD, 0, 0, 0, 0.05, DARKW); P(v, box(.15, 1.2, .13), DARKW, 0, 1.35, 0); P(v, box(.17, 1.55, .05), EBONY, 0, 1.1, .18, 0);
+    for (const sx of [-1, 1]) { const f = P(v, box(.045, .3, .02), EBONY, sx * .2, -.05, .2, 0); f.rotation.z = sx * .18; }
+    P(v, box(.22, .34, .15), DARKW, 0, 2.08, 0); for (const sy of [1.98, 2.1]) for (const sx of [-1, 1]) P(v, box(.09, .06, .07), EBONY, sx * .13, sy, 0, 0); P(v, ico(.17), WOOD, 0, 2.3, 0, 0); P(v, box(.3, .05, .12), COL.cream, 0, -.2, .25, 0); P(v, box(.15, .42, .05), EBONY, 0, -.62, .2, 0); P(v, new THREE.SphereGeometry(.16, 6, 4), EBONY, -.28, -.7, .22, 0);
     for (const s of [-.045, -.015, .015, .045]) v.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s * 1.1, -.82, .24), new THREE.Vector3(s, 1.9, .26)]), new THREE.LineBasicMaterial({ color: COL.cream })));
     return v;
   }
@@ -206,6 +207,8 @@ function init() {
       P(g, box(2.2, 1.9, 1.5), COL.tan, 0, 1.15, 0); P(g, box(1.5, 1.3, 1), COL.tan, 0, 1.1, -1.1, .06); B(g, box(1.75, 1.45, .05), COL.dark, 0, 1.25, .78);
       B(g, ico(.28), COL.matcha, 0, 1.55, .82); B(g, cyl(.22, .3, .6, 6), COL.matcha, 0, 1.0, .82); B(g, box(1.4, .05, .02), COL.pink, 0, .68, .82);
       P(g, cyl(.08, .08, .08, 6), COL.pink, .85, .35, .78); P(g, box(2.4, .2, 1.7), COL.mid, 0, .1, 0);
+      P(g, box(1.9, .12, .6), COL.cream, 0, .26, 1.3, 0); B(g, box(1.6, .04, .3), COL.dark, 0, .33, 1.3);
+      for (const [x, y, w] of [[0, 1.25, 1.95], [0, 2.18, 1.95]]) P(g, box(w, .1, 1.62), COL.tan, x, y + (y > 2 ? 0 : -1.2), 0, 0);
     },
     gym: g => {
       P(g, box(2.4, .14, 1.6), COL.mid, 0, .08, 0); for (const [x, z] of [[-.7, -.3], [.1, .3], [.7, -.3]]) P(g, box(.5, .12, .5), COL.dark, x, .22, z, 0); P(g, box(1.4, .1, .12), 0xe0b64a, -.2, .2, .62, 0);

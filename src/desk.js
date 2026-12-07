@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 const TOP = 0.26;                       // height of the shell's top face
 const SCREEN_Y = TOP + 0.04;
-const TOPSCR = { w: 4.0, h: 2.4, z: -1.7 }, BOTSCR = { w: 3.2, h: 2.4, z: 1.7 }; // 1 unit = 100 DS pixels
+const TOPSCR = { w: 4.0, h: 2.4, z: -1.52 }, BOTSCR = { w: 3.2, h: 2.4, z: 1.52 }; // 1 unit = 100 DS pixels
 const FOV = 32, TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85, ...o });
 const ease = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -29,22 +29,22 @@ const PIVOT_Y = 0.13;
 function buildDS() {
   const ds = new THREE.Group(), U = new THREE.Group(), BODY = 0x9fc08f, DARK = 0x0a0f0c, KEY = 0xe3efd8;
   U.position.set(0, PIVOT_Y, 0); ds.add(U);                         // upper shell pivots on the hinge
-  const up = slab(5.9, 3.45, 0.16, [0.6, 0.6, 0.18, 0.18], BODY); up.position.set(0, 0.05 - PIVOT_Y, -1.825); U.add(up);
-  const lo = slab(5.9, 3.45, 0.16, [0.18, 0.18, 0.6, 0.6], BODY); lo.position.z = 1.825; ds.add(lo);
+  const up = slab(5.9, 3.3, 0.16, [0.6, 0.6, 0.18, 0.18], BODY); up.position.set(0, 0.05 - PIVOT_Y, -1.75); U.add(up);
+  const lo = slab(5.9, 3.3, 0.16, [0.18, 0.18, 0.6, 0.6], BODY); lo.position.z = 1.75; ds.add(lo);
   put(ds, new THREE.CylinderGeometry(0.13, 0.13, 5.0, 8).rotateZ(Math.PI / 2), 0x5f7f55, 0, PIVOT_Y, 0);
   for (const sx of [-1, 1]) put(ds, new THREE.CylinderGeometry(0.15, 0.15, 0.5, 8).rotateZ(Math.PI / 2), 0x4c6a45, sx * 2.2, PIVOT_Y, 0);
   const Y = TOP - PIVOT_Y;                                           // upper-shell face height relative to the pivot
   const glass = (g, w, d, z, y) => put(g, new THREE.BoxGeometry(w, 0.03, d), DARK, 0, y + 0.015, z, { mat: { roughness: 0.25, metalness: 0.2 } });
-  glass(U, 4.5, 2.8, TOPSCR.z, Y); glass(ds, 3.45, 2.8, BOTSCR.z, TOP);
+  glass(U, 4.5, 2.7, TOPSCR.z, Y); glass(ds, 3.45, 2.7, BOTSCR.z, TOP);
   const scr = (g, s, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0c140f, roughness: 0.12, emissive: 0x000000 })); m.position.set(0, y + 0.04, s.z); m.receiveShadow = true; g.add(m); return m; };
   const screens = [scr(U, TOPSCR, Y), scr(ds, BOTSCR, TOP)];
   // speaker grills, inner camera, 3D slider
   const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.036, 6).rotateX(-Math.PI / 2), mat(0x3b5636), 2 * 3 * 8), d = new THREE.Object3D(); let n = 0;
-  for (const sx of [-1, 1]) for (let c = 0; c < 3; c++) for (let r = 0; r < 8; r++) { d.position.set(sx * (2.45 + c * 0.15), Y + 0.012, -2.85 + r * 0.14); d.updateMatrix(); dots.setMatrixAt(n++, d.matrix); }
+  for (const sx of [-1, 1]) for (let c = 0; c < 3; c++) for (let r = 0; r < 8; r++) { d.position.set(sx * (2.45 + c * 0.15), Y + 0.012, -2.7 + r * 0.14); d.updateMatrix(); dots.setMatrixAt(n++, d.matrix); }
   U.add(dots);
-  put(U, new THREE.CylinderGeometry(0.06, 0.06, 0.02, 10), DARK, -0.14, Y + 0.01, -3.3); put(U, new THREE.CylinderGeometry(0.06, 0.06, 0.02, 10), DARK, 0.14, Y + 0.01, -3.3);
-  put(U, new THREE.CylinderGeometry(0.03, 0.03, 0.02, 6), 0x9be39b, 0.5, Y + 0.01, -3.3, { mat: { emissive: 0x39a05a } });
-  put(U, new THREE.BoxGeometry(0.07, 0.01, 0.85), 0x4c6a45, 2.62, Y + 0.005, -1.0); put(U, new THREE.BoxGeometry(0.16, 0.05, 0.14), KEY, 2.62, Y + 0.03, -0.8);
+  put(U, new THREE.CylinderGeometry(0.06, 0.06, 0.02, 10), DARK, -0.14, Y + 0.01, -3.15); put(U, new THREE.CylinderGeometry(0.06, 0.06, 0.02, 10), DARK, 0.14, Y + 0.01, -3.15);
+  put(U, new THREE.CylinderGeometry(0.03, 0.03, 0.02, 6), 0x9be39b, 0.5, Y + 0.01, -3.15, { mat: { emissive: 0x39a05a } });
+  put(U, new THREE.BoxGeometry(0.07, 0.01, 0.85), 0x4c6a45, 2.62, Y + 0.005, -0.95); put(U, new THREE.BoxGeometry(0.16, 0.05, 0.14), KEY, 2.62, Y + 0.03, -0.75);
   // circle pad, d-pad, face buttons, start/home/select, power
   put(ds, new THREE.CylinderGeometry(0.38, 0.38, 0.03, 12), 0x587650, -2.2, TOP + 0.015, 1.0);
   put(ds, new THREE.CylinderGeometry(0.28, 0.3, 0.09, 12), 0xdcebd0, -2.2, TOP + 0.06, 1.0);
@@ -52,9 +52,9 @@ function buildDS() {
   put(ds, new THREE.BoxGeometry(0.62, 0.07, 0.2), KEY, -2.2, TOP + 0.035, 2.2); put(ds, new THREE.BoxGeometry(0.2, 0.07, 0.62), KEY, -2.2, TOP + 0.035, 2.2);
   const btn = (x, z, c) => put(ds, new THREE.CylinderGeometry(0.15, 0.15, 0.06, 10), c, x, TOP + 0.03, z);
   btn(2.2, 1.28, 0xf1f8e8); btn(1.93, 1.55, 0xf1f8e8); btn(2.47, 1.55, 0xe6afc2); btn(2.2, 1.82, 0xcfe1a8);
-  for (const [x, w] of [[-0.9, 0.3], [0, 0.5], [0.9, 0.3]]) put(ds, new THREE.CapsuleGeometry(0.07, w, 3, 6).rotateZ(Math.PI / 2), KEY, x, TOP + 0.03, 3.2);
-  put(ds, new THREE.CylinderGeometry(0.09, 0.09, 0.04, 8), 0xc9ddbd, 2.3, TOP + 0.02, 2.75);
-  put(ds, new THREE.CylinderGeometry(0.03, 0.03, 0.02, 6), 0x9be39b, -2.5, TOP + 0.01, 3.2, { mat: { emissive: 0x39a05a } });
+  for (const [x, w] of [[-0.9, 0.3], [0, 0.5], [0.9, 0.3]]) put(ds, new THREE.CapsuleGeometry(0.07, w, 3, 6).rotateZ(Math.PI / 2), KEY, x, TOP + 0.03, 3.1);
+  put(ds, new THREE.CylinderGeometry(0.09, 0.09, 0.04, 8), 0xc9ddbd, 2.3, TOP + 0.02, 2.65);
+  put(ds, new THREE.CylinderGeometry(0.03, 0.03, 0.02, 6), 0x9be39b, -2.5, TOP + 0.01, 3.1, { mat: { emissive: 0x39a05a } });
   return { ds, U, screens };
 }
 
@@ -136,7 +136,7 @@ export function createDesk(canvas, { onLayout }) {
   }
   function zoomPose() {
     // "go into the DS": straight down, framing just the two screens (the DS never turns)
-    const a = cam.aspect, hv = Math.max(2.9 / 0.92, 2.0 / (0.96 * a));
+    const a = cam.aspect, hv = Math.max(2.72 / 0.975, 2.0 / (0.97 * a));
     const pos = new THREE.Vector3(0, hv / TAN + SCREEN_Y, 0); const m = new THREE.Matrix4().lookAt(pos, new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1));
     return { pos, q: new THREE.Quaternion().setFromRotationMatrix(m), x: 0, z: 0, r: 0, e: 0 };
   }

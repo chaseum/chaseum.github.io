@@ -137,3 +137,6 @@ html.plain-view, html.plain-view body, html:not(.js) body, html:not(.js), html.p
 @media (max-aspect-ratio: 5/4) { #bar { top: auto; bottom: 8px; left: 50%; transform: translateX(-50%); flex-direction: row; } }
 #deskHint, #bar button { white-space: nowrap; }
 @media (max-aspect-ratio: 5/4) { #bar button { font-size: 1rem; padding: 0 10px; } #deskHint { font-size: 1.3rem; } }
+
+/* when you're inside the DS, push the desk and the DS body back so the screens are the thing you see */
+#desk { transition: filter .8s; } .in-ds #desk { filter: brightness(.38) saturate(.7); }
