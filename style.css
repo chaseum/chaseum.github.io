@@ -140,3 +140,6 @@ html.plain-view, html.plain-view body, html:not(.js) body, html:not(.js), html.p
 
 /* when you're inside the DS, push the desk and the DS body back so the screens are the thing you see */
 #desk { transition: filter .8s; } .in-ds #desk { filter: brightness(.38) saturate(.7); }
+
+#bar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; line-height: 1; padding-top: 4px; padding-bottom: 0; }
+.in-ds #desk { filter: brightness(.14) saturate(.6); }
