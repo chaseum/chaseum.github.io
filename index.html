@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chase Beeler · Software Engineering Portfolio</title>
+  <meta name="description" content="Chase Beeler is a computer science major going into software engineering. Projects, research and contact info." />
+  <meta name="theme-color" content="#3d5a46" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%233d5a46'/%3E%3Cpath d='M8 1l5 4-2 3 2 3-5 4-5-4 2-3-2-3z' fill='%23cfe1a8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <div id="boot" aria-hidden="true">CHASE<span class="blink">_</span></div>
+
+  <div class="device" id="console">
+    <div class="shell upper">
+      <div class="deco left" aria-hidden="true"><div class="grill"></div><div class="vol"><i></i></div></div>
+      <section class="screen top" id="top" aria-label="Selected channel" style="--c:#cfe1a8">
+        <div class="sbar" aria-hidden="true">
+          <svg class="sig" viewBox="0 0 12 10"><rect x="0" y="7" width="2" height="3"/><rect x="3" y="5" width="2" height="5"/><rect x="6" y="3" width="2" height="7"/><rect x="9" y="0" width="2" height="10"/></svg>
+          <span class="pill">Portfolio</span>
+          <span class="coin"><i></i><b id="coins">13</b></span>
+          <span class="when" id="clock">--/-- --:--</span>
+          <span class="batt"><i></i><i></i><i></i></span>
+        </div>
+        <div class="plate" aria-hidden="true"></div>
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <div class="bubble" id="info" aria-live="polite"></div>
+        <div class="tbar" aria-hidden="true"><span>(Y) Plain view</span><span>Q / E Tabs</span></div>
+      </section>
+      <div class="deco right" aria-hidden="true"><div class="grill"></div><div class="slider"><i></i></div></div>
+    </div>
+    <div class="hinge" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="shell lower">
+      <div class="side left">
+        <div class="cpad" aria-hidden="true"></div>
+        <div class="dpad" role="group" aria-label="Move selection">
+          <button id="dUp" aria-label="Up">▲</button><button id="dLeft" aria-label="Left">◀</button><button id="dRight" aria-label="Right">▶</button><button id="dDown" aria-label="Down">▼</button>
+        </div>
+      </div>
+      <section class="screen bottom" id="bottom" aria-label="Channels">
+        <div class="tabs" role="group" aria-label="Categories" id="tabs"></div>
+        <ul class="grid" id="grid"></ul>
+        <div class="pane" id="pane" tabindex="-1" hidden></div>
+        <div class="obar">
+          <a id="visit" class="man" href="#" hidden>Visit</a>
+          <button id="back" class="open" hidden>Back</button>
+          <button id="open" class="open">Open</button>
+        </div>
+      </section>
+      <div class="side right">
+        <div class="abxy" role="group" aria-label="Buttons">
+          <button id="bX" class="x" aria-label="Toggle sound" aria-pressed="false">X</button>
+          <button id="bY" class="y" aria-label="Plain view">Y</button>
+          <button id="bA" class="a" aria-label="Open selected">A</button>
+          <button id="bB" class="b" aria-label="Back">B</button>
+        </div>
+        <div class="smh" aria-hidden="true"><i></i><i></i></div>
+      </div>
+      <div class="home" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- The content. The home screen reads it into icons and windows; PLAIN VIEW (or no WebGL / no JS) shows it as a normal page. -->
+  <main id="plain">
+    <header class="phead">
+      <h1>CHASE BEELER</h1>
+      <p class="lede">I'm a computer science major going into software engineering. I like picking systems apart and finding the bugs. I'm looking for an internship.</p>
+      <p><button id="worldBtn">▸ OPEN THE HOME SCREEN</button></p>
+    </header>
+
+    <section id="s-works" data-title="PROJECTS">
+      <h2>Projects</h2>
+
+      <article class="proj" data-model="successor" data-cat="featured" data-short="Successor" data-color="#E6AFC2" data-blurb="A game where the AI assistant you train ends up taking your job. All the sound is my viola.">
+        <h3>The Successor</h3>
+        <p class="meta">three.js · Vite · Web Audio · playable</p>
+        <p>My monster for an honors class. You play a developer at 2 a.m. with four bugs due before standup. Press Tab and the AI fixes the bug for you, fast. Fix it yourself and you're slower. Every time you accept its fix it gets bigger, and it only moves when you aren't looking. It never forces you, you pick it every time.</p>
+        <details class="case" open><summary>Case file</summary><dl>
+          <div><dt>Problem</dt><dd>I wanted the fear of AI replacing you to be something the player does. Nothing forces you to press Tab.</dd></div>
+          <div><dt>Built</dt><dd>A 2-3 minute game in a low-poly room that I generate in code. The monitor is a 480×270 canvas shown as a pixelated texture. The AI gets faster each time you accept a fix: it answers after 4.5 s, then 1.9, 0.8, 0.3, and it types faster each time. Its cursor lag shrinks until it's on top of yours. There are two endings.</dd></div>
+          <div><dt>Decisions</dt><dd>Everything is generated in code, so the repo is 3.6 MB and there's no asset pipeline. The sound is real viola recordings, one for each technique, played through one shared reverb and a compressor. I added a console command that jumps to any stage so I could test it.</dd></div>
+          <div><dt>Result</dt><dd>It runs in the browser on GitHub Pages.</dd></div>
+        </dl></details>
+        <p class="links"><a class="btn" href="https://chaseum.github.io/the-successor-monster-at-work/">PLAY IT</a></p>
+      </article>
+
+      <article class="proj" data-model="teraton" data-cat="featured" data-short="Teraton" data-color="#CFE1A8" data-blurb="A fake 1989 terminal for a class presentation. The audience builds a human and the machine can't classify it.">
+        <h3>Teraton SAU-4</h3>
+        <p class="meta">three.js · CSS3DRenderer · Supabase · row-level security</p>
+        <p>Built for a class presentation on Posthuman Teratology. Everyone in the room builds a human on the terminal, and the machine fails to classify what they made. The presenter sees the results live.</p>
+        <details class="case" open><summary>Case file</summary><dl>
+          <div><dt>Problem</dt><dd>My school's network blocks every *.vercel.app site, so I hosted it on GitHub Pages. It also had to work on whatever laptops people brought, and the presenter needed live results.</dd></div>
+          <div><dt>Built</dt><dd>The CRT screen is real HTML placed in a 3D room with CSS3DRenderer, behind a WebGL glass layer. The bodies are generated with marching cubes and cached for each combination, so changing a part takes milliseconds.</dd></div>
+          <div><dt>Backend</dt><dd>Students can only insert rows (Supabase row-level security). Each submission gets an ID made in the browser, so a resend can't be counted twice, and it waits in a localStorage queue until Supabase confirms it. The presenter page reads through a function that returns nothing unless the key's SHA-256 matches the stored hash.</dd></div>
+          <div><dt>Fallbacks</dt><dd>The 3D room measures its own frame rate and lowers the resolution when it's slow. If it's still under 10 fps, or the browser drops WebGL, it switches to a 2D room made from photos, and then to line drawings.</dd></div>
+        </dl></details>
+        <p class="links"><a class="btn" href="https://chaseum.github.io/teraton-posthuman-teratology/">OPEN TERMINAL</a></p>
+      </article>
+
+      <article class="proj" data-model="gym" data-cat="hacks" data-short="Gym&amp;I" data-color="#E8E7D3" data-blurb="A hands-free workout coach. A Raspberry Pi watches you and an iPhone app counts your reps.">
+        <h3>Gym&amp;I</h3>
+        <p class="meta">CodeRed Orion 2026 · Raspberry Pi · SwiftUI · Vercel</p>
+        <p>An iPhone-first coach so you don't need a laptop to work out. The Pi runs the camera and the movement model. The SwiftUI app owns rep counting, workout state and local history. A serverless gateway handles voice, conversation and memory. The wire protocol and exercise catalog are written up in the repo.</p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/gymni-codered">VIEW CODE</a></p>
+      </article>
+
+      <article class="proj" data-model="paws" data-cat="hacks" data-short="PocketPaws" data-color="#F2C9D7" data-blurb="A pet wellness app with an ML service, an API gateway, and web and iOS clients.">
+        <h3>PocketPaws</h3>
+        <p class="meta">TidalHack 2026 · FastAPI · TypeScript · React · SwiftUI</p>
+        <p>A pet wellness prototype with four parts. A FastAPI ML service (/assess, /plan, /chat), a TypeScript gateway that handles auth, the diary and S3 photo uploads, a React web client and a SwiftUI iOS client.</p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/pocketPaws-tidalhack-2026">VIEW CODE</a></p>
+      </article>
+
+      <article class="proj" data-model="shield" data-cat="hacks" data-short="SeKeyity" data-color="#BDEA9B" data-blurb="A cybersecurity check-up for small orgs, with recommendations based on CIS and NIST controls.">
+        <h3>SeKeyity</h3>
+        <p class="meta">HackMISSO 2026 · Next.js · CIS/NIST</p>
+        <p>For nonprofits, student orgs and small businesses. You sign up, fill in a questionnaire, and the API scores it and stores the result. The recommendations come from AI, but it only draws on the CIS and NIST control excerpts I loaded in.</p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/sekeyity-hackMISSO-26">VIEW CODE</a></p>
+      </article>
+
+      <article class="proj" data-model="face" data-cat="tools" data-short="Emotion" data-color="#D9C9A0" data-blurb="Reads facial emotions from a webcam in real time. Labels are smoothed so they don't flicker.">
+        <h3>Emotion Detector</h3>
+        <p class="meta">TensorFlow · OpenCV · MobileNetV2</p>
+        <p>A full training pipeline with two models, a custom CNN and a MobileNetV2 grayscale backbone, plus evaluation scripts. OpenCV's DNN finds the face, and live inference smooths the predictions with hysteresis so the label doesn't jump between emotions every frame.</p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/facial-emotion-detector">VIEW CODE</a></p>
+      </article>
+
+      <article class="proj" data-model="vinyl" data-cat="tools" data-short="Sifter" data-color="#A9C97F" data-blurb="Tells you which of your Spotify playlists a song fits. It only copies songs, never removes them.">
+        <h3>Spotify Playlist Sifter</h3>
+        <p class="meta">PKCE OAuth · token vectors</p>
+        <p>Every playlist you own is treated as a class. Each track becomes a metadata profile (artists, genres, decade, popularity and so on), and the app suggests where songs belong. You review the suggestions before anything is applied.</p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/spotify-playlist-sifter">VIEW CODE</a></p>
+      </article>
+
+      <article class="proj" data-model="ship" data-cat="tools" data-short="Battleship" data-color="#B5C99A" data-blurb="Battleship in Java with AI opponents, online multiplayer and a JavaFX GUI.">
+        <h3>Neo-Retro Battleship</h3>
+        <p class="meta">Java 17 · JavaFX · Maven</p>
+        <p>A custom game engine written in Java, with AI opponents, online multiplayer and a retro-styled JavaFX interface.</p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/Neo-Retro-Battleship">VIEW CODE</a></p>
+      </article>
+
+      <article class="proj" data-model="clip" data-cat="tools" data-short="Code Tips" data-color="#E9F5DB" data-blurb="Clean Code rules packaged as an agent skill, each with a before and after example.">
+        <h3>code-tips-skill</h3>
+        <p class="meta">Agent skill</p>
+        <p>Clean Code principles as a skill an AI coding agent can follow. Every rule comes with an anti-pattern and a fixed version of the same code.</p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/code-tips-skill">VIEW CODE</a></p>
+      </article>
+
+      <article class="proj" data-model="cup" data-cat="tools" data-short="Matcha" data-color="#CFE1A8" data-blurb="The VS Code theme this site's colors come from.">
+        <h3>Dark Matcha</h3>
+        <p class="meta">VS Code theme</p>
+        <p>A warm dark theme with matcha greens, oat-cream text and a little blush pink.</p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/dark-matcha-vscode-extension">VIEW CODE</a></p>
+      </article>
+    </section>
+
+    <section id="s-about" data-title="ABOUT ME" data-name="About Me" data-model="viola" data-cat="me" data-short="About Me" data-color="#CFE1A8" data-meta="Computer science major" data-blurb="My dad is a computer engineer, so I grew up around servers. I play viola.">
+      <h2>About</h2>
+      <p>I'm a computer science major. My dad is a computer engineer, so I grew up around his office full of monitors and servers, and I picked software because I like picking apart systems and finding bugs.</p>
+      <p>I also play viola in orchestra. That's why the monster in The Successor is a viola and everything you hear in the game is one.</p>
+      <h3>What I use most</h3>
+      <p class="chips"><span>Python</span><span>TypeScript</span><span>Java</span><span>three.js</span><span>Postgres / Supabase</span><span>FastAPI</span></p>
+      <h3>Also</h3>
+      <p class="chips dim"><span>Swift / SwiftUI</span><span>React</span><span>Next.js</span><span>TensorFlow</span><span>OpenCV</span><span>Web Audio</span><span>Vite</span></p>
+    </section>
+
+    <section id="s-research" data-title="RESEARCH" data-name="Research" data-model="lab" data-cat="me" data-short="Research" data-color="#E6AFC2" data-meta="EEG · computer vision" data-blurb="EEG in chamber music, and computer vision for people with amblyopia.">
+      <h2>Research</h2>
+      <h3>EEG in chamber music performance</h3>
+      <p>I'm on a research project that uses EEG while musicians play chamber music.</p>
+      <h3>Computer vision for amblyopia</h3>
+      <p>I work in the College of Optometry on computer vision research for people with amblyopia.</p>
+      <p>Both ended up in The Successor. Its electrode crown comes from the EEG project and its face comes from the eye cameras in the lab.</p>
+    </section>
+
+    <section id="s-contact" data-title="CONTACT" data-name="Contact" data-model="mail" data-cat="me" data-short="Contact" data-color="#E6AFC2" data-meta="Open to internships" data-blurb="I'm looking for an internship in backend, platform or ML infrastructure.">
+      <h2>Contact</h2>
+      <p class="big">I'm looking for an internship in backend, platform or ML infrastructure.</p>
+      <p class="links"><a class="btn" href="mailto:chaseloganbeeler@gmail.com">EMAIL ME</a><a class="btn" href="https://github.com/chaseum">GITHUB</a></p>
+    </section>
+  </main>
+
+  <script type="module" src="home.js" onerror="document.documentElement.classList.add('plain-view')"></script>
+</body>
+</html>
