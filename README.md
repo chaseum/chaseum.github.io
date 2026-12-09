@@ -1,6 +1,6 @@
 # chaseum.github.io
 
-Portfolio laid out like the 3DS HOME menu with a Wii-style bar: status row, category applets, a grid of low-poly icons with a cyan cursor, and a readable detail sheet for each project. Matcha accents from my Dark Matcha theme, rounded sans type.
+Portfolio laid out as the two 3DS screens: the top screen shows the selected project (status bar, big icon, name label), the bottom screen is the HOME menu (category applets, icon grid, cursor, Open bar). Details open in a side panel. Colors come from my Dark Matcha VS Code theme.
 
 - Content lives in `index.html` (`#plain`). `src/dash.js` reads it into categories, cards and detail sheets. With no JS the same content shows as a normal page.
 - Keyboard: arrows browse, **Enter** opens, **Q / E** switch category, **Esc** goes back, **H** opens help, **M** mutes.

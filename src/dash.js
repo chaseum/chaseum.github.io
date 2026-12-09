@@ -48,7 +48,7 @@ const TABS = [
   ['me', 'About me', '#8a63c9', G('<circle cx="12" cy="12" r="10"/><circle cx="8.6" cy="10" r="1.5" fill="#fff"/><circle cx="15.4" cy="10" r="1.5" fill="#fff"/><path d="M7.5 14.5c1.2 2.4 7.8 2.4 9 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>')],
 ];
 let tab = 'all', sel = 0, opened = false, icons = null, shown = [], tiles = [];
-const cols = () => (innerWidth < 700 ? 4 : 5);
+const portrait = () => innerWidth < 700 || innerWidth < innerHeight, cols = () => (portrait() ? 4 : 5);
 
 TABS.forEach(([k, label, col, svg]) => { const b = make('button', 'applet'); b.type = 'button'; b.title = b.ariaLabel = label; b.style.setProperty('--c', col); b.innerHTML = svg; b.addEventListener('click', () => setTab(k)); b.dataset.k = k; applets.append(b); });
 
@@ -71,8 +71,13 @@ function build() {
 function select(k, focus = true, quiet = false) {
   if (k < 0 || k >= shown.length) return; if (!quiet && k !== sel) play('snap'); sel = k;
   tiles.forEach((t, i) => { t.classList.toggle('on', i === k); t.tabIndex = i === k ? 0 : -1; });
-  const c = shown[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta;
+  const c = shown[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta; feature(c);
   if (focus) tiles[k].focus({ preventScroll: true });
+}
+function feature(c) {
+  const f = $('#feat'); f.style.setProperty('--c', c.color);
+  if (icons) { const img = new Image(); img.alt = ''; img.src = icons[c.i]; f.replaceChildren(img); } else f.textContent = c.short[0];
+  f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop');
 }
 function setTab(k) {
   if (k === tab) return; tab = k; sel = 0; play('tick');
@@ -99,16 +104,19 @@ function openHelp() {
   [['Arrows', 'Move around'], ['Q / E', 'Switch category'], ['Enter / Open', 'Open the selected project'], ['Esc / Back', 'Close'], ['M', 'Mute sound']].forEach(([k, d]) => { const li = make('li'); li.append(make('b', '', k), d); l.append(li); });
   body.append(l); sheet.replaceChildren(h, body); play('select'); show();
 }
-function show() { opened = true; modal.hidden = false; dash.classList.add('dim'); sheet.scrollTop = 0; sheet.focus(); }
-function close() { if (!opened) return; opened = false; modal.hidden = true; dash.classList.remove('dim'); play('back'); tiles[sel]?.focus({ preventScroll: true }); }
+function show() { opened = true; modal.hidden = false; dash.classList.add('open'); sheet.scrollTop = 0; sheet.focus(); }
+function close() { if (!opened) return; opened = false; modal.hidden = true; dash.classList.remove('open'); play('back'); tiles[sel]?.focus({ preventScroll: true }); }
 modal.addEventListener('click', e => { if (e.target === modal) close(); });
 openBtn.addEventListener('click', openSheet.bind(null, undefined));
 $('#help').addEventListener('click', openHelp);
+const muteBtn = $('#mute'), paintMute = () => { muteBtn.classList.toggle('off', muted); muteBtn.lastChild.textContent = muted ? 'Sound off' : 'Sound on'; };
+function toggleMute() { muted = !muted; localStorage.setItem('mute', muted ? '1' : '0'); paintMute(); if (!muted) { audio(); sfx.select(); } }
+muteBtn.addEventListener('click', toggleMute); paintMute();
 
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
-  if (k === 'm' || k === 'M') { muted = !muted; localStorage.setItem('mute', muted ? '1' : '0'); if (!muted) { audio(); sfx.select(); } return; }
+  if (k === 'm' || k === 'M') { toggleMute(); return; }
   if (opened) { if (k === 'Escape' || k === 'Backspace' || k === 'b' || k === 'B') { e.preventDefault(); close(); } return; }
   const dir = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[k];
   if (dir) { e.preventDefault(); move(...dir); }
