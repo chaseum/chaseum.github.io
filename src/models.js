@@ -117,7 +117,7 @@ export async function renderIcons(channels) {
   scene.add(new THREE.HemisphereLight(0xe9f5db, 0x213327, 1.8));
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.4); sun.position.set(-3, 6, 6); scene.add(sun);
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(1.4, 2.5, 5.2); cam.lookAt(0, 1.15, 0);
-  renderer.setSize(512, 512, false); renderer.setClearColor(0x000000, 0);
+  renderer.setSize(768, 768, false); renderer.setClearColor(0x000000, 0);
   const icon = [], art = [], S = 256;
   for (const c of channels) {
     const m = make(c.i); m.rotation.y = -.5; scene.add(m); renderer.render(scene, cam);

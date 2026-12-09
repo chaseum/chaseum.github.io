@@ -1,6 +1,6 @@
 # chaseum.github.io
 
-Portfolio as the two 3DS screens, in the Dark Matcha palette. The top screen shows the selected item as key art (HUD in the real corners). The bottom screen is the HOME menu: shortcut applets, a row or grid of icons, folders, and a back / Manual / Open bar.
+Portfolio as the two 3DS screens, in the Dark Matcha palette. The top screen is the whole window: key art of the selected item, HUD in the real corners, and the Manual write-up. The bottom screen floats over it picture-in-picture as the HOME menu: shortcut applets, a row or grid of icons, folders, and a back / Manual / Open bar.
 
 - **Open** launches the project (live demo or repo). **Manual** reads the write-up on the top screen with a table of contents on the bottom. Hackathons and Tools are folders.
 - Content lives in `index.html` (`#plain`). `src/dash.js` reads it into icons, folders and manuals. With no JS the same content shows as a normal page.
