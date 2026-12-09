@@ -17,22 +17,25 @@ const top = [byId('s-about'), ...items.filter(c => c.cat === 'featured'), byId('
   folder('Hackathons', items.filter(c => c.cat === 'hacks'), '#E6AFC2'), folder('Tools', items.filter(c => c.cat === 'tools'), '#CFE1A8'), byId('s-contact')];
 
 /* ---------- audio (short UI sounds, unlocked by the first click or key) ---------- */
-const notes = ['c', 'g', 'd', 'a'], bufs = {}; let actx = null, muted = localStorage.getItem('mute') === '1', nIdx = 0;
+let actx = null, muted = localStorage.getItem('mute') === '1';
 function audio() {
-  if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); notes.forEach(n => fetch(`assets/audio/pizz-${n}.mp3`).then(r => r.arrayBuffer()).then(d => actx.decodeAudioData(d)).then(d => { bufs[n] = d; }).catch(() => {})); }
+  if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)();  }
   if (actx.state === 'suspended') actx.resume(); return actx;
 }
-function tone(f, at, dur, vol = 0.1, type = 'sine') {
+/* 3DS HOME-style sounds: tiny soft blips and a gentle marimba-like boot jingle */
+function blip(f0, f1, at, dur, vol, type = 'triangle') {
   const c = audio(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
-  o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.8);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
 }
+function mallet(f, at, dur = 0.6, vol = 0.09) { blip(f, f * 0.998, at, dur, vol, 'sine'); blip(f * 4, f * 4, at, dur * 0.12, vol * 0.4, 'sine'); }
 const sfx = {
-  boot() { [523, 659, 784].forEach((f, k) => tone(f, k * 0.16, 0.9, 0.09)); },
-  tick() { tone(1200, 0, 0.05, 0.05, 'square'); },
-  snap() { const b = bufs[notes[nIdx++ % 4]]; if (!b) return tone(700, 0, 0.08, 0.06, 'triangle'); const c = audio(), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = 0.55; s.connect(g).connect(c.destination); s.start(); },
-  select() { tone(660, 0, 0.12, 0.08, 'triangle'); tone(880, 0.07, 0.14, 0.08, 'triangle'); },
-  back() { tone(520, 0, 0.12, 0.08, 'triangle'); tone(390, 0.07, 0.14, 0.08, 'triangle'); },
+  boot() { [659, 784, 988, 1319].forEach((f, k) => mallet(f, k * 0.12, 0.7)); },
+  tick() { blip(1000, 1000, 0, 0.03, 0.05, 'square'); },
+  snap() { blip(1250, 950, 0, 0.06, 0.07); },
+  select() { blip(700, 1050, 0, 0.09, 0.09); blip(1050, 1400, 0.08, 0.12, 0.08); },
+  back() { blip(900, 560, 0, 0.12, 0.08); },
 };
 const play = k => { if (!muted && actx) sfx[k](); };
 let booted = false;
@@ -72,7 +75,7 @@ function build() {
     listEl.append(li);
   }
   listEl.style.setProperty('--cols', n); $('#edgeL').hidden = $('#edgeR').hidden = view !== 'row';
-  $('#back').classList.toggle('off', !path); $('#vRow').classList.toggle('on', view === 'row'); $('#vGrid').classList.toggle('on', view === 'grid');
+  $('#back').hidden = !path; $('#vRow').classList.toggle('on', view === 'row'); $('#vGrid').classList.toggle('on', view === 'grid');
   select(Math.min(sel, cur.length - 1), false, true);
 }
 const tilesEl = () => [...listEl.querySelectorAll('.tile')];
@@ -80,7 +83,7 @@ function select(k, focus = true, quiet = false) {
   if (k < 0 || k >= cur.length) return; if (!quiet && k !== sel) play('snap'); sel = k;
   tilesEl().forEach((t, i) => { t.classList.toggle('on', i === k); t.tabIndex = i === k ? 0 : -1; });
   bodyEl.style.setProperty('--sel', k); listEl.style.setProperty('--sel', k);
-  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta; bubble.hidden = view !== 'row'; $('#manualBtn').classList.toggle('off', !!c.folder);
+  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta; bubble.hidden = view !== 'row';
   $('#edgeL').classList.toggle('off', k === 0); $('#edgeR').classList.toggle('off', k === cur.length - 1);
   banner(c); if (focus) tilesEl()[k]?.focus({ preventScroll: true });
 }
@@ -101,6 +104,15 @@ function openItem(c = cur[sel]) {
   if (mode !== 'home') return;
   if (c.folder) return enterFolder(c);
   if (!c.link) return openManual(c);
+  askOpen(c);
+}
+const askEl = $('#ask'); let asking = null;
+function askOpen(c) {
+  asking = c; $('#askt').textContent = c.title; $('#askp').textContent = c.blurb || c.meta || ''; $('#askOpen').textContent = c.link.startsWith('mailto') ? 'Email' : 'Open'; askEl.hidden = false; play('select'); $('#askOpen').focus();
+}
+function askClose() { asking = null; askEl.hidden = true; tilesEl()[sel]?.focus({ preventScroll: true }); }
+function launch(c) {
+  askClose();
   const t = tilesEl()[cur.indexOf(c)]; play('select'); t?.classList.add('launch'); topScr.classList.add('flash');
   setTimeout(() => { topScr.classList.remove('flash'); t?.classList.remove('launch'); if (c.link.startsWith('mailto')) location.href = c.link; else window.open(c.link, '_blank', 'noopener'); }, 420);
 }
@@ -125,12 +137,12 @@ function showManual(title, meta, secs) {
   tocEl.replaceChildren(make('p', 'tochead', 'Table of contents'));
   secs.forEach((s, k) => { const sec = make('section'); sec.id = 'sec' + k; if (s.t !== 'Overview' || secs.length > 1) sec.append(make('h3', '', s.t)); s.n.forEach(n => sec.append(n.cloneNode ? n.cloneNode(true) : n)); manualEl.append(sec);
     const b = make('button', 'tocrow', s.t); b.type = 'button'; b.addEventListener('click', () => { play('tick'); manualEl.scrollTo({ top: sec.offsetTop - manualEl.offsetTop - 6, behavior: 'smooth' }); }); tocEl.append(b); });
-  manualEl.scrollTop = 0; bodyEl.hidden = true; tocEl.hidden = false; $('#manualBtn').hidden = true; $('#open').textContent = 'Close'; $('#open').dataset.close = '1'; $('#back').classList.remove('off'); play('select');
+  manualEl.scrollTop = 0; bodyEl.hidden = true; tocEl.hidden = false; $('#back').hidden = false; play('select');
 }
 function openManual(c = cur[sel]) { if (c.folder || mode !== 'home') return; showManual(c.title, c.meta, sectionsOf(c)); }
 function closeManual() {
   mode = 'home'; topScr.classList.remove('reading'); dash.classList.remove('reading'); manualEl.hidden = true; bannerEl.hidden = false; bodyEl.hidden = false; tocEl.hidden = true;
-  $('#manualBtn').hidden = false; $('#open').textContent = 'Open'; delete $('#open').dataset.close; $('#back').classList.toggle('off', !path); play('back'); tilesEl()[sel]?.focus({ preventScroll: true });
+  $('#back').hidden = !path; play('back'); tilesEl()[sel]?.focus({ preventScroll: true });
 }
 function openHelp() {
   if (mode !== 'home') return; const keys = make('ul', 'keys');
@@ -141,8 +153,9 @@ function openHelp() {
 }
 function toggleMute() { muted = !muted; localStorage.setItem('mute', muted ? '1' : '0'); if (!muted) { audio(); sfx.select(); } }
 
-$('#open').addEventListener('click', () => (mode === 'manual' ? closeManual() : openItem()));
-$('#manualBtn').addEventListener('click', () => openManual());
+$('#askOpen').addEventListener('click', () => launch(asking));
+$('#askMore').addEventListener('click', () => { const c = asking; askClose(); openManual(c); });
+$('#askNo').addEventListener('click', () => { play('back'); askClose(); });
 $('#back').addEventListener('click', goBack);
 $('#edgeL').addEventListener('click', () => select(sel - 1)); $('#edgeR').addEventListener('click', () => select(sel + 1));
 
@@ -150,6 +163,7 @@ addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
   if (k === 's' || k === 'S') { toggleMute(); return; }
+  if (asking) { if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); play('back'); askClose(); } else if (k === 'm' || k === 'M') { const c = asking; askClose(); openManual(c); } return; }
   if (mode === 'manual') {
     if (k === 'Escape' || k === 'Backspace' || k === 'b' || k === 'B') { e.preventDefault(); closeManual(); }
     else if (k === 'ArrowDown') { e.preventDefault(); manualEl.scrollBy({ top: 60, behavior: 'smooth' }); } else if (k === 'ArrowUp') { e.preventDefault(); manualEl.scrollBy({ top: -60, behavior: 'smooth' }); }

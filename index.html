@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261211a" />
+  <link rel="stylesheet" href="style.css?v=20261211b" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -38,7 +38,11 @@
           <ul id="list" class="list row"></ul>
         </div>
         <nav id="toc" class="toc" hidden aria-label="Table of contents"></nav>
-        <div class="actions"><button id="back" class="abtn back off" type="button" aria-label="Back">◀</button><button id="manualBtn" class="abtn" type="button">Manual</button><button id="open" class="abtn" type="button">Open</button></div>
+        <button id="back" class="backbtn" type="button" hidden>◀ Back</button>
+        <div id="ask" class="ask" role="dialog" aria-modal="true" aria-labelledby="askt" hidden>
+          <b id="askt"></b><p id="askp"></p>
+          <div class="askbtns"><button id="askOpen" type="button"></button><button id="askMore" type="button">Read more</button><button id="askNo" type="button">Cancel</button></div>
+        </div>
       </section>
     </div>
   </div>
@@ -164,6 +168,6 @@
     </section>
   </main>
 
-  <script type="module" src="app.js?v=20261211a" onerror="document.documentElement.classList.add('plain-view')"></script>
+  <script type="module" src="app.js?v=20261211b" onerror="document.documentElement.classList.add('plain-view')"></script>
 </body>
 </html>
