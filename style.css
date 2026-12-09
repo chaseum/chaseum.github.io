@@ -28,11 +28,14 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 .case dl { margin: .4rem 0 0; display: grid; gap: .6rem; } .case dl div { display: grid; grid-template-columns: 6rem 1fr; gap: .8rem; } .case dt { color: var(--pink); font-weight: 800; } .case dd { margin: 0; }
 
 /* ============ the dashboard: the two 3DS screens, in the Dark Matcha palette ============ */
-#boot { position: fixed; inset: 0; z-index: 50; background: var(--cream); color: var(--ink); display: grid; place-items: center; transition: opacity .9s; } #boot.done { opacity: 0; pointer-events: none; } html:not(.js) #boot { display: none; }
-#boot .bw { display: grid; justify-items: center; gap: 14px; animation: bootin .9s ease-out both; } @keyframes bootin { from { opacity: 0; transform: scale(.94); } }
-#boot b { font: 900 clamp(40px, 9vw, 110px)/1 var(--sans); letter-spacing: -.02em; } #boot span { font: 800 clamp(13px, 1.6vw, 20px) var(--sans); color: var(--mid); }
-#boot .bar { width: clamp(140px, 22vw, 300px); height: 8px; margin-top: 18px; border-radius: 8px; background: rgba(11,18,14,.15); overflow: hidden; } #boot .bar u { display: block; height: 100%; width: 100%; border-radius: 8px; background: var(--mid); transform-origin: left; animation: bootbar 1.7s ease-in-out both; } @keyframes bootbar { from { transform: scaleX(.05); } }
-@media (prefers-reduced-motion: reduce) { #boot .bw, #boot .bar u { animation: none; } }
+/* boot: black, then the logo lights up with a sweep of light, then HOME zooms in */
+#boot { position: fixed; inset: 0; z-index: 50; background: #000; color: var(--ink); display: grid; place-items: center; transition: opacity .8s; animation: bootbg 3s steps(1, end) both; } #boot.done { opacity: 0; pointer-events: none; } html:not(.js) #boot { display: none; }
+@keyframes bootbg { 0% { background: #000; } 16% { background: var(--cream); } }
+#boot .bw { display: grid; justify-items: center; gap: 14px; opacity: 0; animation: bootin 1s .55s ease-out forwards; } @keyframes bootin { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+#boot b { font: 900 clamp(40px, 9vw, 110px)/1 var(--sans); letter-spacing: -.02em; background: linear-gradient(100deg, var(--ink) 40%, #fff 50%, var(--ink) 60%) 130% 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: glint 1.2s 1.3s ease-in-out forwards; text-shadow: none; filter: drop-shadow(0 3px 0 rgba(11,18,14,.18)); } @keyframes glint { to { background-position: -30% 0; } }
+#boot span { font: 800 clamp(13px, 1.6vw, 20px) var(--sans); color: var(--mid); }
+#dash.in { animation: homein .9s ease-out; } @keyframes homein { from { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { #boot, #boot .bw, #boot b, #dash.in { animation: none; } #boot { background: var(--cream); } #boot .bw { opacity: 1; } #boot b { background: none; color: var(--ink); } }
 #dash { --t: min(calc(100vh / 260), calc(100vw / 440)); --p: calc(min(41vw, 66vh * 1.3333) / 330); position: fixed; inset: 0; overflow: hidden; opacity: 0; transition: opacity .9s; color: var(--cream); background: var(--bg); } #dash.in { opacity: 1; } #dash[hidden] { display: none; }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { #dash { --t: calc(100vw / 330); --p: calc(96vw / 330); } }
 .rig { display: contents; }
