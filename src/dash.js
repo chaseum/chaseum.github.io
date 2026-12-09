@@ -34,12 +34,23 @@ const sfx = {
   boot() { [659, 784, 988, 1319].forEach((f, k) => mallet(f, k * 0.12, 0.7)); },
   tick() { blip(1000, 1000, 0, 0.03, 0.05, 'square'); },
   snap() { blip(1250, 950, 0, 0.06, 0.07); },
-  select() { blip(700, 1050, 0, 0.09, 0.09); blip(1050, 1400, 0.08, 0.12, 0.08); },
+  select() { blip(700, 1050, 0, 0.09, 0.09); blip(1050, 1400, 0.08, 0.12, 0.08); mallet(1568, 0.17, 0.5, 0.05); },
   back() { blip(900, 560, 0, 0.12, 0.08); },
 };
+/* ambient background music: a quiet looping marimba phrase, like the HOME menu's track */
+const chords = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 392]], BAR = 3.2;
+let musicTimer = null, bar = 0;
+function playBar() {
+  const ch = chords[bar++ % 4], s = BAR / 8;
+  [0, 1, 2, 3, 2, 3, 1, 2].forEach((n, k) => mallet(ch[n] * 2, k * s, 0.9, 0.022));
+  blip(ch[0] / 2, ch[0] / 2, 0, 1.6, 0.05, 'sine'); blip(ch[2] / 2, ch[2] / 2, BAR / 2, 1.4, 0.04, 'sine');
+}
+function startMusic() { if (musicTimer || muted || !actx) return; playBar(); musicTimer = setInterval(playBar, BAR * 1000); }
+function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
+document.addEventListener('visibilitychange', () => (document.hidden ? stopMusic() : startMusic()));
 const play = k => { if (!muted && actx) sfx[k](); };
 let booted = false;
-function firstGesture() { if (booted) return; booted = true; if (!muted) { audio(); sfx.boot(); } }
+function firstGesture() { if (booted) return; booted = true; if (!muted) { audio(); sfx.boot(); setTimeout(startMusic, 900); } }
 addEventListener('pointerdown', firstGesture, { once: true }); addEventListener('keydown', firstGesture, { once: true });
 
 /* ---------- the two screens ---------- */
@@ -83,6 +94,7 @@ function select(k, focus = true, quiet = false) {
   if (k < 0 || k >= cur.length) return; if (!quiet && k !== sel) play('snap'); sel = k;
   tilesEl().forEach((t, i) => { t.classList.toggle('on', i === k); t.tabIndex = i === k ? 0 : -1; });
   bodyEl.style.setProperty('--sel', k); listEl.style.setProperty('--sel', k);
+  if (!quiet) { bubble.classList.remove('swing'); void bubble.offsetWidth; bubble.classList.add('swing'); }
   const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta; bubble.hidden = false; bodyEl.classList.toggle('gridv', view === 'grid');
   $('#edgeL').classList.toggle('off', k === 0); $('#edgeR').classList.toggle('off', k === cur.length - 1);
   banner(c); if (focus) tilesEl()[k]?.focus({ preventScroll: true });
@@ -151,7 +163,7 @@ function openHelp() {
   const w = make('div'); w.append(snd);
   showManual('Settings and help', '', [{ t: 'Controls', n: [keys] }, { t: 'Sound', n: [w] }]);
 }
-function toggleMute() { muted = !muted; localStorage.setItem('mute', muted ? '1' : '0'); if (!muted) { audio(); sfx.select(); } }
+function toggleMute() { muted = !muted; localStorage.setItem('mute', muted ? '1' : '0'); if (!muted) { audio(); sfx.select(); startMusic(); } else stopMusic(); }
 
 $('#askOpen').addEventListener('click', () => launch(asking));
 $('#askMore').addEventListener('click', () => { const c = asking; askClose(); openManual(c); });
@@ -177,6 +189,7 @@ addEventListener('keydown', e => {
   else if (k === 'Escape' || k === 'Backspace' || k === 'b' || k === 'B') { e.preventDefault(); goBack(); }
   else if (k === '?' || k === 'h' || k === 'H') openHelp();
 });
+addEventListener('pointermove', e => { topScr.style.setProperty('--px', ((e.clientX / innerWidth - 0.5) * 2).toFixed(3)); topScr.style.setProperty('--py', ((e.clientY / innerHeight - 0.5) * 2).toFixed(3)); });
 let lastCols = gcols(); addEventListener('resize', () => { if (gcols() !== lastCols) { lastCols = gcols(); build(); } });
 
 /* HUD: clock top-centre, date bottom-right, play coins bottom-left */

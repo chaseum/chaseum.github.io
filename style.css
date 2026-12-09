@@ -120,3 +120,29 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 @keyframes tspin { from { transform: perspective(500px) rotateY(0); } 55% { transform: perspective(500px) rotateY(200deg) scale(1.08); } to { transform: perspective(500px) rotateY(360deg); } }
 .tile:hover > img, .tile:hover > .mini, .tile.on > img, .tile.on > .mini { animation: tspin .65s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .tile:hover > img, .tile:hover > .mini, .tile.on > img, .tile.on > .mini { animation: none; } }
+
+/* ===== 3DS HOME feel: light glossy bottom screen, gel buttons, hop/swing/drop motion, top-screen parallax ===== */
+.bottom { background: #dfe8cc; }
+.bottom .wall { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect x='8' y='8' width='80' height='80' rx='20' fill='%23355241' fill-opacity='.09'/%3E%3C/svg%3E") 0 0 / calc(var(--u) * 34) calc(var(--u) * 34), linear-gradient(180deg, #eef4de, #cddcb1); }
+.strip { background: linear-gradient(#3d5d49, #223a2b); border-bottom: calc(var(--u) * 2) solid #142018; box-shadow: 0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(0,0,0,.3); padding-bottom: calc(var(--u) * 6); position: relative; z-index: 3; }
+.applet, .vbtn { background: linear-gradient(#5d826a 0, #3a5a46 48%, #2b4636 50%, #355241 100%); border-color: #a9c7a9; box-shadow: inset 0 calc(var(--u) * 1) 0 rgba(255,255,255,.45), 0 calc(var(--u) * 1.5) 0 rgba(0,0,0,.35); }
+.applet:hover, .vbtn:hover { background: linear-gradient(#78a085 0, #4a7059 48%, #3a5a46 50%, #456a54 100%); }
+.vbtn.on { background: linear-gradient(#e9f5db, #b5c99a); border-color: #fff; } .vbtn.on i { background: #355241; }
+.ghost { background: rgba(53,82,65,.12); box-shadow: inset 0 2px 5px rgba(53,82,65,.25); }
+.bubble { border: calc(var(--u) * 1.5) solid #b5c99a; box-shadow: 0 calc(var(--u) * 2) 0 rgba(53,82,65,.4); } .bubble::after { filter: drop-shadow(0 calc(var(--u) * 1) 0 #b5c99a); }
+.tile { border-color: #fff; box-shadow: 0 calc(var(--u) * 2.5) 0 rgba(30,50,38,.4), 0 0 0 calc(var(--u) * 1) rgba(53,82,65,.35); }
+.tile::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.6) 0, rgba(255,255,255,.18) 46%, rgba(255,255,255,0) 47%); }
+.tile.on::after { --b: linear-gradient(#355241, #355241); }
+.backbtn { border: calc(var(--u) * 1.5) solid #b5c99a; } .tochead { color: #355241; }
+.tile.on:not(.launch) { opacity: 1; animation: hop 1.1s ease-in-out infinite; }
+@keyframes hop { 0%, 100% { transform: scale(1.06) translateY(0); } 50% { transform: scale(1.06) translateY(calc(var(--u) * -3)); } }
+.bubble.swing { animation: swing .55s cubic-bezier(.3,1.4,.5,1); transform-origin: 50% 0; } @keyframes swing { from { rotate: -5deg; } 45% { rotate: 2.5deg; } to { rotate: 0deg; } }
+.logo { animation: drop .55s cubic-bezier(.3,1.5,.5,1) both; } @keyframes drop { from { opacity: 0; transform: translateY(calc(var(--u) * -14)); } }
+.list.grid, .list.row { animation: slidein .35s ease-out; } @keyframes slidein { from { opacity: 0; transform: translateX(calc(var(--u) * 14)); } }
+/* stereoscopic-style depth on the top screen: layers shift against each other with the pointer */
+.top .wall { translate: calc(var(--px, 0) * var(--u) * -3) calc(var(--py, 0) * var(--u) * -2); scale: 1.06; }
+.glow { translate: calc(var(--px, 0) * var(--u) * -6) calc(var(--py, 0) * var(--u) * -4); }
+.banner .art, .collage { translate: calc(var(--px, 0) * var(--u) * 9) calc(var(--py, 0) * var(--u) * 5); transition: translate .2s ease-out; }
+.logo { translate: calc(var(--px, 0) * var(--u) * -4) calc(var(--py, 0) * var(--u) * -3); transition: translate .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .top .wall, .glow, .banner .art, .collage, .logo { translate: none; } .tile.on:not(.launch) { animation: none; } }
+.tocrow { background: #fff; color: var(--ink); border-color: #b5c99a; box-shadow: 0 calc(var(--u) * 1.5) 0 rgba(53,82,65,.3); } .tocrow:hover { background: var(--mint); color: var(--ink); border-color: var(--mid); }
