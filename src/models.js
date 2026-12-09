@@ -1,7 +1,8 @@
 // Renders each project's low-poly model once, returns one PNG data URL per channel (null if WebGL is unavailable).
 import * as THREE from 'three';
 
-export function renderIcons(channels, size = 256) {
+export async function renderIcons(channels) {
+  try { await document.fonts.load('900 40px Nunito'); } catch {}
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true }); if (!renderer.getContext()) return null; } catch { return null; }
   const COL = { bg: 0x142018, deep: 0x213327, mid: 0x355241, sage: 0xb5c99a, matcha: 0xcfe1a8, mint: 0xe9f5db, cream: 0xe8e7d3, pink: 0xe6afc2, ink: 0x0b120e, tan: 0xd9c9a0, dark: 0x0f1a13 };
@@ -116,8 +117,18 @@ export function renderIcons(channels, size = 256) {
   scene.add(new THREE.HemisphereLight(0xe9f5db, 0x213327, 1.8));
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.4); sun.position.set(-3, 6, 6); scene.add(sun);
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(1.4, 2.5, 5.2); cam.lookAt(0, 1.15, 0);
-  renderer.setSize(size, size, false); renderer.setClearColor(0x000000, 0);
-  const out = channels.map(c => { const m = make(c.i); m.rotation.y = -.5; scene.add(m); renderer.render(scene, cam); const url = renderer.domElement.toDataURL('image/png'); scene.remove(m); return url; });
+  renderer.setSize(512, 512, false); renderer.setClearColor(0x000000, 0);
+  const icon = [], art = [], S = 256;
+  for (const c of channels) {
+    const m = make(c.i); m.rotation.y = -.5; scene.add(m); renderer.render(scene, cam);
+    art.push(renderer.domElement.toDataURL('image/png'));
+    // game-icon style: model on top, short title underneath
+    const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
+    g.drawImage(renderer.domElement, 26, 2, 204, 204);
+    let fs = 44; g.font = `900 ${fs}px Nunito, system-ui, sans-serif`; while (g.measureText(c.short).width > S - 24 && fs > 20) { fs -= 2; g.font = `900 ${fs}px Nunito, system-ui, sans-serif`; }
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(12,32,20,.92)'; g.strokeText(c.short, S / 2, S - 20); g.fillStyle = '#fff'; g.fillText(c.short, S / 2, S - 20);
+    icon.push(cv.toDataURL('image/png')); scene.remove(m);
+  }
   renderer.dispose();
-  return out;
+  return { icon, art };
 }

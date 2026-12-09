@@ -1,9 +1,10 @@
 # chaseum.github.io
 
-Portfolio laid out as the two 3DS screens: the top screen shows the selected project (status bar, big icon, name label), the bottom screen is the HOME menu (category applets, icon grid, cursor, Open bar). Details open in a side panel. Colors come from my Dark Matcha VS Code theme.
+Portfolio as the two 3DS screens, in the Dark Matcha palette. The top screen shows the selected item as key art (HUD in the real corners). The bottom screen is the HOME menu: shortcut applets, a row or grid of icons, folders, and a back / Manual / Open bar.
 
-- Content lives in `index.html` (`#plain`). `src/dash.js` reads it into categories, cards and detail sheets. With no JS the same content shows as a normal page.
-- Keyboard: arrows browse, **Enter** opens, **Q / E** switch category, **Esc** goes back, **H** opens help, **M** mutes.
-- `src/models.js` builds each low-poly model and renders its icon once with three.js. Bundle with `npm run build` (writes `app.js`). Commit the built file; GitHub Pages serves the repo root.
+- **Open** launches the project (live demo or repo). **Manual** reads the write-up on the top screen with a table of contents on the bottom. Hackathons and Tools are folders.
+- Content lives in `index.html` (`#plain`). `src/dash.js` reads it into icons, folders and manuals. With no JS the same content shows as a normal page.
+- Keys: arrows move, **Enter** open, **M** manual, **Esc / B** back, **V** row/grid view, **H** help, **S** sound.
+- `src/models.js` builds each low-poly model and renders its icon (with title) and top-screen art once with three.js. Bundle with `npm run build` (writes `app.js`) and commit the built file; GitHub Pages serves the repo root.
 - Preview locally with `python3 -m http.server` (module scripts don't load over `file://`).
 - `assets/audio/` holds four viola pizzicato clips (Philharmonia Orchestra samples) used for the browse sound.
