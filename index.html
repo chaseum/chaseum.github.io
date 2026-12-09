@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261211b" />
+  <link rel="stylesheet" href="style.css?v=20261211d" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -51,12 +51,65 @@
   <main id="plain">
     <header class="phead">
       <h1>Chase Beeler</h1>
-      <p class="lede">Computer science major at the University of Houston, graduating spring 2027. I build backend services, ML pipelines and small games, and I'm looking for full-time software engineering roles.</p>
-      <p class="links"><a class="btn" href="mailto:chaseloganbeeler@gmail.com">Email</a><a class="btn" href="https://github.com/chaseum">GitHub</a></p>
+      <p class="lede">Computer science major at the University of Houston (Honors College), graduating May 2027. I build backend services, multimodal ML pipelines and small games, and I'm looking for full-time software engineering roles.</p>
+      <p class="links"><a class="btn" href="mailto:chaseloganbeeler@gmail.com">Email</a><a class="btn" href="https://github.com/chaseum">GitHub</a><a class="btn" href="https://www.linkedin.com/in/chasebeeler">LinkedIn</a></p>
     </header>
 
     <section id="s-works" data-title="PROJECTS">
       <h2>Projects</h2>
+
+      <article class="proj" data-model="mail" data-cat="work" data-short="CED Intern" data-name="SDE Intern" data-color="#CFE1A8" data-blurb="Software Development Engineering Intern at Consolidated Electrical Distributors. A distributed messaging proof of concept the team adopted." data-meta="May – Aug 2026 · Irving, TX · C# · .NET · AWS">
+        <h3>Software Development Engineering Intern</h3>
+        <p class="meta">Consolidated Electrical Distributors · May – Aug 2026 · Irving, TX</p>
+        <p>Built a C#/.NET distributed messaging proof of concept for the software engineering team, using SQL Server, AWS SNS/SQS FIFO and S3 claim-check storage.</p>
+        <details class="case" open><summary>Case file</summary><dl>
+          <div><dt>Built</dt><dd>The messaging provider on SQL Server, SNS/SQS FIFO and S3 claim-check storage, validated with payloads up to 122.7 MB. React/TypeScript monitoring views and REST API workflows show queue state and CloudWatch metrics. Services are containerized with Docker.</dd></div>
+          <div><dt>Measured</dt><dd>Benchmarked 26,569 messages at about 56 messages/sec, and investigated the bottlenecks in ingestion, persistence, dispatch and acknowledgment.</dd></div>
+          <div><dt>Result</dt><dd>The software engineering team adopted the provider code as a foundation for its messaging system.</dd></div>
+          <div><dt>Stack</dt><dd>C#, .NET, SQL Server, AWS SNS/SQS, S3, CloudWatch, React, TypeScript, Docker</dd></div>
+        </dl></details>
+      </article>
+
+      <article class="proj" data-model="lab" data-cat="work" data-short="Vision RA" data-name="Vision RA" data-color="#E6AFC2" data-blurb="Computer Vision Research Assistant in the UH College of Optometry. A Python pipeline for gaze and moving-object tracking." data-meta="Oct 2026 – present · UH College of Optometry · Python">
+        <h3>Computer Vision Research Assistant</h3>
+        <p class="meta">University of Houston College of Optometry · Oct 2026 – present</p>
+        <p>Built a Python research pipeline from the ground up to study gaze and moving objects, adapting open-source tools to OptiTrack motion capture and Pupil Labs Neon eye tracking.</p>
+        <details class="case" open><summary>Case file</summary><dl>
+          <div><dt>Setup</dt><dd>Configured Motive, PrimeX cameras, eSync and PoE networking. Evaluated NatNet and Lab Streaming Layer streams for synchronizing motion and gaze.</dd></div>
+          <div><dt>Result</dt><dd>Static pilot recordings showed 0.053 mm RMS deviation for a ball and 0.021 mm for a box, which sets a repeatability baseline for later tracking tests.</dd></div>
+          <div><dt>Stack</dt><dd>Python, OptiTrack, Motive, Pupil Labs Neon, Lab Streaming Layer</dd></div>
+        </dl></details>
+      </article>
+
+      <article class="proj" data-model="viola" data-cat="work" data-short="Thesis" data-name="Honors Thesis" data-color="#D9C9A0" data-blurb="Senior honors thesis: a multimodal pipeline aligning EEG, audio and motion to study leadership in chamber music." data-meta="Apr 2026 – present · UH Honors College · Python">
+        <h3>Senior Honors Thesis</h3>
+        <p class="meta">University of Houston Honors College · Apr 2026 – present</p>
+        <p>An ongoing study of leadership in chamber music. I implemented a Python multimodal pipeline that aligns EEG, audio and motion data.</p>
+        <details class="case" open><summary>Case file</summary><dl>
+          <div><dt>Features</dt><dd>OpenCV and YOLO for pose processing, and motion features such as velocity, acceleration and lead–lag.</dd></div>
+          <div><dt>Evaluation</dt><dd>Leave-one-dyad-out evaluation and multimodal ablations to test generalization across performers. Participant data collection is ongoing, so there are no final results yet.</dd></div>
+          <div><dt>Stack</dt><dd>Python, OpenCV, YOLO, EEG, audio</dd></div>
+        </dl></details>
+      </article>
+
+      <article class="proj" data-model="clip" data-cat="featured" data-short="ProfCheck" data-color="#BDEA9B" data-blurb="A Chrome extension used by 600+ people that adds instructor ratings and grade data to UH course enrollment." data-meta="JavaScript · Chrome extension APIs · 600+ users">
+        <h3>UH ProfCheck</h3>
+        <p class="meta">JavaScript · Chrome Extension APIs · Mar 2026 – present</p>
+        <p>A Chrome extension I co-developed that brings instructor ratings and grade data into UH course enrollment. 600+ people use it.</p>
+        <details class="case" open><summary>Case file</summary><dl>
+          <div><dt>Built</dt><dd>MutationObserver and DOM APIs add overlays to enrollment pages that update dynamically.</dd></div>
+          <div><dt>Data</dt><dd>Combines two external data sources with caching, request deduplication and concurrent API lookups.</dd></div>
+        </dl></details>
+      </article>
+
+      <article class="proj" data-model="face" data-cat="featured" data-short="Memento" data-color="#F2C9D7" data-blurb="Remembers where you left your things. OpenCV and YOLO, 94% accuracy at 60 FPS. First place at Ignite 2026." data-meta="Python · OpenCV · YOLO · SQLite · 1st place, Ignite 2026">
+        <h3>Memento</h3>
+        <p class="meta">Python · OpenCV · YOLO · SQLite · Apr 2026</p>
+        <p>A memory-assistance application I co-developed. It identifies objects and stores where it last saw them in SQLite, so you can look them up later.</p>
+        <details class="case" open><summary>Case file</summary><dl>
+          <div><dt>Result</dt><dd>94% accuracy in localized object-identification tests at 60 FPS. First place at Ignite 2026.</dd></div>
+        </dl></details>
+      </article>
 
       <article class="proj" data-model="successor" data-cat="featured" data-short="Successor" data-color="#E6AFC2" data-blurb="A game where the AI assistant you train ends up taking your job. All the sound is my viola.">
         <h3>The Successor</h3>
@@ -114,8 +167,12 @@
 
       <article class="proj" data-model="vinyl" data-cat="tools" data-short="Sifter" data-color="#A9C97F" data-blurb="Tells you which of your Spotify playlists a song fits. It only copies songs, never removes them.">
         <h3>Spotify Playlist Sifter</h3>
-        <p class="meta">PKCE OAuth · token vectors</p>
-        <p>Every playlist you own is treated as a class. Each track becomes a metadata profile (artists, genres, decade, popularity and so on), and the app suggests where songs belong. You review the suggestions before anything is applied.</p>
+        <p class="meta">Python · FastAPI · scikit-learn · Dec 2025 – Jan 2026</p>
+        <p>A Python/FastAPI service with scikit-learn that helps friends share playlists and move tracks into their own collections. Every playlist you own is treated as a class, and you review the suggestions before anything is applied.</p>
+        <details class="case" open><summary>Case file</summary><dl>
+          <div><dt>Built</dt><dd>Spotify Web API integration with OAuth PKCE. Processed 10,000+ tracks across 12 acoustic features.</dd></div>
+          <div><dt>Result</dt><dd>Cut average song-transfer time by 85% compared with adding songs to playlists one at a time by hand.</dd></div>
+        </dl></details>
         <p class="links"><a class="btn" href="https://github.com/chaseum/spotify-playlist-sifter">VIEW CODE</a></p>
       </article>
 
@@ -141,33 +198,29 @@
       </article>
     </section>
 
-    <section id="s-about" data-title="ABOUT ME" data-name="Chase Beeler" data-model="viola" data-cat="me" data-short="Chase" data-color="#CFE1A8" data-meta="University of Houston · CS · Spring 2027" data-blurb="Looking for full-time software engineering roles. Backend, ML pipelines and games.">
+    <section id="s-about" data-title="ABOUT ME" data-name="Chase Beeler" data-model="viola" data-cat="me" data-short="Chase" data-color="#CFE1A8" data-meta="University of Houston · CS · May 2027" data-blurb="Looking for full-time software engineering roles. Backend, ML pipelines and games.">
       <h2>About</h2>
-      <p>Computer science major at the University of Houston, graduating spring 2027. I build backend services, ML pipelines and small games, and I've done EEG and motion tracking research in two labs.</p>
+      <p>Computer science major at the University of Houston, graduating May 2027. I build backend services, multimodal ML pipelines and small games, and I do computer vision and EEG research in two labs.</p>
       <p>I also play viola in orchestra, which is why the monster in The Successor is a viola.</p>
-      <h3>What I use most</h3>
-      <p class="chips"><span>Python</span><span>TypeScript</span><span>Java</span><span>three.js</span><span>Postgres / Supabase</span><span>FastAPI</span></p>
-      <h3>Also</h3>
-      <p class="chips dim"><span>Swift / SwiftUI</span><span>React</span><span>Next.js</span><span>TensorFlow</span><span>OpenCV</span><span>Web Audio</span><span>Vite</span></p>
+      <h3>Education</h3>
+      <p><b>University of Houston</b>, B.S. in Computer Science, The Honors College. Expected May 2027.</p>
+      <p>Coursework: Data Structures and Algorithms, Database Systems, Operating Systems, Artificial Intelligence.</p>
+      <p>Eagle Scout. Dean's List, Fall 2026.</p>
+      <h3>Languages</h3>
+      <p class="chips"><span>Python</span><span>C#</span><span>JavaScript</span><span>TypeScript</span><span>SQL</span></p>
+      <h3>Tools and frameworks</h3>
+      <p class="chips"><span>.NET</span><span>React</span><span>FastAPI</span><span>OpenCV</span><span>YOLO</span><span>scikit-learn</span><span>Docker</span><span>AWS</span><span>SQL Server</span></p>
+      <h3>Research tools</h3>
+      <p class="chips dim"><span>OptiTrack</span><span>Pupil Labs Neon</span><span>Motive</span><span>Lab Streaming Layer</span></p>
     </section>
 
-    <section id="s-research" data-title="RESEARCH" data-name="Research" data-model="lab" data-cat="me" data-short="Research" data-color="#E6AFC2" data-meta="EEG · motion tracking" data-blurb="Two research labs: EEG in chamber music, and computer vision for amblyopia.">
-      <h2>Research</h2>
-      <p>I work in two research labs. Between them I've gotten hands-on with EEG and motion tracking on top of my software engineering.</p>
-      <h3>EEG in chamber music performance</h3>
-      <p>I'm on a research project that uses EEG while musicians play chamber music.</p>
-      <h3>Computer vision for amblyopia</h3>
-      <p>I work in the College of Optometry on computer vision research for people with amblyopia.</p>
-      <p>Both ended up in The Successor. Its electrode crown comes from the EEG project and its face comes from the eye cameras in the lab.</p>
-    </section>
-
-    <section id="s-contact" data-title="CONTACT" data-name="Contact" data-model="mail" data-cat="me" data-short="Contact" data-color="#E6AFC2" data-meta="Graduating spring 2027" data-blurb="I'm looking for full-time roles in backend, platform or ML infrastructure.">
+    <section id="s-contact" data-title="CONTACT" data-name="Contact" data-model="mail" data-cat="me" data-short="Contact" data-color="#E6AFC2" data-meta="Graduating May 2027" data-blurb="I'm looking for full-time roles in backend, platform or ML infrastructure.">
       <h2>Contact</h2>
-      <p class="big">I graduate next spring and I'm looking for full-time roles in backend, platform or ML infrastructure.</p>
-      <p class="links"><a class="btn" href="mailto:chaseloganbeeler@gmail.com">EMAIL ME</a><a class="btn" href="https://github.com/chaseum">GITHUB</a></p>
+      <p class="big">I graduate in May 2027 and I'm looking for full-time roles in backend, platform or ML infrastructure.</p>
+      <p class="links"><a class="btn" href="mailto:chaseloganbeeler@gmail.com">EMAIL ME</a><a class="btn" href="https://www.linkedin.com/in/chasebeeler">LINKEDIN</a><a class="btn" href="https://github.com/chaseum">GITHUB</a></p>
     </section>
   </main>
 
-  <script type="module" src="app.js?v=20261211b" onerror="document.documentElement.classList.add('plain-view')"></script>
+  <script type="module" src="app.js?v=20261211d" onerror="document.documentElement.classList.add('plain-view')"></script>
 </body>
 </html>

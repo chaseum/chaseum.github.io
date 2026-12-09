@@ -5,15 +5,15 @@ const $ = (s, r = document) => r.querySelector(s);
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 /* ---------- content (read from #plain) ---------- */
-const els = [...document.querySelectorAll('#s-works .proj'), $('#s-about'), $('#s-research'), $('#s-contact')];
+const els = [...document.querySelectorAll('#s-works .proj'), $('#s-about'), $('#s-contact')];
 const items = els.map((el, i) => ({
   i, el, model: el.dataset.model, title: el.dataset.name || el.querySelector('h3').textContent, short: el.dataset.short, color: el.dataset.color || '#cfe1a8', cat: el.dataset.cat || 'me',
   meta: el.dataset.meta || el.querySelector('.meta')?.textContent || '', blurb: el.dataset.blurb || '', link: el.querySelector('.links a.btn')?.href || '',
 }));
 const byId = id => items.find(c => c.el.id === id);
 let fid = 100;
-const folder = (title, kids, color) => ({ folder: true, i: fid++, title, short: title, color, kids, meta: `${kids.length} projects`, blurb: kids.map(k => k.short).join(' · ') });
-const top = [byId('s-about'), ...items.filter(c => c.cat === 'featured'), byId('s-research'),
+const folder = (title, kids, color, noun = 'projects') => ({ folder: true, i: fid++, title, short: title, color, kids, meta: `${kids.length} ${noun}`, blurb: kids.map(k => k.short).join(' · ') });
+const top = [byId('s-about'), folder('Experience', items.filter(c => c.cat === 'work'), '#E6AFC2', 'roles'), ...items.filter(c => c.cat === 'featured'),
   folder('Hackathons', items.filter(c => c.cat === 'hacks'), '#E6AFC2'), folder('Tools', items.filter(c => c.cat === 'tools'), '#CFE1A8'), byId('s-contact')];
 
 /* ---------- audio (short UI sounds, unlocked by the first click or key) ---------- */
