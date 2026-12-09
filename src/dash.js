@@ -176,7 +176,7 @@ addEventListener('pointermove', e => { topScr.style.setProperty('--px', ((e.clie
 let lastCols = gcols(); addEventListener('resize', () => { stage?.size(); if (gcols() !== lastCols) { lastCols = gcols(); build(); } });
 
 /* HUD: clock top-centre, date bottom-right, play coins bottom-left */
-const tick = () => { const d = new Date(); $('#time').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); $('#date').textContent = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} (${d.toLocaleDateString('en', { weekday: 'short' })})`; }; tick(); setInterval(tick, 20000);
+const tick = () => { const d = new Date(); $('#time').textContent = `${String(d.getHours()).padStart(2, '0')} ${String(d.getMinutes()).padStart(2, '0')}`; $('#date').textContent = `${d.getMonth() + 1}/${d.getDate()} (${d.toLocaleDateString('en', { weekday: 'short' })})`; }; tick(); setInterval(tick, 20000);
 $('#coins').textContent = items.length;
 
 /* ---------- go ---------- */
