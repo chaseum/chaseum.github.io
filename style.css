@@ -28,7 +28,11 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 .case dl { margin: .4rem 0 0; display: grid; gap: .6rem; } .case dl div { display: grid; grid-template-columns: 6rem 1fr; gap: .8rem; } .case dt { color: var(--pink); font-weight: 800; } .case dd { margin: 0; }
 
 /* ============ the dashboard: the two 3DS screens, in the Dark Matcha palette ============ */
-#boot { position: fixed; inset: 0; z-index: 50; background: #000; transition: opacity .9s; } #boot.done { opacity: 0; pointer-events: none; }
+#boot { position: fixed; inset: 0; z-index: 50; background: var(--cream); color: var(--ink); display: grid; place-items: center; transition: opacity .9s; } #boot.done { opacity: 0; pointer-events: none; } html:not(.js) #boot { display: none; }
+#boot .bw { display: grid; justify-items: center; gap: 14px; animation: bootin .9s ease-out both; } @keyframes bootin { from { opacity: 0; transform: scale(.94); } }
+#boot b { font: 900 clamp(40px, 9vw, 110px)/1 var(--sans); letter-spacing: -.02em; } #boot span { font: 800 clamp(13px, 1.6vw, 20px) var(--sans); color: var(--mid); }
+#boot .bar { width: clamp(140px, 22vw, 300px); height: 8px; margin-top: 18px; border-radius: 8px; background: rgba(11,18,14,.15); overflow: hidden; } #boot .bar u { display: block; height: 100%; width: 100%; border-radius: 8px; background: var(--mid); transform-origin: left; animation: bootbar 1.7s ease-in-out both; } @keyframes bootbar { from { transform: scaleX(.05); } }
+@media (prefers-reduced-motion: reduce) { #boot .bw, #boot .bar u { animation: none; } }
 #dash { --t: min(calc(100vh / 260), calc(100vw / 440)); --p: calc(min(41vw, 66vh * 1.3333) / 330); position: fixed; inset: 0; overflow: hidden; opacity: 0; transition: opacity .9s; color: var(--cream); background: var(--bg); } #dash.in { opacity: 1; } #dash[hidden] { display: none; }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { #dash { --t: calc(100vw / 330); --p: calc(96vw / 330); } }
 .rig { display: contents; }

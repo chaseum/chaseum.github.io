@@ -185,7 +185,7 @@ $('#coins').textContent = items.length;
 
 /* ---------- go ---------- */
 (async () => {
-  const r = await renderIcons(items); if (r) { icons = r.icon; art = r.art; }
+  const [r] = await Promise.all([renderIcons(items), new Promise(res => setTimeout(res, 1800))]); if (r) { icons = r.icon; art = r.art; }
   // folders borrow their kids' icons, so give them a slot in the arrays
   build(); dash.hidden = false; document.documentElement.classList.add('dash-on');
   requestAnimationFrame(() => dash.classList.add('in'));
