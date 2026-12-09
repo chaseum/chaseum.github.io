@@ -45,7 +45,7 @@ addEventListener('pointerdown', firstGesture, { once: true }); addEventListener(
 /* ---------- the two screens ---------- */
 const dash = $('#dash'), topScr = $('#topscr'), bannerEl = $('#banner'), manualEl = $('#manual'), listEl = $('#list'), bodyEl = $('#body'), tocEl = $('#toc'), bubble = $('#bubble');
 const G = (p, f = 'currentColor') => `<svg viewBox="0 0 24 24" fill="${f}" aria-hidden="true">${p}</svg>`;
-let art = [], icons = [], view = 'grid', path = null, sel = 0, mode = 'home', cur = top;
+let art = [], icons = [], strips = [], stage = null, view = 'grid', path = null, sel = 0, mode = 'home', cur = top;
 const gcols = () => 5;
 const img = (src, cls) => { const e = new Image(); e.alt = ''; e.src = src; if (cls) e.className = cls; return e; };
 const iconOf = c => icons[c.i], artOf = c => art[c.i];
@@ -68,7 +68,7 @@ function build() {
     const li = make('li');
     if (k < cur.length) {
       const c = cur[k], b = make('button', 'tile' + (c.folder ? ' folder' : '')); b.type = 'button'; b.style.setProperty('--c', c.color); b.style.setProperty('--i', k); b.setAttribute('aria-label', c.title);
-      if (c.folder) { const g = make('span', 'mini'); c.kids.slice(0, 4).forEach(kid => g.append(img(artOf(kid)))); b.append(g); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0]));
+      if (c.folder) { const g = make('span', 'mini'); c.kids.slice(0, 4).forEach(kid => g.append(img(artOf(kid)))); b.append(g); } else { if (strips.length) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${strips[c.i]})`; b.append(s); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
       b.addEventListener('click', () => (k === sel ? openItem(c) : select(k)));
       li.append(b);
     } else li.className = 'ghost';
@@ -88,11 +88,13 @@ function select(k, focus = true, quiet = false) {
   $('#edgeL').classList.toggle('off', k === 0); $('#edgeR').classList.toggle('off', k === cur.length - 1);
   banner(c); if (focus) tilesEl()[k]?.focus({ preventScroll: true });
 }
+const stageCv = make('canvas', 'stage');
 function banner(c) {
   bannerEl.replaceChildren(); bannerEl.style.setProperty('--c', c.color);
   const logo = make('div', 'logo'), h = make('h2'); c.title.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 11) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []).forEach((ln, k) => { if (k) h.append(document.createElement('br')); h.append(ln); });
   logo.append(h, make('p', '', c.blurb)); bannerEl.append(make('div', 'glow'), logo);
-  if (c.folder) { const g = make('div', 'collage'); c.kids.forEach(k => g.append(img(artOf(k)))); bannerEl.append(g); } else if (art.length) bannerEl.append(img(artOf(c), 'art'));
+  if (stage) { bannerEl.append(stageCv); stage.show(c.folder ? c.kids.slice(0, 3).map(k => k.i) : [c.i]); }
+  else if (c.folder) { const g = make('div', 'collage'); c.kids.forEach(k => g.append(img(artOf(k)))); bannerEl.append(g); } else if (art.length) bannerEl.append(img(artOf(c), 'art'));
   bannerEl.classList.remove('pop'); void bannerEl.offsetWidth; bannerEl.classList.add('pop');
 }
 function setView(v) { if (v === view) return; view = v; play('tick'); build(); }
@@ -170,8 +172,8 @@ addEventListener('keydown', e => {
   else if (k === 'Escape' || k === 'Backspace' || k === 'b' || k === 'B') { e.preventDefault(); goBack(); }
   else if (k === '?' || k === 'h' || k === 'H') openHelp();
 });
-addEventListener('pointermove', e => { topScr.style.setProperty('--px', ((e.clientX / innerWidth - 0.5) * 2).toFixed(3)); topScr.style.setProperty('--py', ((e.clientY / innerHeight - 0.5) * 2).toFixed(3)); });
-let lastCols = gcols(); addEventListener('resize', () => { if (gcols() !== lastCols) { lastCols = gcols(); build(); } });
+addEventListener('pointermove', e => { topScr.style.setProperty('--px', ((e.clientX / innerWidth - 0.5) * 2).toFixed(3)); topScr.style.setProperty('--py', ((e.clientY / innerHeight - 0.5) * 2).toFixed(3)); stage?.point((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2); });
+let lastCols = gcols(); addEventListener('resize', () => { stage?.size(); if (gcols() !== lastCols) { lastCols = gcols(); build(); } });
 
 /* HUD: clock top-centre, date bottom-right, play coins bottom-left */
 const tick = () => { const d = new Date(); $('#time').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); $('#date').textContent = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} (${d.toLocaleDateString('en', { weekday: 'short' })})`; }; tick(); setInterval(tick, 20000);
@@ -179,7 +181,7 @@ $('#coins').textContent = items.length;
 
 /* ---------- go ---------- */
 (async () => {
-  const [r] = await Promise.all([renderIcons(items), new Promise(res => setTimeout(res, 3000))]); if (r) { icons = r.icon; art = r.art; }
+  const [r] = await Promise.all([renderIcons(items), new Promise(res => setTimeout(res, 3000))]); if (r) { icons = r.icon; art = r.art; strips = r.strip; stage = r.makeStage(stageCv); }
   // folders borrow their kids' icons, so give them a slot in the arrays
   build(); dash.hidden = false; document.documentElement.classList.add('dash-on');
   requestAnimationFrame(() => dash.classList.add('in'));

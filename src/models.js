@@ -120,21 +120,57 @@ export async function renderIcons(channels) {
   scene.add(new THREE.HemisphereLight(0xe9f5db, 0x213327, 1.8));
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.4); sun.position.set(-3, 6, 6); scene.add(sun);
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(1.4, 2.5, 5.2); cam.lookAt(0, 1.15, 0);
-  const S = 128; renderer.setSize(S, S, false); renderer.setClearColor(0x000000, 0);
-  const icon = [], art = [];
-  for (const c of channels) {
-    const m = make(c.i); m.rotation.y = -.5; scene.add(m); renderer.render(scene, cam);
-    // 4-bit colour with an ordered dither and hard alpha, so edges stay crisp pixels
-    const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(renderer.domElement, 0, 0);
-    const im = g.getImageData(0, 0, S, S), px = im.data, bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  renderer.setClearColor(0x000000, 0);
+  // 4-bit colour with an ordered dither and hard alpha, so edges stay crisp pixels
+  const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function pixelate(g, ox, S) {
+    const im = g.getImageData(ox, 0, S, S), px = im.data;
     for (let p = 0; p < px.length; p += 4) {
       const x = (p >> 2) % S, y = ((p >> 2) / S) | 0, t = bayer[(y & 3) * 4 + (x & 3)] / 16 - 0.5;
       px[p + 3] = px[p + 3] > 100 ? 255 : 0;
       for (let k = 0; k < 3; k++) px[p + k] = Math.max(0, Math.min(255, Math.round(px[p + k] / 17 + t * 0.9) * 17));
     }
-    g.putImageData(im, 0, 0);
-    const url = cv.toDataURL('image/png'); art.push(url); icon.push(url); scene.remove(m);
+    g.putImageData(im, ox, 0);
+  }
+  const S = 128, F = 16, T = 96, icon = [], art = [], strip = [];
+  for (const c of channels) {
+    const m = make(c.i); scene.add(m);
+    renderer.setSize(S, S, false); m.rotation.y = -.5; renderer.render(scene, cam);
+    const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(renderer.domElement, 0, 0); pixelate(g, 0, S);
+    const url = cv.toDataURL('image/png'); art.push(url); icon.push(url);
+    // a turntable strip: F frames of the model turning, played by CSS on hover / selection
+    renderer.setSize(T, T, false);
+    const sv = document.createElement('canvas'); sv.width = T * F; sv.height = T; const sg = sv.getContext('2d', { willReadFrequently: true });
+    for (let f = 0; f < F; f++) { m.rotation.y = -.5 + (f / F) * Math.PI * 2; renderer.render(scene, cam); sg.drawImage(renderer.domElement, f * T, 0); pixelate(sg, f * T, T); }
+    strip.push(sv.toDataURL('image/png')); scene.remove(m);
   }
   renderer.dispose();
-  return { icon, art };
+
+  // the live top-screen stage: the selected model turns, bobs and pops in, and follows the pointer
+  function makeStage(canvas) {
+    let r; try { r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true }); } catch { return null; }
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xe9f5db, 0x213327, 1.8)); const sn = new THREE.DirectionalLight(0xfff0d0, 2.4); sn.position.set(-3, 6, 6); sc.add(sn);
+    const cm = new THREE.PerspectiveCamera(28, 1, .1, 50); cm.position.set(1.4, 2.5, 5.2); cm.lookAt(0, 1.15, 0);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let obj = null, t0 = 0, px = 0, py = 0, raf = 0;
+    function size() { const w = canvas.clientWidth || 300, h = canvas.clientHeight || 300; r.setSize(Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 3)), false); cm.aspect = w / h; cm.updateProjectionMatrix(); }
+    function draw(now) {
+      if (!obj) return; const t = (now - t0) / 1000;
+      obj.rotation.y = -.5 + (still ? 0 : t * .55) + px * .6; obj.rotation.x = py * .12;
+      obj.position.y = still ? 0 : Math.sin(t * 2.2) * .07;
+      obj.scale.setScalar(still ? 1 : 1 - Math.exp(-t * 7) * Math.cos(t * 13)); r.render(sc, cm);
+    }
+    function loop(now) { raf = document.hidden ? 0 : requestAnimationFrame(loop); draw(now); }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !still && !raf) raf = requestAnimationFrame(loop); });
+    return {
+      size,
+      show(ids) { // one id, or several for a folder
+        if (obj) sc.remove(obj); obj = new THREE.Group();
+        ids.forEach((id, k) => { const m = make(id); if (ids.length > 1) { m.scale.multiplyScalar(.42); m.position.x = (k - (ids.length - 1) / 2) * 1.1; } obj.add(m); });
+        sc.add(obj); t0 = performance.now(); size(); if (still) draw(t0); else if (!raf) raf = requestAnimationFrame(loop);
+      },
+      point(x, y) { px = x; py = y; },
+    };
+  }
+  return { icon, art, strip, makeStage };
 }
