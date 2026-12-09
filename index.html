@@ -5,19 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Chase Beeler · Software Engineering Portfolio</title>
   <meta name="description" content="Chase Beeler is a computer science major at the University of Houston, graduating spring 2027 and looking for full-time software engineering roles. Projects, research and contact info." />
+  <meta property="og:title" content="Chase Beeler · Software Engineering Portfolio" />
+  <meta property="og:description" content="CS at the University of Houston, graduating spring 2027. Backend, ML and games. Looking for full-time roles." />
+  <meta property="og:type" content="website" />
   <meta name="theme-color" content="#3d5a46" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%233d5a46'/%3E%3Cpath d='M8 1l5 4-2 3 2 3-5 4-5-4 2-3-2-3z' fill='%23cfe1a8'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261208e" />
+  <link rel="stylesheet" href="style.css?v=20261209a" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
   <div id="boot" aria-hidden="true">CHASE<span class="blink">_</span></div>
 
   <canvas id="desk" aria-hidden="true"></canvas>
-  <button id="deskHint" type="button">Click the DS to turn it on</button>
+  <div id="veil" aria-hidden="true"></div>
+  <button id="deskHint" type="button">Click the DS to browse</button>
 
   <div id="ui" hidden>
     <section class="screen top" id="top" aria-label="Selected project" style="--c:#cfe1a8">
@@ -44,7 +48,7 @@
       </div>
     </section>
     <nav id="bar" aria-label="Controls">
-      <button id="bDesk">◀ Desk</button><button id="bX" aria-pressed="false">Sound</button><button id="bY">Plain view</button>
+      <button id="bDesk">◀ Desk</button><button id="bX" aria-pressed="true">♪ Sound on</button>
     </nav>
     <aside id="pip" aria-label="Details" hidden>
       <div class="pip-head"><span id="pipTitle"></span><button id="pipClose" aria-label="Close">✕</button></div>
@@ -55,10 +59,12 @@
 
   <!-- The content. The home screen reads it into icons and windows; PLAIN VIEW (or no WebGL / no JS) shows it as a normal page. -->
   <main id="plain">
-    <header class="phead">
+    <nav class="topnav" aria-label="Sections"><a class="who" href="#top-of-page">CB</a><a href="#s-works">Projects</a><a href="#s-research">Research</a><a href="#s-about">About</a><a href="#s-contact">Contact</a></nav>
+    <header class="phead" id="top-of-page">
+      <p class="kicker">University of Houston · CS · graduating spring 2027</p>
       <h1>CHASE BEELER</h1>
-      <p class="lede">Computer science major at the University of Houston, graduating spring 2027. I build backend services, ML pipelines and small games, and I'm looking for full-time software engineering roles.</p>
-      <p><button id="worldBtn">▸ BACK TO THE DS</button></p>
+      <p class="lede">I build backend services, ML pipelines and small games. I'm looking for full-time software engineering roles, and I've done EEG and motion tracking research on the side.</p>
+      <p class="links"><a class="btn" href="mailto:chaseloganbeeler@gmail.com">EMAIL ME</a><a class="btn" href="https://github.com/chaseum">GITHUB</a><button id="playBtn" class="btn" type="button">▸ BROWSE ON THE DS</button></p>
     </header>
 
     <section id="s-works" data-title="PROJECTS">
@@ -174,6 +180,6 @@
     </section>
   </main>
 
-  <script type="module" src="home.js?v=20261208e" onerror="document.documentElement.classList.add('plain-view')"></script>
+  <script type="module" src="home.js?v=20261209a" onerror="document.documentElement.classList.add('plain-view')"></script>
 </body>
 </html>

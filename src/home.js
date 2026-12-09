@@ -18,17 +18,31 @@ const channels = els.map((el, i) => ({
 }));
 $('#coins').textContent = channels.length;
 
-let COLS = 5, sel = -1, sound = false, nIdx = 0, opened = false, inDS = false, tab = 'all', visible = [];
+let COLS = 5, sel = -1, sound = localStorage.getItem('snd') !== '0', nIdx = 0, opened = false, inDS = false, tab = 'all', visible = [];
 let paused = true, frameKick = () => {}, setModelImpl = () => {}, resizeImpl = () => {};
 let spinStart = -1, appMode = false;
 const notes = ['c', 'g', 'd', 'a'];
-function pluck(i) { if (!sound) return; const a = new Audio(`assets/audio/pizz-${notes[(i ?? nIdx++) % 4]}.mp3`); a.volume = 0.55; a.play().catch(() => {}); }
-function setSound(v) { sound = v; $('#bX').setAttribute('aria-pressed', v); }
+let actx = null; const bufs = {};
+function audio() {
+  if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); notes.forEach(n => fetch(`assets/audio/pizz-${n}.mp3`).then(r => r.arrayBuffer()).then(d => actx.decodeAudioData(d)).then(d => { bufs[n] = d; }).catch(() => {})); }
+  if (actx.state === 'suspended') actx.resume(); return actx;
+}
+function tone(f, at, dur, vol = 0.1, type = 'sine') {
+  const c = audio(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function pluck(i) { if (!sound) return; const c = audio(), b = bufs[notes[(i ?? nIdx++) % 4]]; if (!b) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = 0.55; s.connect(g).connect(c.destination); s.start(); }
+const sfx = {
+  chime() { if (sound) [523, 659, 784].forEach((f, k) => tone(f, k * 0.16, 0.9, 0.09)); },
+  blip(up) { if (sound) { tone(up ? 660 : 520, 0, 0.12, 0.08, 'triangle'); tone(up ? 880 : 390, 0.07, 0.14, 0.08, 'triangle'); } },
+  whoosh() { if (!sound) return; const c = audio(), n = c.sampleRate * 0.9, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0); for (let k = 0; k < n; k++) d[k] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = buf; f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3200, t + 0.6);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); s.connect(f).connect(g).connect(c.destination); s.start(t); },
+};
+function setSound(v) { sound = v; localStorage.setItem('snd', v ? '1' : '0'); const b = $('#bX'); b.setAttribute('aria-pressed', v); b.textContent = v ? '♪ Sound on' : '♪ Sound off'; }
+setSound(sound);
 
-/* ---------- plain view toggle ---------- */
-function plain(on) { if (on) hidePip(true); root.classList.toggle('plain-view', on); if (on) { paused = true; scrollTo(0, 0); } else if (inDS) { paused = false; frameKick(); } }
-$('#bY').addEventListener('click', () => plain(true));
-$('#worldBtn').addEventListener('click', () => plain(false));
 $('#bX').addEventListener('click', () => { setSound(!sound); pluck(); });
 
 /* ---------- top screen text ---------- */
@@ -87,7 +101,7 @@ function openApp(i, quick) {
   if (opened || !inDS) return; opened = true; bottom.classList.add('opened'); $('#open').hidden = $('#manual').hidden = true; $('#back').hidden = false;
   if (sel !== i) select(i);
   if (quick || reduce) { appMode = true; showPip(i); return; }
-  const t = channels[i].tile; t.classList.add('launch'); spinStart = performance.now();
+  const t = channels[i].tile; t.classList.add('launch'); spinStart = performance.now(); sfx.whoosh();
   setTimeout(() => ui.classList.add('flash'), 520);
   setTimeout(() => { spinStart = -1; appMode = true; ui.classList.remove('flash'); t.classList.remove('launch'); showPip(i); }, 950);
 }
@@ -101,13 +115,13 @@ function showPip(i) {
   if (c.el.classList.contains('proj')) pane.append(c.el.cloneNode(true)); else [...c.el.children].forEach(k => pane.append(k.cloneNode(true)));
   $('#pipTitle').textContent = (c.el.dataset.title || c.name).toUpperCase();
   const v = $('#visit'); if (c.link) { v.href = c.link.href; v.textContent = c.link.textContent.trim() || 'Visit'; v.hidden = false; } else v.hidden = true;
-  placePip(); pip.hidden = false; pane.scrollTop = 0; pane.focus();
+  placePip(); pip.hidden = false; pane.scrollTop = 0; pane.focus(); sfx.blip(true);
   if (!reduce) { const f = bottom.getBoundingClientRect(), t = pip.getBoundingClientRect();
     pip.animate([{ transform: `translate(${f.left + f.width / 2 - t.left - t.width / 2}px, ${f.top + f.height / 2 - t.top - t.height / 2}px) scale(${f.width / t.width}, ${f.height / t.height})`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.2,.4,1)' }); }
 }
 function hidePip(instant) {
   if (pip.hidden) { if (opened) closeApp(); return; }
-  const done = () => { pip.hidden = true; closeApp(); };
+  const done = () => { pip.hidden = true; closeApp(); }; if (!instant) sfx.blip(false);
   if (instant || reduce) return done();
   const f = bottom.getBoundingClientRect(), t = pip.getBoundingClientRect();
   pip.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${f.left + f.width / 2 - t.left - t.width / 2}px, ${f.top + f.height / 2 - t.top - t.height / 2}px) scale(${f.width / t.width}, ${f.height / t.height})`, opacity: 0 }], { duration: 260, easing: 'ease-in' }).onfinish = done;
@@ -135,13 +149,14 @@ bottom.append(Object.assign(el('div', 'bootfx'), { innerHTML: '<div class="dots"
 function boot(r) {
   ui.hidden = false; ui.classList.remove('booted', 'lit', 'ready', 'flash'); root.classList.add('in-ds'); layout(r);
   const T = first ? [350, 600, 2300] : [80, 200, 800]; first = false;
-  setTimeout(() => ui.classList.add('flash'), T[0]);          // screens blink white,
+  setTimeout(() => { ui.classList.add('flash'); sfx.chime(); }, T[0]);          // screens blink white,
   setTimeout(() => ui.classList.add('lit'), T[0] + 150);      // black becomes the light boot screens with the logo,
   setTimeout(() => { ui.classList.remove('flash'); ui.classList.add('booted', 'ready'); paused = false; frameKick(); resizeImpl(); }, T[2]); // then HOME fades in and the icons pop in
 }
-function powerOn() { if (!desk || inDS || desk.state !== 'desk') return; inDS = true; desk.enter(boot); }
-function powerOff() { if (!inDS) return; hidePip(true); inDS = false; paused = true; ui.hidden = true; root.classList.remove('in-ds'); desk.leave(); }
-$('#deskHint').addEventListener('click', powerOn); $('#desk').addEventListener('ds-click', powerOn); $('#bDesk').addEventListener('click', powerOff);
+let pageY = 0;
+function powerOn() { if (!desk || inDS || desk.state !== 'desk') return; inDS = true; pageY = scrollY; audio(); desk.enter(boot); }
+function powerOff() { if (!inDS) return; hidePip(true); inDS = false; paused = true; ui.hidden = true; root.classList.remove('in-ds'); scrollTo(0, pageY); desk.leave(); }
+$('#deskHint').addEventListener('click', powerOn); $('#playBtn').addEventListener('click', powerOn); $('#desk').addEventListener('ds-click', powerOn); $('#bDesk').addEventListener('click', powerOff);
 
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || root.classList.contains('plain-view')) return;
@@ -153,7 +168,6 @@ addEventListener('keydown', e => {
   else if (e.key === 'q' || e.key === 'Q') setTab(tabKeys[(tabKeys.indexOf(tab) + tabKeys.length - 1) % tabKeys.length]);
   else if (e.key === 'e' || e.key === 'E') setTab(tabKeys[(tabKeys.indexOf(tab) + 1) % tabKeys.length]);
   else if (e.key === 'x' || e.key === 'X') $('#bX').click();
-  else if (e.key === 'y' || e.key === 'Y') $('#bY').click();
   else if (e.key === 'a' || e.key === 'A') $('#open').click();
   else if (e.key === 'm' || e.key === 'M') $('#manual').click();
 });

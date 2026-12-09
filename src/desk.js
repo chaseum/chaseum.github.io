@@ -129,18 +129,20 @@ export function createDesk(canvas, { onLayout }) {
   function hit(e) { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); return ray.intersectObject(ds, true).length > 0; }
 
   function overviewPose() {
-    const dir = new THREE.Vector3(0, 11, 11.5), aspect = cam.aspect, need = 7.4 / (2 * TAN * aspect), base = dir.length();
+    const dir = new THREE.Vector3(0, 11, 11.5), aspect = cam.aspect, need = (aspect > 1.15 ? 14.5 : 7.4) / (2 * TAN * aspect), base = dir.length();
     dir.multiplyScalar(Math.max(1, need / base)); const tx = mx * 0.6, tz = 0.4 + my * 0.4;
     const pos = dir.clone().add(new THREE.Vector3(0, 0, 0.4)); const m = new THREE.Matrix4().lookAt(pos, new THREE.Vector3(tx, 0, tz), new THREE.Vector3(0, 1, 0));
-    return { pos, q: new THREE.Quaternion().setFromRotationMatrix(m), x: REST.x, z: REST.z, r: REST.r, e: REST.e };
+    return { pos, q: new THREE.Quaternion().setFromRotationMatrix(m), x: REST.x, z: REST.z, r: REST.r, e: REST.e, ox: aspect > 1.15 ? 0.24 : 0 };
   }
   function zoomPose() {
     // "go into the DS": straight down, framing just the two screens (the DS never turns)
     const a = cam.aspect, hv = Math.max(2.72 / 0.975, 2.0 / (0.97 * a));
     const pos = new THREE.Vector3(0, hv / TAN + SCREEN_Y, 0); const m = new THREE.Matrix4().lookAt(pos, new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1));
-    return { pos, q: new THREE.Quaternion().setFromRotationMatrix(m), x: 0, z: 0, r: 0, e: 0 };
+    return { pos, q: new THREE.Quaternion().setFromRotationMatrix(m), x: 0, z: 0, r: 0, e: 0, ox: 0 };
   }
-  function apply(a, b, t) { cam.position.lerpVectors(a.pos, b.pos, t); cam.quaternion.slerpQuaternions(a.q, b.q, t); ds.position.set(a.x + (b.x - a.x) * t, 0, a.z + (b.z - a.z) * t); ds.rotation.y = a.r + (b.r - a.r) * t; U.rotation.x = a.e + (b.e - a.e) * t; dirty = true; }
+  function apply(a, b, t) { cam.position.lerpVectors(a.pos, b.pos, t); cam.quaternion.slerpQuaternions(a.q, b.q, t); ds.position.set(a.x + (b.x - a.x) * t, 0, a.z + (b.z - a.z) * t); ds.rotation.y = a.r + (b.r - a.r) * t; U.rotation.x = a.e + (b.e - a.e) * t;
+    const ox = a.ox + (b.ox - a.ox) * t; if (ox > 0.001) cam.setViewOffset(innerWidth, innerHeight, -ox * innerWidth, 0, innerWidth, innerHeight); else cam.clearViewOffset();
+    dirty = true; }
 
   function rects() {
     cam.updateMatrixWorld(); ds.updateMatrixWorld(true); const W = canvas.clientWidth, H = canvas.clientHeight, v = new THREE.Vector3();
