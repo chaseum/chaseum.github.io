@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261211j" />
+  <link rel="stylesheet" href="style.css?v=20261211l" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -33,16 +33,13 @@
         <div class="wall" aria-hidden="true"></div>
         <div class="strip"><nav id="applets" class="applets" aria-label="Shortcuts"></nav><div class="views"><button id="vRow" class="vbtn" type="button" aria-label="Row view"><i></i></button><button id="vGrid" class="vbtn" type="button" aria-label="Grid view"><i></i><i></i><i></i><i></i></button></div></div>
         <div class="body" id="body">
-          <div class="bubble" id="bubble" aria-live="polite"><b id="bt"></b><span id="bs"></span></div>
+          <div class="bubble" id="bubble" aria-live="polite"><b id="bt"></b><span id="bs"></span><button id="more" type="button">Details</button></div>
           <button id="edgeL" class="edge l" type="button" aria-label="Previous">◀</button><button id="edgeR" class="edge r" type="button" aria-label="Next">▶</button>
           <ul id="list" class="list row"></ul>
         </div>
         <nav id="toc" class="toc" hidden aria-label="Table of contents"></nav>
         <button id="back" class="backbtn" type="button" hidden>◀ Back</button>
-        <div id="ask" class="ask" role="dialog" aria-modal="true" aria-labelledby="askt" hidden>
-          <b id="askt"></b><p id="askp"></p>
-          <div class="askbtns"><button id="askOpen" type="button"></button><button id="askMore" type="button">Read more</button><button id="askNo" type="button">Cancel</button></div>
-        </div>
+        <button id="open" class="openbar" type="button">Open</button>
       </section>
     </div>
   </div>
@@ -221,6 +218,6 @@
     </section>
   </main>
 
-  <script type="module" src="app.js?v=20261211j" onerror="document.documentElement.classList.add('plain-view')"></script>
+  <script type="module" src="app.js?v=20261211l" onerror="document.documentElement.classList.add('plain-view')"></script>
 </body>
 </html>

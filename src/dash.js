@@ -37,27 +37,16 @@ const sfx = {
   select() { blip(700, 1050, 0, 0.09, 0.09); blip(1050, 1400, 0.08, 0.12, 0.08); mallet(1568, 0.17, 0.5, 0.05); },
   back() { blip(900, 560, 0, 0.12, 0.08); },
 };
-/* ambient background music: a quiet looping marimba phrase, like the HOME menu's track */
-const chords = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 392]], BAR = 3.2;
-let musicTimer = null, bar = 0;
-function playBar() {
-  const ch = chords[bar++ % 4], s = BAR / 8;
-  [0, 1, 2, 3, 2, 3, 1, 2].forEach((n, k) => mallet(ch[n] * 2, k * s, 0.9, 0.022));
-  blip(ch[0] / 2, ch[0] / 2, 0, 1.6, 0.05, 'sine'); blip(ch[2] / 2, ch[2] / 2, BAR / 2, 1.4, 0.04, 'sine');
-}
-function startMusic() { if (musicTimer || muted || !actx) return; playBar(); musicTimer = setInterval(playBar, BAR * 1000); }
-function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
-document.addEventListener('visibilitychange', () => (document.hidden ? stopMusic() : startMusic()));
 const play = k => { if (!muted && actx) sfx[k](); };
 let booted = false;
-function firstGesture() { if (booted) return; booted = true; if (!muted) { audio(); sfx.boot(); setTimeout(startMusic, 900); } }
+function firstGesture() { if (booted) return; booted = true; if (!muted) { audio(); sfx.boot(); } }
 addEventListener('pointerdown', firstGesture, { once: true }); addEventListener('keydown', firstGesture, { once: true });
 
 /* ---------- the two screens ---------- */
 const dash = $('#dash'), topScr = $('#topscr'), bannerEl = $('#banner'), manualEl = $('#manual'), listEl = $('#list'), bodyEl = $('#body'), tocEl = $('#toc'), bubble = $('#bubble');
 const G = (p, f = 'currentColor') => `<svg viewBox="0 0 24 24" fill="${f}" aria-hidden="true">${p}</svg>`;
 let art = [], icons = [], view = 'grid', path = null, sel = 0, mode = 'home', cur = top;
-const gcols = () => 4;
+const gcols = () => 5;
 const img = (src, cls) => { const e = new Image(); e.alt = ''; e.src = src; if (cls) e.className = cls; return e; };
 const iconOf = c => icons[c.i], artOf = c => art[c.i];
 
@@ -85,7 +74,7 @@ function build() {
     } else li.className = 'ghost';
     listEl.append(li);
   }
-  listEl.style.setProperty('--cols', n); $('#edgeL').hidden = $('#edgeR').hidden = view !== 'row';
+  listEl.style.setProperty('--cols', n); 
   $('#back').hidden = !path; $('#vRow').classList.toggle('on', view === 'row'); $('#vGrid').classList.toggle('on', view === 'grid');
   select(Math.min(sel, cur.length - 1), false, true);
 }
@@ -116,15 +105,9 @@ function openItem(c = cur[sel]) {
   if (mode !== 'home') return;
   if (c.folder) return enterFolder(c);
   if (!c.link) return openManual(c);
-  askOpen(c);
+  launch(c);
 }
-const askEl = $('#ask'); let asking = null;
-function askOpen(c) {
-  asking = c; $('#askt').textContent = c.title; $('#askp').textContent = c.blurb || c.meta || ''; $('#askOpen').textContent = c.link.startsWith('mailto') ? 'Email' : 'Open'; askEl.hidden = false; play('select'); $('#askOpen').focus();
-}
-function askClose() { asking = null; askEl.hidden = true; tilesEl()[sel]?.focus({ preventScroll: true }); }
 function launch(c) {
-  askClose();
   const t = tilesEl()[cur.indexOf(c)]; play('select'); t?.classList.add('launch'); topScr.classList.add('flash');
   setTimeout(() => { topScr.classList.remove('flash'); t?.classList.remove('launch'); if (c.link.startsWith('mailto')) location.href = c.link; else window.open(c.link, '_blank', 'noopener'); }, 420);
 }
@@ -149,11 +132,11 @@ function showManual(title, meta, secs) {
   tocEl.replaceChildren(make('p', 'tochead', 'Table of contents'));
   secs.forEach((s, k) => { const sec = make('section'); sec.id = 'sec' + k; if (s.t !== 'Overview' || secs.length > 1) sec.append(make('h3', '', s.t)); s.n.forEach(n => sec.append(n.cloneNode ? n.cloneNode(true) : n)); manualEl.append(sec);
     const b = make('button', 'tocrow', s.t); b.type = 'button'; b.addEventListener('click', () => { play('tick'); manualEl.scrollTo({ top: sec.offsetTop - manualEl.offsetTop - 6, behavior: 'smooth' }); }); tocEl.append(b); });
-  manualEl.scrollTop = 0; bodyEl.hidden = true; tocEl.hidden = false; $('#back').hidden = false; play('select');
+  manualEl.scrollTop = 0; bodyEl.hidden = true; tocEl.hidden = false; $('#open').hidden = true; $('#back').hidden = false; play('select');
 }
 function openManual(c = cur[sel]) { if (c.folder || mode !== 'home') return; showManual(c.title, c.meta, sectionsOf(c)); }
 function closeManual() {
-  mode = 'home'; topScr.classList.remove('reading'); dash.classList.remove('reading'); manualEl.hidden = true; bannerEl.hidden = false; bodyEl.hidden = false; tocEl.hidden = true;
+  mode = 'home'; topScr.classList.remove('reading'); dash.classList.remove('reading'); manualEl.hidden = true; bannerEl.hidden = false; bodyEl.hidden = false; tocEl.hidden = true; $('#open').hidden = false;
   $('#back').hidden = !path; play('back'); tilesEl()[sel]?.focus({ preventScroll: true });
 }
 function openHelp() {
@@ -163,11 +146,10 @@ function openHelp() {
   const w = make('div'); w.append(snd);
   showManual('Settings and help', '', [{ t: 'Controls', n: [keys] }, { t: 'Sound', n: [w] }]);
 }
-function toggleMute() { muted = !muted; localStorage.setItem('mute', muted ? '1' : '0'); if (!muted) { audio(); sfx.select(); startMusic(); } else stopMusic(); }
+function toggleMute() { muted = !muted; localStorage.setItem('mute', muted ? '1' : '0'); if (!muted) { audio(); sfx.select(); } }
 
-$('#askOpen').addEventListener('click', () => launch(asking));
-$('#askMore').addEventListener('click', () => { const c = asking; askClose(); openManual(c); });
-$('#askNo').addEventListener('click', () => { play('back'); askClose(); });
+$('#open').addEventListener('click', () => openItem());
+$('#more').addEventListener('click', () => openManual());
 $('#back').addEventListener('click', goBack);
 $('#edgeL').addEventListener('click', () => select(sel - 1)); $('#edgeR').addEventListener('click', () => select(sel + 1));
 
@@ -175,7 +157,6 @@ addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
   if (k === 's' || k === 'S') { toggleMute(); return; }
-  if (asking) { if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); play('back'); askClose(); } else if (k === 'm' || k === 'M') { const c = asking; askClose(); openManual(c); } return; }
   if (mode === 'manual') {
     if (k === 'Escape' || k === 'Backspace' || k === 'b' || k === 'B') { e.preventDefault(); closeManual(); }
     else if (k === 'ArrowDown') { e.preventDefault(); manualEl.scrollBy({ top: 60, behavior: 'smooth' }); } else if (k === 'ArrowUp') { e.preventDefault(); manualEl.scrollBy({ top: -60, behavior: 'smooth' }); }
