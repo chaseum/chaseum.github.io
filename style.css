@@ -189,3 +189,10 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
     linear-gradient(var(--k), var(--k)) 100% 0 / calc(var(--u) * 12) calc(var(--u) * 3.5) no-repeat, linear-gradient(var(--k), var(--k)) 100% 0 / calc(var(--u) * 3.5) calc(var(--u) * 12) no-repeat,
     linear-gradient(var(--k), var(--k)) 0 100% / calc(var(--u) * 12) calc(var(--u) * 3.5) no-repeat, linear-gradient(var(--k), var(--k)) 0 100% / calc(var(--u) * 3.5) calc(var(--u) * 12) no-repeat,
     linear-gradient(var(--k), var(--k)) 100% 100% / calc(var(--u) * 12) calc(var(--u) * 3.5) no-repeat, linear-gradient(var(--k), var(--k)) 100% 100% / calc(var(--u) * 3.5) calc(var(--u) * 12) no-repeat !important; }
+
+/* ===== v9: after the reference video frame: pale wall, white tiles, solid glow cursor ===== */
+.top .wall { filter: brightness(1.5) saturate(.8); }
+.tile { background: linear-gradient(#fff, #eef1e2) !important; box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 2.5) rgba(20,32,24,.35), inset 0 0 0 calc(var(--u) * .8) rgba(255,255,255,.9); }
+.tile.folder { background: linear-gradient(#fff, #e3ecd0) !important; }
+.tile.on::after { inset: calc(var(--u) * -3); border-radius: 17%; background: none !important; border: calc(var(--u) * 2.5) solid #b9f5c8; box-shadow: 0 0 calc(var(--u) * 7) calc(var(--u) * 1.5) rgba(120,235,160,.9), inset 0 0 calc(var(--u) * 3) rgba(185,245,200,.9); filter: none; animation: cur 1s ease-in-out infinite alternate; }
+.openbar { background: linear-gradient(#4a4a48, #1d1e1c) !important; color: #fff; }
