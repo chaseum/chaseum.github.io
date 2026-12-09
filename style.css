@@ -217,3 +217,23 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 #banner::before { left: calc(30vw - var(--sh) * .1); width: calc(var(--sh) * 1.2); height: calc(var(--sh) * 1.34); bottom: calc(var(--u) * 8); }
 .stage { left: 30vw; height: var(--sh); bottom: calc(var(--u) * 22); }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner::before { left: auto; right: calc(var(--u) * 2); } }
+
+/* ===== v11: real 3DS game-card shape: cream shell, stepped top-right notch, chamfered bottom-left, recessed bordered label ===== */
+:root { --card: polygon(4% 0, 82% 0, 82% 8%, 89% 8%, 89% 17%, 100% 17%, 100% 96%, 96% 100%, 10% 100%, 0 90%, 0 5%); }
+.tile { background: none !important; box-shadow: none !important; border-radius: 0 !important; filter: drop-shadow(0 calc(var(--u) * 1.2) calc(var(--u) * 1.5) rgba(20,32,24,.4)); }
+.tile::before { display: block !important; content: ""; position: absolute !important; inset: 0 !important; height: auto !important; border-radius: 0 !important; z-index: 0; clip-path: var(--card);
+  background: linear-gradient(var(--c), var(--c)) 50% 90% / 34% 3.5% no-repeat, linear-gradient(#f4f0e0, #ddd8c3); }
+.tile > img, .tile > .mini, .tile .spr { position: absolute !important; z-index: 1; left: 11% !important; right: 11% !important; top: 10% !important; bottom: 20% !important; width: auto !important; height: auto !important; inset: 10% 11% 20% 11% !important;
+  background-color: #fff; border: calc(var(--u) * 1.3) solid #3b5646; border-radius: 7%; box-sizing: border-box; object-fit: contain; overflow: hidden; }
+.tile .mini { padding: 6%; } .tile .mini img { border: 0; }
+.tile.on::after { z-index: 3; }
+.tile.on::before { background: linear-gradient(115deg, transparent 40%, rgba(255,200,230,.35) 50%, rgba(190,255,230,.35) 58%, transparent 66%) 0 0 / 250% 100% no-repeat, linear-gradient(var(--c), var(--c)) 50% 90% / 34% 3.5% no-repeat, linear-gradient(#f4f0e0, #ddd8c3); animation: sheen 3s linear infinite; }
+@keyframes sheen { from { background-position: 100% 0, 50% 90%, 0 0; } to { background-position: -100% 0, 50% 90%, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .tile.on::before { animation: none; } }
+/* top card */
+#banner::before { clip-path: var(--card); border-radius: 0; opacity: 1;
+  background: linear-gradient(#f3f4ee, #f3f4ee) 50% 36% / 76% 62% no-repeat, linear-gradient(#3b5646, #3b5646) 50% 36% / 79% 65% no-repeat, linear-gradient(var(--c, #b5c99a), var(--c, #b5c99a)) 50% 89% / 34% 3% no-repeat, linear-gradient(#f4f0e0, #ddd8c3); }
+#banner { --sh: min(calc(var(--u) * 90), 38vh); }
+#banner::before { left: calc(33vw - var(--sh) * .1); }
+.stage { left: 33vw; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner { --sh: calc(var(--u) * 100); } #banner::before { left: auto; right: calc(var(--u) * 2); } .stage { left: auto; } }
