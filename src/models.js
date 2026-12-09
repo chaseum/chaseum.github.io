@@ -4,15 +4,19 @@ import * as THREE from 'three';
 export async function renderIcons(channels) {
   try { await document.fonts.load('900 40px Nunito'); } catch {}
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true }); if (!renderer.getContext()) return null; } catch { return null; }
+  try { renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false, alpha: true }); if (!renderer.getContext()) return null; } catch { return null; }
   const COL = { bg: 0x142018, deep: 0x213327, mid: 0x355241, sage: 0xb5c99a, matcha: 0xcfe1a8, mint: 0xe9f5db, cream: 0xe8e7d3, pink: 0xe6afc2, ink: 0x0b120e, tan: 0xd9c9a0, dark: 0x0f1a13 };
   let seed = 1; const rand = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const M = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 });
+  // PS1-style look: hard 3-band light, a worn 16px texture, and vertices snapped to a coarse pixel grid
+  const bands = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat); bands.minFilter = bands.magFilter = THREE.NearestFilter; bands.needsUpdate = true;
+  const tex = new THREE.DataTexture(Uint8Array.from({ length: 16 * 16 * 4 }, (_, i) => (i % 4 === 3 ? 255 : 205 + (((i >> 2) * 7919) % 51))), 16, 16, THREE.RGBAFormat); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
+  const M = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: bands, map: tex });
+  M.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 sp = gl_Position; sp.xy = floor(sp.xy / sp.w * 48.0 + 0.5) / 48.0 * sp.w; gl_Position = sp;'); };
   function lowpoly(geo, color, amt = 0.05, sideColor) {
     const g = geo.index ? geo.toNonIndexed() : geo; g.computeVertexNormals();
     const n = g.attributes.position.count, nrm = g.attributes.normal, col = new Float32Array(n * 3);
     const a = new THREE.Color(color), b = new THREE.Color(sideColor ?? color), c = new THREE.Color();
-    for (let i = 0; i < n; i += 3) { c.copy(sideColor !== undefined && Math.abs(nrm.getZ(i)) < 0.8 ? b : a).offsetHSL(0, 0, (rand() - 0.5) * amt); for (let k = 0; k < 3; k++) { col[(i + k) * 3] = c.r; col[(i + k) * 3 + 1] = c.g; col[(i + k) * 3 + 2] = c.b; } }
+    for (let i = 0; i < n; i += 3) { c.copy(sideColor !== undefined && Math.abs(nrm.getZ(i)) < 0.8 ? b : a).offsetHSL(0, 0, 0); for (let k = 0; k < 3; k++) { col[(i + k) * 3] = c.r; col[(i + k) * 3 + 1] = c.g; col[(i + k) * 3 + 2] = c.b; } }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
   }
   const EDGE = new THREE.LineBasicMaterial({ color: 0x1b2a1f, transparent: true, opacity: .7 });
@@ -24,12 +28,11 @@ export async function renderIcons(channels) {
   function viola(g, sc = 1) {
     const half = [[0, .85], [.2, .84], [.38, .76], [.5, .6], [.52, .42], [.44, .22], [.34, .08], [.33, -.04], [.4, -.2], [.54, -.36], [.62, -.55], [.58, -.74], [.4, -.85], [.18, -.88], [0, -.88]];
     const o = [...half.map(([x, y]) => new THREE.Vector2(x, y)), ...half.slice(1, -1).reverse().map(([x, y]) => new THREE.Vector2(-x, y))];
-    const geo = new THREE.ExtrudeGeometry(new THREE.Shape(o), { depth: 0.26, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 1, curveSegments: 1 }); geo.translate(0, 0, -0.13);
+    const geo = new THREE.ExtrudeGeometry(new THREE.Shape(o), { depth: 0.26, bevelEnabled: false, curveSegments: 1 }); geo.translate(0, 0, -0.13);
     const v = new THREE.Group(); v.scale.setScalar(sc); g.add(v);
     const WOOD = 0xa65a2c, DARKW = 0x6a3920, EBONY = 0x17110d; P(v, geo, WOOD, 0, 0, 0, 0.05, DARKW); P(v, box(.15, 1.2, .13), DARKW, 0, 1.35, 0); P(v, box(.17, 1.55, .05), EBONY, 0, 1.1, .18, 0);
     for (const sx of [-1, 1]) { const f = P(v, box(.045, .3, .02), EBONY, sx * .2, -.05, .2, 0); f.rotation.z = sx * .18; }
     P(v, box(.22, .34, .15), DARKW, 0, 2.08, 0); for (const sy of [1.98, 2.1]) for (const sx of [-1, 1]) P(v, box(.09, .06, .07), EBONY, sx * .13, sy, 0, 0); P(v, ico(.17), WOOD, 0, 2.3, 0, 0); P(v, box(.3, .05, .12), COL.cream, 0, -.2, .25, 0); P(v, box(.15, .42, .05), EBONY, 0, -.62, .2, 0); P(v, new THREE.SphereGeometry(.16, 6, 4), EBONY, -.28, -.7, .22, 0);
-    for (const s of [-.045, -.015, .015, .045]) v.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s * 1.1, -.82, .24), new THREE.Vector3(s, 1.9, .26)]), new THREE.LineBasicMaterial({ color: COL.cream })));
     return v;
   }
   const MODELS = {
@@ -117,17 +120,20 @@ export async function renderIcons(channels) {
   scene.add(new THREE.HemisphereLight(0xe9f5db, 0x213327, 1.8));
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.4); sun.position.set(-3, 6, 6); scene.add(sun);
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(1.4, 2.5, 5.2); cam.lookAt(0, 1.15, 0);
-  renderer.setSize(768, 768, false); renderer.setClearColor(0x000000, 0);
-  const icon = [], art = [], S = 256;
+  const S = 128; renderer.setSize(S, S, false); renderer.setClearColor(0x000000, 0);
+  const icon = [], art = [];
   for (const c of channels) {
     const m = make(c.i); m.rotation.y = -.5; scene.add(m); renderer.render(scene, cam);
-    art.push(renderer.domElement.toDataURL('image/png'));
-    // game-icon style: model on top, short title underneath
-    const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
-    g.drawImage(renderer.domElement, 26, 2, 204, 204);
-    let fs = 44; g.font = `900 ${fs}px Nunito, system-ui, sans-serif`; while (g.measureText(c.short).width > S - 24 && fs > 20) { fs -= 2; g.font = `900 ${fs}px Nunito, system-ui, sans-serif`; }
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(12,32,20,.92)'; g.strokeText(c.short, S / 2, S - 20); g.fillStyle = '#fff'; g.fillText(c.short, S / 2, S - 20);
-    icon.push(cv.toDataURL('image/png')); scene.remove(m);
+    // 4-bit colour with an ordered dither and hard alpha, so edges stay crisp pixels
+    const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(renderer.domElement, 0, 0);
+    const im = g.getImageData(0, 0, S, S), px = im.data, bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    for (let p = 0; p < px.length; p += 4) {
+      const x = (p >> 2) % S, y = ((p >> 2) / S) | 0, t = bayer[(y & 3) * 4 + (x & 3)] / 16 - 0.5;
+      px[p + 3] = px[p + 3] > 100 ? 255 : 0;
+      for (let k = 0; k < 3; k++) px[p + k] = Math.max(0, Math.min(255, Math.round(px[p + k] / 17 + t * 0.9) * 17));
+    }
+    g.putImageData(im, 0, 0);
+    const url = cv.toDataURL('image/png'); art.push(url); icon.push(url); scene.remove(m);
   }
   renderer.dispose();
   return { icon, art };

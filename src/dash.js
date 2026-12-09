@@ -45,8 +45,8 @@ addEventListener('pointerdown', firstGesture, { once: true }); addEventListener(
 /* ---------- the two screens ---------- */
 const dash = $('#dash'), topScr = $('#topscr'), bannerEl = $('#banner'), manualEl = $('#manual'), listEl = $('#list'), bodyEl = $('#body'), tocEl = $('#toc'), bubble = $('#bubble');
 const G = (p, f = 'currentColor') => `<svg viewBox="0 0 24 24" fill="${f}" aria-hidden="true">${p}</svg>`;
-let art = [], icons = [], view = 'row', path = null, sel = 0, mode = 'home', cur = top;
-const portrait = () => innerWidth < 700 || innerWidth < innerHeight, gcols = () => (portrait() ? 4 : 6);
+let art = [], icons = [], view = 'grid', path = null, sel = 0, mode = 'home', cur = top;
+const gcols = () => 4;
 const img = (src, cls) => { const e = new Image(); e.alt = ''; e.src = src; if (cls) e.className = cls; return e; };
 const iconOf = c => icons[c.i], artOf = c => art[c.i];
 
@@ -68,7 +68,7 @@ function build() {
     const li = make('li');
     if (k < cur.length) {
       const c = cur[k], b = make('button', 'tile' + (c.folder ? ' folder' : '')); b.type = 'button'; b.style.setProperty('--c', c.color); b.style.setProperty('--i', k); b.setAttribute('aria-label', c.title);
-      if (c.folder) { const g = make('span', 'mini'); c.kids.slice(0, 4).forEach(kid => g.append(img(artOf(kid)))); b.append(g, make('span', 'wm', c.short)); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0]));
+      if (c.folder) { const g = make('span', 'mini'); c.kids.slice(0, 4).forEach(kid => g.append(img(artOf(kid)))); b.append(g); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0]));
       b.addEventListener('click', () => (k === sel ? openItem(c) : select(k)));
       li.append(b);
     } else li.className = 'ghost';
@@ -83,7 +83,7 @@ function select(k, focus = true, quiet = false) {
   if (k < 0 || k >= cur.length) return; if (!quiet && k !== sel) play('snap'); sel = k;
   tilesEl().forEach((t, i) => { t.classList.toggle('on', i === k); t.tabIndex = i === k ? 0 : -1; });
   bodyEl.style.setProperty('--sel', k); listEl.style.setProperty('--sel', k);
-  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta; bubble.hidden = view !== 'row';
+  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta; bubble.hidden = false; bodyEl.classList.toggle('gridv', view === 'grid');
   $('#edgeL').classList.toggle('off', k === 0); $('#edgeR').classList.toggle('off', k === cur.length - 1);
   banner(c); if (focus) tilesEl()[k]?.focus({ preventScroll: true });
 }
