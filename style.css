@@ -1,6 +1,6 @@
 :root {
   --bg: #142018; --bg2: #1a2a20; --deep: #213327; --mid: #355241; --ink: #0b120e; --cream: #e8e7d3; --mint: #e9f5db; --matcha: #cfe1a8; --sage: #b5c99a; --pink: #e6afc2; --cyan: #cfe1a8;
-  --sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "M PLUS Rounded 1c", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--cream); font: 600 1.05rem/1.45 var(--sans); }
