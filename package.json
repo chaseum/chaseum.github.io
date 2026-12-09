@@ -2,7 +2,7 @@
   "name": "chaseum-portfolio",
   "private": true,
   "type": "module",
-  "scripts": { "build": "esbuild src/home.js --bundle --minify --format=esm --outfile=home.js" },
+  "scripts": { "build": "esbuild src/dash.js --bundle --minify --format=esm --outfile=app.js" },
   "dependencies": { "three": "^0.180.0" },
   "devDependencies": { "esbuild": "^0.25.0" }
 }

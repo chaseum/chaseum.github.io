@@ -1,0 +1,123 @@
+// Renders each project's low-poly model once, returns one PNG data URL per channel (null if WebGL is unavailable).
+import * as THREE from 'three';
+
+export function renderIcons(channels, size = 256) {
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true }); if (!renderer.getContext()) return null; } catch { return null; }
+  const COL = { bg: 0x142018, deep: 0x213327, mid: 0x355241, sage: 0xb5c99a, matcha: 0xcfe1a8, mint: 0xe9f5db, cream: 0xe8e7d3, pink: 0xe6afc2, ink: 0x0b120e, tan: 0xd9c9a0, dark: 0x0f1a13 };
+  let seed = 1; const rand = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const M = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 });
+  function lowpoly(geo, color, amt = 0.05, sideColor) {
+    const g = geo.index ? geo.toNonIndexed() : geo; g.computeVertexNormals();
+    const n = g.attributes.position.count, nrm = g.attributes.normal, col = new Float32Array(n * 3);
+    const a = new THREE.Color(color), b = new THREE.Color(sideColor ?? color), c = new THREE.Color();
+    for (let i = 0; i < n; i += 3) { c.copy(sideColor !== undefined && Math.abs(nrm.getZ(i)) < 0.8 ? b : a).offsetHSL(0, 0, (rand() - 0.5) * amt); for (let k = 0; k < 3; k++) { col[(i + k) * 3] = c.r; col[(i + k) * 3 + 1] = c.g; col[(i + k) * 3 + 2] = c.b; } }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
+  }
+  const EDGE = new THREE.LineBasicMaterial({ color: 0x1b2a1f, transparent: true, opacity: .7 });
+  const P = (g, geo, color, x = 0, y = 0, z = 0, amt, side) => { const m = new THREE.Mesh(lowpoly(geo, color, amt, side), M); m.position.set(x, y, z); const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), EDGE); m.add(e); g.add(m); return m; };
+  const B = (g, geo, color, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color })); m.position.set(x, y, z); g.add(m); return m; };
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, s = 8) => new THREE.CylinderGeometry(a, b, h, s), ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d);
+
+  /* ---------- models: each built with primitives, normalised to fit ---------- */
+  function viola(g, sc = 1) {
+    const half = [[0, .85], [.2, .84], [.38, .76], [.5, .6], [.52, .42], [.44, .22], [.34, .08], [.33, -.04], [.4, -.2], [.54, -.36], [.62, -.55], [.58, -.74], [.4, -.85], [.18, -.88], [0, -.88]];
+    const o = [...half.map(([x, y]) => new THREE.Vector2(x, y)), ...half.slice(1, -1).reverse().map(([x, y]) => new THREE.Vector2(-x, y))];
+    const geo = new THREE.ExtrudeGeometry(new THREE.Shape(o), { depth: 0.26, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 1, curveSegments: 1 }); geo.translate(0, 0, -0.13);
+    const v = new THREE.Group(); v.scale.setScalar(sc); g.add(v);
+    const WOOD = 0xa65a2c, DARKW = 0x6a3920, EBONY = 0x17110d; P(v, geo, WOOD, 0, 0, 0, 0.05, DARKW); P(v, box(.15, 1.2, .13), DARKW, 0, 1.35, 0); P(v, box(.17, 1.55, .05), EBONY, 0, 1.1, .18, 0);
+    for (const sx of [-1, 1]) { const f = P(v, box(.045, .3, .02), EBONY, sx * .2, -.05, .2, 0); f.rotation.z = sx * .18; }
+    P(v, box(.22, .34, .15), DARKW, 0, 2.08, 0); for (const sy of [1.98, 2.1]) for (const sx of [-1, 1]) P(v, box(.09, .06, .07), EBONY, sx * .13, sy, 0, 0); P(v, ico(.17), WOOD, 0, 2.3, 0, 0); P(v, box(.3, .05, .12), COL.cream, 0, -.2, .25, 0); P(v, box(.15, .42, .05), EBONY, 0, -.62, .2, 0); P(v, new THREE.SphereGeometry(.16, 6, 4), EBONY, -.28, -.7, .22, 0);
+    for (const s of [-.045, -.015, .015, .045]) v.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s * 1.1, -.82, .24), new THREE.Vector3(s, 1.9, .26)]), new THREE.LineBasicMaterial({ color: COL.cream })));
+    return v;
+  }
+  const MODELS = {
+    viola: g => viola(g),
+    successor: g => {
+      P(g, box(2.4, 1.6, .3), COL.deep, 0, 1.55, 0); B(g, box(2.1, 1.3, .05), COL.dark, 0, 1.55, .16);
+      for (let i = 0; i < 4; i++) B(g, box(1.2 - i * .2, .12, .02), i === 3 ? COL.pink : COL.matcha, -.3 + (-.1 * i), 1.95 - i * .28, .2);
+      P(g, box(.3, .55, .25), COL.mid, 0, .45, 0); P(g, box(1.2, .12, .8), COL.mid, 0, .08, 0);
+      const v = viola(g, .78); v.position.set(1.15, .5, -.55); v.rotation.y = -.4;
+    },
+    teraton: g => {
+      P(g, box(2.2, 1.9, 1.5), COL.tan, 0, 1.15, 0); P(g, box(1.5, 1.3, 1), COL.tan, 0, 1.1, -1.1, .06); B(g, box(1.75, 1.45, .05), COL.dark, 0, 1.25, .78);
+      B(g, ico(.28), COL.matcha, 0, 1.55, .82); B(g, cyl(.22, .3, .6, 6), COL.matcha, 0, 1.0, .82); B(g, box(1.4, .05, .02), COL.pink, 0, .68, .82);
+      P(g, cyl(.08, .08, .08, 6), COL.pink, .85, .35, .78); P(g, box(2.4, .2, 1.7), COL.mid, 0, .1, 0);
+      P(g, box(1.9, .12, .6), COL.cream, 0, .26, 1.3, 0); B(g, box(1.6, .04, .3), COL.dark, 0, .33, 1.3);
+      for (const [x, y, w] of [[0, 1.25, 1.95], [0, 2.18, 1.95]]) P(g, box(w, .1, 1.62), COL.tan, x, y + (y > 2 ? 0 : -1.2), 0, 0);
+    },
+    gym: g => {
+      P(g, box(2.4, .14, 1.6), COL.mid, 0, .08, 0); for (const [x, z] of [[-.7, -.3], [.1, .3], [.7, -.3]]) P(g, box(.5, .12, .5), COL.dark, x, .22, z, 0); P(g, box(1.4, .1, .12), 0xe0b64a, -.2, .2, .62, 0);
+      const d = new THREE.Group(); d.position.y = 1.5; d.rotation.set(0, .5, .12); g.add(d);
+      P(d, cyl(.1, .1, 2.4, 6), COL.cream, 0, 0, 0, 0).rotation.z = Math.PI / 2;
+      for (const x of [-1.05, 1.05]) for (const o of [0, .22]) { const p = P(d, cyl(.55 - o * .6, .55 - o * .6, .2, 8), o ? COL.pink : COL.matcha, x + Math.sign(x) * o * .5, 0, 0, .04); p.rotation.z = Math.PI / 2; }
+    },
+    paws: g => {
+      P(g, ico(.95, 1), COL.pink, 0, .9, 0, .05).scale.set(1, .8, .9);
+      [[-.95, 1.65, .3], [-.38, 2.0, .36], [.38, 2.0, .36], [.95, 1.65, .3]].forEach(([x, y, r], i) => P(g, ico(r, 1), COL.pink, x, y - .35, 0, .05).scale.set(1, 1.2, .9));
+      P(g, cyl(1.2, 1.3, .14, 8), COL.mid, 0, .07, 0);
+    },
+    shield: g => {
+      const s = new THREE.Shape([new THREE.Vector2(0, 1.3), new THREE.Vector2(1, 1), new THREE.Vector2(1, .1), new THREE.Vector2(.55, -.6), new THREE.Vector2(0, -1.1), new THREE.Vector2(-.55, -.6), new THREE.Vector2(-1, .1), new THREE.Vector2(-1, 1)]);
+      const geo = new THREE.ExtrudeGeometry(s, { depth: .3, bevelEnabled: true, bevelThickness: .08, bevelSize: .06, bevelSegments: 1, curveSegments: 1 }); geo.translate(0, 0, -.15);
+      P(g, geo, COL.matcha, 0, 1.6, 0, .05, COL.sage); B(g, cyl(.22, .22, .1, 8), COL.dark, 0, 1.85, .42).rotation.x = Math.PI / 2; B(g, box(.14, .5, .06), COL.dark, 0, 1.45, .42);
+      P(g, cyl(1.1, 1.2, .14, 8), COL.mid, 0, .07, 0);
+    },
+    face: g => {
+      P(g, ico(1.05, 1), COL.cream, 0, 1.4, 0, .04); B(g, box(.22, .3, .06), COL.dark, -.38, 1.65, .98); B(g, box(.22, .3, .06), COL.dark, .38, 1.65, .98);
+      [[-.5, 1.0], [-.25, .88], [0, .84], [.25, .88], [.5, 1.0]].forEach(([x, y]) => B(g, box(.2, .12, .06), COL.pink, x, y + .05, .98));
+      for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { B(g, box(.5, .08, .06), COL.matcha, sx * 1.1 - sx * .2, 1.4 + sy * 1.15, 1.05); B(g, box(.08, .5, .06), COL.matcha, sx * 1.3, 1.4 + sy * .95, 1.05); }
+      P(g, cyl(.9, 1, .14, 8), COL.mid, 0, .07, 0);
+    },
+    vinyl: g => {
+      [[0, .12, COL.mid], [.0, .32, COL.deep], [0, .52, COL.dark]].forEach(([x, y, c], i) => P(g, cyl(1.25, 1.25, .16, 12), c, x + i * .12, y + .1, i * .15, .03));
+      P(g, cyl(.42, .42, .06, 8), COL.pink, .24, .68, .3, 0); B(g, cyl(.06, .06, .08, 6), COL.dark, .24, .72, .3);
+      P(g, box(.1, 1.1, .1), COL.cream, 1.2, 1.1, .1, 0).rotation.z = -.5; P(g, ico(.2), COL.matcha, -1.0, 1.6, .3, 0); P(g, ico(.16), COL.pink, -.4, 2.0, .1, 0);
+    },
+    ship: g => {
+      P(g, box(2.6, .5, .9), COL.sage, 0, .45, 0, .05); const bow = P(g, new THREE.ConeGeometry(.55, .9, 4), COL.sage, 1.7, .45, 0, .05); bow.rotation.set(0, Math.PI / 4, -Math.PI / 2); bow.scale.set(1, 1, .8);
+      P(g, box(1.0, .5, .7), COL.cream, -.2, .95, 0); P(g, box(.5, .4, .5), COL.cream, -.2, 1.4, 0); P(g, box(.1, .5, .1), COL.deep, -.2, 1.85, 0, 0); B(g, box(.3, .18, .02), COL.pink, -.05, 1.95, 0);
+      for (const x of [.9, -1.1]) P(g, cyl(.09, .09, .6, 5), COL.deep, x, .95, 0, 0).rotation.z = Math.PI / 2 - .3;
+      P(g, box(3.4, .06, 1.6), COL.mid, 0, .03, 0); for (let i = -1; i <= 1; i++) B(g, box(.02, .02, 1.6), COL.matcha, i * 1.1, .07, 0);
+    },
+    clip: g => {
+      P(g, box(1.7, 2.3, .14), COL.tan, 0, 1.4, 0); P(g, box(1.45, 2.0, .08), COL.cream, 0, 1.4, .1, .03); P(g, box(.7, .3, .16), COL.deep, 0, 2.5, .08, 0);
+      B(g, box(.15, .5, .04), COL.matcha, -.3, 1.85, .18).rotation.z = -.7; B(g, box(.15, .9, .04), COL.matcha, .08, 1.95, .18).rotation.z = .6;
+      for (let i = 0; i < 3; i++) B(g, box(1.0 - i * .15, .1, .02), i === 2 ? COL.pink : COL.mid, 0, 1.2 - i * .3, .17);
+      P(g, cyl(1, 1.1, .12, 8), COL.mid, 0, .06, 0);
+    },
+    cup: g => {
+      P(g, cyl(1.15, .7, 1.0, 9), COL.cream, 0, .6, 0, .04); P(g, cyl(.8, .8, .2, 9), COL.mid, 0, .12, 0, 0); B(g, cyl(1.0, 1.0, .05, 9), COL.matcha, 0, 1.08, 0);
+      P(g, cyl(.14, .1, .9, 6), COL.tan, 1.45, .55, .2, .04); P(g, new THREE.ConeGeometry(.3, .6, 6), COL.tan, 1.45, 1.2, .2, .04).rotation.x = Math.PI; B(g, cyl(.04, .04, .06, 4), COL.pink, 0, 1.12, 0);
+      P(g, ico(.12), COL.pink, -1.0, 1.8, .3, 0);
+    },
+    lab: g => {
+      P(g, ico(.7, 1), COL.cream, -.5, 1.5, 0, .04); P(g, cyl(.22, .3, .4, 5), COL.cream, -.5, .85, 0, .04); P(g, cyl(.9, 1, .14, 8), COL.mid, -.5, .07, 0);
+      for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, e = P(g, new THREE.ConeGeometry(.08, .34, 4), COL.pink, -.5 + Math.cos(a) * .72, 1.85 + (i % 2) * .1, Math.sin(a) * .72, 0); e.rotation.set(Math.sin(a) * .9, 0, -Math.cos(a) * .9); }
+      P(g, new THREE.SphereGeometry(.6, 7, 5), COL.cream, 1.1, 1.3, .2, .04); B(g, cyl(.32, .32, .1, 8), COL.matcha, 1.1, 1.3, .76).rotation.x = Math.PI / 2; B(g, cyl(.16, .16, .12, 8), COL.dark, 1.1, 1.3, .78).rotation.x = Math.PI / 2;
+      P(g, cyl(.9, 1, .14, 8), COL.mid, 1.1, .07, .2);
+    },
+    mail: g => {
+      P(g, box(.22, 1.7, .22), COL.tan, 0, .85, 0); P(g, box(1.5, .9, 1.0), COL.pink, 0, 2.0, 0, .05); P(g, box(1.4, .15, .9), COL.pink, 0, 2.52, 0, .05); B(g, box(1.0, .1, .05), COL.dark, 0, 2.1, .52);
+      const f = P(g, box(.08, .7, .3), COL.matcha, .85, 2.35, 0, 0); f.rotation.z = -.2; P(g, cyl(.9, 1, .14, 8), COL.mid, 0, .07, 0);
+      P(g, box(.5, .06, .36), COL.cream, -1.1, 1.3, .3, 0).rotation.z = .3;
+    },
+  };
+  const MODEL_BY = Object.fromEntries(channels.map(c => [c.i, MODELS[c.model]]));
+
+  function make(i, key) { // key: model builder
+    seed = 100 + i * 17; const g = new THREE.Group(); (key || MODEL_BY[i])(g);
+    const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+    const inner = new THREE.Group(); inner.add(g); g.position.set(-c.x, -bb.min.y, -c.z);
+    const out = new THREE.Group(); out.add(inner); out.scale.setScalar(2.2 / Math.max(sz.y, sz.x * 1.05, sz.z * 1.05)); return out;
+  }
+
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xe9f5db, 0x213327, 1.8));
+  const sun = new THREE.DirectionalLight(0xfff0d0, 2.4); sun.position.set(-3, 6, 6); scene.add(sun);
+  const cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(1.4, 2.5, 5.2); cam.lookAt(0, 1.15, 0);
+  renderer.setSize(size, size, false); renderer.setClearColor(0x000000, 0);
+  const out = channels.map(c => { const m = make(c.i); m.rotation.y = -.5; scene.add(m); renderer.render(scene, cam); const url = renderer.domElement.toDataURL('image/png'); scene.remove(m); return url; });
+  renderer.dispose();
+  return out;
+}
