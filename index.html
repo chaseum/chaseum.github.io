@@ -13,17 +13,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261210a" />
+  <link rel="stylesheet" href="style.css?v=20261210b" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
   <div id="boot" aria-hidden="true"></div>
   <div id="dash" hidden>
     <div class="wall" aria-hidden="true"></div>
-    <nav id="cats" aria-label="Categories"></nav>
-    <button id="me" class="gamer" type="button" aria-label="About Chase Beeler"><span><b>Chase Beeler</b><i>2027</i></span><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="11" y="1" width="2" height="9"/><circle cx="12" cy="1.8" r="1.6"/><ellipse cx="12" cy="11" rx="4" ry="3.6"/><ellipse cx="12" cy="17.4" rx="5.8" ry="5.4"/></svg></span></button>
-    <section id="deck" aria-label="Cards"></section>
-    <footer><button id="hint" class="hint" type="button" data-k="A"><i></i><span>Select</span></button><button id="help" class="helpbtn" type="button">? Help</button></footer>
+    <header class="hud" aria-hidden="true">
+      <svg class="sig" viewBox="0 0 13 11"><rect x="0" y="7" width="2.5" height="4"/><rect x="3.5" y="5" width="2.5" height="6"/><rect x="7" y="2.5" width="2.5" height="8.5"/><rect x="10.5" y="0" width="2.5" height="11"/></svg>
+      <span class="net">Internet</span><span class="coin"><i></i><b id="coins"></b></span>
+      <span class="when" id="clock"></span><span class="batt"><i></i><i></i><i></i></span>
+    </header>
+    <main class="stage">
+      <div class="bubble" aria-live="polite"><b id="bt"></b><span id="bs"></span></div>
+      <nav id="applets" class="applets" aria-label="Categories"></nav>
+      <ul id="grid" class="grid"></ul>
+    </main>
+    <footer class="bar">
+      <button id="help" class="round" type="button" aria-label="Help">?</button>
+      <button id="open" class="openbtn" type="button">Open</button>
+      <a id="mail" class="round" href="mailto:chaseloganbeeler@gmail.com" aria-label="Email Chase"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 7l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+    </footer>
     <div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
   </div>
 
@@ -148,6 +159,6 @@
     </section>
   </main>
 
-  <script type="module" src="app.js?v=20261210a" onerror="document.documentElement.classList.add('plain-view')"></script>
+  <script type="module" src="app.js?v=20261210b" onerror="document.documentElement.classList.add('plain-view')"></script>
 </body>
 </html>

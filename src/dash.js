@@ -11,11 +11,8 @@ const items = els.map((el, i) => ({
   color: el.dataset.color || '#cfe1a8', meta: el.dataset.meta || el.querySelector('.meta')?.textContent || '',
 }));
 const byEl = id => items.find(c => c.el.id === id);
-const cats = [
-  { label: 'About Me', tiles: [byEl('s-about'), byEl('s-research')] },
-  { label: 'Projects', tiles: items.filter(c => c.el.classList.contains('proj')) },
-  { label: 'Contact', tiles: [byEl('s-contact')] },
-];
+const order = [...items.filter(c => c.el.classList.contains('proj')), byEl('s-about'), byEl('s-research'), byEl('s-contact')];
+const cat = c => c.el.dataset.cat || 'me';
 
 /* ---------- audio (short UI sounds, unlocked by the first click or key) ---------- */
 const notes = ['c', 'g', 'd', 'a'], bufs = {}; let actx = null, muted = localStorage.getItem('mute') === '1', nIdx = 0;
@@ -41,77 +38,92 @@ function firstGesture() { if (booted) return; booted = true; if (!muted) { audio
 addEventListener('pointerdown', firstGesture, { once: true }); addEventListener('keydown', firstGesture, { once: true });
 
 /* ---------- dashboard ---------- */
-const dash = $('#dash'), catsEl = $('#cats'), deck = $('#deck'), modal = $('#modal'), sheet = $('#sheet'), hintBtn = $('#hint');
-let ci = 0, ti = 0, opened = false, cards = [], icons = null;
+const dash = $('#dash'), grid = $('#grid'), applets = $('#applets'), modal = $('#modal'), sheet = $('#sheet'), openBtn = $('#open');
+const G = (d, f = 'currentColor') => `<svg viewBox="0 0 24 24" fill="${f}" aria-hidden="true">${d}</svg>`;
+const TABS = [
+  ['all', 'All', '#3a8fd6', G('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>')],
+  ['featured', 'Featured', '#f0a02c', G('<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L2 9.3l7-.8z"/>')],
+  ['hacks', 'Hackathons', '#e0566e', G('<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>')],
+  ['tools', 'Tools', '#4aa05a', G('<path d="M21 6.5a5 5 0 0 1-6.6 4.7L6 19.6a2 2 0 1 1-2.8-2.8l8.4-8.4A5 5 0 0 1 17.5 2l-3 3 .7 3.8 3.8.7z"/>')],
+  ['me', 'About me', '#8a63c9', G('<circle cx="12" cy="12" r="10"/><circle cx="8.6" cy="10" r="1.5" fill="#fff"/><circle cx="15.4" cy="10" r="1.5" fill="#fff"/><path d="M7.5 14.5c1.2 2.4 7.8 2.4 9 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>')],
+];
+let tab = 'all', sel = 0, opened = false, icons = null, shown = [], tiles = [];
+const cols = () => (innerWidth < 700 ? 4 : 5);
 
-const catBtns = cats.map((c, i) => { const b = make('button', 'cat', c.label); b.type = 'button'; b.addEventListener('click', () => setCat(i)); catsEl.append(b); return b; });
+TABS.forEach(([k, label, col, svg]) => { const b = make('button', 'applet'); b.type = 'button'; b.title = b.ariaLabel = label; b.style.setProperty('--c', col); b.innerHTML = svg; b.addEventListener('click', () => setTab(k)); b.dataset.k = k; applets.append(b); });
 
-function cardFor(c) {
-  const b = make('button', 'card'); b.type = 'button'; b.style.setProperty('--c', c.color); b.setAttribute('aria-label', c.title);
-  const art = make('div', 'art', c.short[0]); b.append(art, make('span', 'name', c.short));
-  b.addEventListener('click', () => { const i = cards.indexOf(b); i === ti ? openSheet() : setTile(i); });
-  c.art = art; return b;
+function build() {
+  shown = order.filter(c => tab === 'all' || cat(c) === tab);
+  grid.replaceChildren(); tiles = [];
+  const n = cols(), slots = Math.max(n * 3, Math.ceil(shown.length / n) * n);
+  for (let k = 0; k < slots; k++) {
+    const li = make('li');
+    if (k < shown.length) {
+      const c = shown[k], b = make('button', 'tile'); b.type = 'button'; b.style.setProperty('--c', c.color); b.style.setProperty('--i', k); b.setAttribute('aria-label', c.title);
+      if (icons) { const img = new Image(); img.alt = ''; img.src = icons[c.i]; b.append(img); } else b.append(make('span', 'ph', c.short[0]));
+      b.addEventListener('click', () => (k === sel ? openSheet() : select(k)));
+      li.append(b); tiles.push(b);
+    } else li.className = 'ghost';
+    grid.append(li);
+  }
+  grid.style.setProperty('--cols', n); select(Math.min(sel, shown.length - 1), false, true);
 }
-function paintIcons() { if (icons) cats[ci].tiles.forEach(c => { const img = new Image(); img.alt = ''; img.src = icons[c.i]; c.art.replaceChildren(img); }); }
-
-function layout() {
-  const narrow = innerWidth < 700, S = Math.min(innerHeight * (narrow ? 0.3 : 0.34), innerWidth * (narrow ? 0.58 : 0.24), 330);
-  deck.style.setProperty('--s', S + 'px'); deck.style.height = S + 'px';
-  const sc = o => (o === 0 ? 1 : Math.max(0.5, 0.8 - (o - 1) * 0.13));
-  cards.forEach((b, i) => {
-    const o = i - ti, gone = o < 0; let x = 0; for (let j = 0; j < o; j++) x += sc(j) * S * 0.9 + 14 * sc(j + 1);
-    b.style.transform = `translate(${gone ? -S * 1.6 : x}px, ${gone ? 0 : -o * 24}px) scale(${gone ? 0.7 : sc(o)})`;
-    b.style.opacity = gone ? 0 : 1; b.style.zIndex = 40 - Math.abs(o); b.style.filter = o === 0 ? 'none' : `brightness(${Math.max(0.55, 0.9 - o * 0.08)})`;
-    b.tabIndex = o === 0 ? 0 : -1; b.classList.toggle('on', o === 0); b.style.pointerEvents = gone ? 'none' : 'auto';
-  });
+function select(k, focus = true, quiet = false) {
+  if (k < 0 || k >= shown.length) return; if (!quiet && k !== sel) play('snap'); sel = k;
+  tiles.forEach((t, i) => { t.classList.toggle('on', i === k); t.tabIndex = i === k ? 0 : -1; });
+  const c = shown[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta;
+  if (focus) tiles[k].focus({ preventScroll: true });
 }
-function setCat(i) {
-  if (i === ci && cards.length) return; ci = i; ti = 0; play('tick');
-  catBtns.forEach((b, k) => b.classList.toggle('on', k === i));
-  deck.replaceChildren(); cards = cats[i].tiles.map(cardFor); deck.append(...cards); paintIcons(); layout();
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) deck.animate([{ transform: 'translateX(120px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1,.3,1)' });
+function setTab(k) {
+  if (k === tab) return; tab = k; sel = 0; play('tick');
+  [...applets.children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); build();
 }
-function setTile(i) { if (i < 0 || i >= cards.length || i === ti) return; ti = i; play('snap'); layout(); }
+function move(dx, dy) { const n = cols(); let k = sel + dx + dy * n; if (dy && (k < 0 || k >= shown.length)) return; select(Math.max(0, Math.min(shown.length - 1, k))); }
 
 /* ---------- detail sheet ---------- */
-function openSheet(tile = cats[ci].tiles[ti]) {
+function openSheet(tile = shown[sel]) {
+  if (opened) return; const t = tiles[shown.indexOf(tile)];
   const head = make('header'), art = make('div', 'cover'); art.style.setProperty('--c', tile.color);
   if (icons) { const img = new Image(); img.alt = ''; img.src = icons[tile.i]; art.append(img); } else art.textContent = tile.short[0];
-  const t = make('div'); t.append(make('h2', '', tile.title)); if (tile.meta) t.append(make('p', 'meta', tile.meta)); head.append(art, t);
+  const h = make('div'); h.append(make('h2', '', tile.title)); if (tile.meta) h.append(make('p', 'meta', tile.meta)); head.append(art, h);
   const body = make('div', 'body');
   const kids = tile.el.classList.contains('proj') ? [tile.el.cloneNode(true)] : [...tile.el.children].map(k => k.cloneNode(true));
   kids.forEach(k => { if (k.matches?.('h2,h3,.meta')) return; k.querySelectorAll?.(':scope > h3, :scope > .meta').forEach(x => x.remove()); body.append(k); });
-  sheet.replaceChildren(head, body); show(); play('select');
+  sheet.replaceChildren(head, body); play('select');
+  if (t) { t.classList.add('launch'); setTimeout(() => t.classList.remove('launch'), 500); }
+  setTimeout(show, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280);
 }
 function openHelp() {
-  const h = make('header'); h.append(make('h2', '', 'Help'));
+  if (opened) return; const h = make('header'); h.append(make('h2', '', 'Help'));
   const body = make('div', 'body'), l = make('ul', 'keys');
-  [['↑ ↓', 'Change category'], ['← →', 'Browse'], ['Enter / A', 'Select'], ['Esc / B', 'Back'], ['M', 'Mute sound']].forEach(([k, d]) => { const li = make('li'); li.append(make('b', '', k), d); l.append(li); });
-  body.append(l); sheet.replaceChildren(h, body); show(); play('select');
+  [['Arrows', 'Move around'], ['Q / E', 'Switch category'], ['Enter / Open', 'Open the selected project'], ['Esc / Back', 'Close'], ['M', 'Mute sound']].forEach(([k, d]) => { const li = make('li'); li.append(make('b', '', k), d); l.append(li); });
+  body.append(l); sheet.replaceChildren(h, body); play('select'); show();
 }
-function show() { opened = true; modal.hidden = false; dash.classList.add('dim'); hintBtn.dataset.k = 'B'; hintBtn.lastChild.textContent = 'Back'; sheet.scrollTop = 0; sheet.focus(); }
-function close() { if (!opened) return; opened = false; modal.hidden = true; dash.classList.remove('dim'); hintBtn.dataset.k = 'A'; hintBtn.lastChild.textContent = 'Select'; play('back'); cards[ti]?.focus({ preventScroll: true }); }
+function show() { opened = true; modal.hidden = false; dash.classList.add('dim'); sheet.scrollTop = 0; sheet.focus(); }
+function close() { if (!opened) return; opened = false; modal.hidden = true; dash.classList.remove('dim'); play('back'); tiles[sel]?.focus({ preventScroll: true }); }
 modal.addEventListener('click', e => { if (e.target === modal) close(); });
-hintBtn.addEventListener('click', () => (opened ? close() : openSheet()));
+openBtn.addEventListener('click', openSheet.bind(null, undefined));
 $('#help').addEventListener('click', openHelp);
-$('#me').addEventListener('click', () => { if (opened) return; setCat(0); ti = 0; layout(); openSheet(); });
 
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
   if (k === 'm' || k === 'M') { muted = !muted; localStorage.setItem('mute', muted ? '1' : '0'); if (!muted) { audio(); sfx.select(); } return; }
   if (opened) { if (k === 'Escape' || k === 'Backspace' || k === 'b' || k === 'B') { e.preventDefault(); close(); } return; }
-  if (k === 'ArrowRight') { e.preventDefault(); setTile(ti + 1); }
-  else if (k === 'ArrowLeft') { e.preventDefault(); setTile(ti - 1); }
-  else if (k === 'ArrowDown') { e.preventDefault(); if (ci < cats.length - 1) setCat(ci + 1); }
-  else if (k === 'ArrowUp') { e.preventDefault(); if (ci > 0) setCat(ci - 1); }
-  else if (k === 'Enter' || k === ' ') { if (e.target.closest?.('button') && e.target !== cards[ti]) return; e.preventDefault(); openSheet(); }
+  const dir = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[k];
+  if (dir) { e.preventDefault(); move(...dir); }
+  else if (k === 'q' || k === 'Q' || k === 'e' || k === 'E') { const ks = TABS.map(t => t[0]), p = ks.indexOf(tab); setTab(ks[(p + (k.toLowerCase() === 'e' ? 1 : ks.length - 1)) % ks.length]); }
+  else if (k === 'Enter' || k === ' ') { if (e.target.closest?.('a,button') && e.target !== tiles[sel]) return; e.preventDefault(); openSheet(); }
   else if (k === '?' || k === 'h' || k === 'H') openHelp();
 });
-addEventListener('resize', layout);
+let lastCols = cols(); addEventListener('resize', () => { if (cols() !== lastCols) { lastCols = cols(); build(); } });
+
+/* clock: 12/9 (Tue) 16:04 */
+const tick = () => { const d = new Date(); $('#clock').textContent = `${d.getMonth() + 1}/${d.getDate()} (${d.toLocaleDateString('en', { weekday: 'short' })}) ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}`; }; tick(); setInterval(tick, 20000);
+$('#coins').textContent = items.length;
 
 /* ---------- go ---------- */
 icons = renderIcons(items);
-setCat(0); dash.hidden = false; document.documentElement.classList.add('dash-on');
+applets.firstChild.classList.add('on'); build(); dash.hidden = false; document.documentElement.classList.add('dash-on');
 requestAnimationFrame(() => dash.classList.add('in'));
 const boot = $('#boot'); boot && (boot.classList.add('done'), setTimeout(() => boot.remove(), 900));
