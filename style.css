@@ -196,3 +196,24 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 .tile.folder { background: linear-gradient(#fff, #e3ecd0) !important; }
 .tile.on::after { inset: calc(var(--u) * -3); border-radius: 17%; background: none !important; border: calc(var(--u) * 2.5) solid #b9f5c8; box-shadow: 0 0 calc(var(--u) * 7) calc(var(--u) * 1.5) rgba(120,235,160,.9), inset 0 0 calc(var(--u) * 3) rgba(185,245,200,.9); filter: none; animation: cur 1s ease-in-out infinite alternate; }
 .openbar { background: linear-gradient(#4a4a48, #1d1e1c) !important; color: #fff; }
+
+/* ===== v10: game-cartridge look ===== */
+/* top: selected item sits in a 3DS-style card, notch at the bottom */
+#banner { --sh: min(calc(var(--u) * 150), 58vh); }
+#banner::before { content: ""; position: absolute; left: calc(24vw - var(--sh) * .1); bottom: calc(var(--u) * 12 - var(--sh) * .16); width: calc(var(--sh) * 1.2); height: calc(var(--sh) * 1.34); border-radius: calc(var(--sh) * .07) calc(var(--sh) * .07) 0 0;
+  clip-path: polygon(0 0, 100% 0, 100% 90%, 93% 100%, 61% 100%, 57% 95%, 43% 95%, 39% 100%, 7% 100%, 0 90%);
+  background: linear-gradient(#f3f4ee, #f3f4ee) 50% 38% / 86% 70% no-repeat, linear-gradient(#9aa39a, #5f6a62); opacity: .96; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner::before { left: auto; right: calc(var(--u) * 6 - var(--sh) * .1); --sh: calc(var(--u) * 120); } }
+/* bottom: tiles are cartridges, art above a grey connector lip with a notch */
+.tile { border-radius: 9% 9% 5% 5% !important; }
+.tile > img, .tile > .mini, .tile .spr { bottom: 15% !important; height: auto !important; }
+.tile::before { display: block !important; content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 15%; z-index: 2; pointer-events: none; border-radius: 0 0 5% 5%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 64% 100%, 60% 55%, 40% 55%, 36% 100%, 0 100%); background: linear-gradient(#aab2a8, #6c776e); }
+#banner::before { left: calc(36vw - var(--sh) * .04); bottom: calc(var(--u) * 6); width: calc(var(--sh) * 1.02); height: calc(var(--sh) * 1.12); }
+.stage { left: 36vw; bottom: calc(var(--u) * 14); }
+.tile::before { top: auto !important; inset: auto 0 0 0 !important; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner::before { left: auto; right: calc(var(--u) * 4); bottom: calc(var(--u) * 6); --sh: calc(var(--u) * 100); } .stage { left: auto; right: calc(var(--u) * 6); bottom: calc(var(--u) * 12); } }
+#banner { --sh: min(calc(var(--u) * 118), 46vh); }
+#banner::before { left: calc(30vw - var(--sh) * .1); width: calc(var(--sh) * 1.2); height: calc(var(--sh) * 1.34); bottom: calc(var(--u) * 8); }
+.stage { left: 30vw; height: var(--sh); bottom: calc(var(--u) * 22); }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner::before { left: auto; right: calc(var(--u) * 2); } }
