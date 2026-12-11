@@ -112,6 +112,7 @@ export async function renderIcons(channels) {
     Hackathons: g => { P(g, box(.24, .72, .1), COL.mid, .1, .85, .2).rotation.z = .45; P(g, box(.24, .72, .1), COL.mid, -.1, .42, .2).rotation.z = .45; },
     Tools: g => { P(g, box(.22, 1.05, .12), COL.mid, -.1, .6, .2).rotation.z = .6; P(g, cyl(.32, .32, .12, 6), COL.mid, .32, .95, .2).rotation.x = Math.PI / 2; },
   };
+  const modelOf = Object.fromEntries(channels.map(c => [c.i, c.model]));
   const MODEL_BY = Object.fromEntries(channels.map(c => [c.i, MODELS[c.model]]));
 
   /* ---------- game-scene base: a little floating island with props, clouds and sway ---------- */
@@ -131,6 +132,22 @@ export async function renderIcons(channels) {
     };
     isl.userData.tick(0); return isl;
   }
+  // two or three project-specific props on the grass, by model name
+  const PROPS = {
+    viola: (g, a, b) => { P(g, cyl(.03, .03, .8, 5), COL.deep, a[0], .55, a[1]); P(g, box(.5, .36, .04), COL.cream, a[0], .98, a[1]).rotation.x = -.3; P(g, box(.14, .14, .14), COL.pink, b[0], .3, b[1]); },
+    successor: (g, a, b) => { for (const q of [a, b]) { P(g, box(.36, .8, .3), COL.mid, q[0], .55, q[1]); P(g, box(.3, .06, .02), COL.matcha, q[0], .7, q[1] + .16); P(g, box(.3, .06, .02), COL.pink, q[0], .5, q[1] + .16); } },
+    teraton: (g, a, b) => { P(g, box(.4, .7, .32), COL.mid, a[0], .52, a[1]); P(g, box(.3, .06, .02), COL.matcha, a[0], .62, a[1] + .17); P(g, cyl(.02, .02, .6, 4), COL.cream, b[0], .5, b[1]); P(g, ico(.08), COL.pink, b[0], .85, b[1]); },
+    gym: (g, a, b) => { P(g, cyl(.04, .04, .6, 5), COL.deep, a[0], .3, a[1]).rotation.z = Math.PI / 2; P(g, cyl(.16, .16, .08, 6), COL.mid, a[0] - .3, .3, a[1]).rotation.z = Math.PI / 2; P(g, cyl(.16, .16, .08, 6), COL.mid, a[0] + .3, .3, a[1]).rotation.z = Math.PI / 2; P(g, box(.3, .3, .3), COL.tan, b[0], .32, b[1]); },
+    paws: (g, a, b) => { P(g, box(.5, .1, .1), COL.cream, a[0], .25, a[1]); P(g, ico(.1), COL.cream, a[0] - .27, .25, a[1]); P(g, ico(.1), COL.cream, a[0] + .27, .25, a[1]); for (const q of [b, [b[0] - .25, b[1] + .3]]) { P(g, cyl(.1, .1, .03, 6), COL.pink, q[0], .2, q[1]); } },
+    shield: (g, a, b) => { for (let k = 0; k < 3; k++) P(g, box(.08, .5, .08), COL.tan, a[0] + k * .28 - .28, .42, a[1]); P(g, box(.8, .07, .05), COL.tan, a[0], .5, a[1]); P(g, ico(.14), COL.deep, b[0], .28, b[1]); },
+    face: (g, a, b) => { P(g, cyl(.03, .03, .7, 5), COL.deep, a[0], .5, a[1]); P(g, box(.3, .22, .22), COL.deep, a[0], .92, a[1]); P(g, ico(.08), COL.sage, a[0], .92, a[1] + .14); P(g, box(.2, .2, .03), COL.pink, b[0], .3, b[1]); P(g, box(.2, .2, .03), COL.cream, b[0] + .22, .28, b[1] + .1); },
+    vinyl: (g, a, b) => { P(g, box(.4, .6, .3), COL.deep, a[0], .47, a[1]); P(g, cyl(.11, .11, .04, 8), COL.cream, a[0], .35, a[1] + .16).rotation.x = Math.PI / 2; P(g, box(.1, .1, .1), COL.pink, b[0], .3, b[1]); P(g, box(.1, .1, .1), COL.matcha, b[0] + .2, .4, b[1]); },
+    ship: (g, a, b) => { P(g, box(.5, .14, .24), COL.tan, a[0], .28, a[1]); P(g, cyl(.02, .02, .5, 4), COL.deep, a[0], .6, a[1]); P(g, box(.02, .3, .26), COL.cream, a[0], .62, a[1] + .02); P(g, cyl(.2, .2, .04, 8), COL.mid, b[0], .2, b[1]); },
+    clip: (g, a, b) => { for (let k = 0; k < 3; k++) P(g, box(.42, .03, .3), k % 2 ? COL.cream : COL.mint, a[0], .22 + k * .04, a[1]).rotation.y = k * .25; P(g, box(.08, .08, .08), COL.pink, b[0], .26, b[1]); },
+    cup: (g, a, b) => { for (const q of [a, b]) { P(g, cyl(.13, .1, .22, 8), COL.cream, q[0], .3, q[1]); P(g, cyl(.11, .11, .02, 8), COL.tan, q[0], .41, q[1]); } },
+    lab: (g, a, b) => { P(g, cyl(.12, .12, .3, 8), COL.mint, a[0], .34, a[1]); P(g, ico(.09), COL.pink, a[0], .27, a[1]); P(g, cyl(.05, .1, .4, 6), COL.mint, b[0], .38, b[1]); },
+    mail: (g, a, b) => { P(g, box(.3, .03, .2), COL.cream, a[0], .2, a[1]); P(g, box(.3, .03, .2), COL.pink, a[0] + .1, .24, a[1] + .06); P(g, box(.3, .03, .2), COL.cream, b[0], .2, b[1]); },
+  };
   function stand(root, key) { // the project model, scaled to fit on top of the island
     const pg = new THREE.Group(); key(pg);
     const bb = new THREE.Box3().setFromObject(pg), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
@@ -151,7 +168,7 @@ export async function renderIcons(channels) {
 
   function make(i, key, raw) { // raw: just the model, no island (used for folder contents and the folder itself)
     seed = 100 + i * 17; const g = new THREE.Group(), build = key || MODEL_BY[i];
-    if (raw) build(g); else { const isl = island(g, i); stand(g, build); g.userData.tick = isl.userData.tick; }
+    if (raw) build(g); else { const isl = island(g, i); stand(g, build); PROPS[modelOf[i]]?.(isl, [.85, .55], [-.45, .95]); g.userData.tick = isl.userData.tick; }
     const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     const inner = new THREE.Group(); inner.add(g); g.position.set(-c.x, -bb.min.y, -c.z);
     const out = new THREE.Group(); out.add(inner); out.userData.tick = g.userData.tick;
@@ -165,8 +182,8 @@ export async function renderIcons(channels) {
   renderer.setClearColor(0x000000, 0);
   // 4-bit colour with an ordered dither and hard alpha, so edges stay crisp pixels
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  function pixelate(g, ox, S) {
-    const im = g.getImageData(ox, 0, S, S), px = im.data;
+  function pixelate(g, ox, S, H = S) {
+    const im = g.getImageData(ox, 0, S, H), px = im.data;
     for (let p = 0; p < px.length; p += 4) {
       const x = (p >> 2) % S, y = ((p >> 2) / S) | 0, t = bayer[(y & 3) * 4 + (x & 3)] / 16 - 0.5;
       px[p + 3] = px[p + 3] > 100 ? 255 : 0;
@@ -174,17 +191,27 @@ export async function renderIcons(channels) {
     }
     g.putImageData(im, ox, 0);
   }
-  const S = 128, F = 16, T = 96, icon = [], art = [], strip = [];
+  const S = 128, F = 16, T = 96, TH = 80, icon = [], art = [], strip = [];
+  // painted game-label backdrop: sky, drifting clouds, hills. Static per project, clouds slide a little per frame.
+  const SKY = [[0xcfe1a8, 0xe9f5db], [0xe6afc2, 0xf6e4ea], [0xb5c99a, 0xe8e7d3], [0xe9f5db, 0xcfe1a8]];
+  function backdrop(g, ox, w, h, i, f) {
+    const hx = n => '#' + n.toString(16).padStart(6, '0'), [a, b] = SKY[i % 4];
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, hx(a)); gr.addColorStop(1, hx(b));
+    g.save(); g.translate(ox, 0); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#fff';
+    for (let k = 0; k < 3; k++) { const x = k * 34 - 6 + (i * 7) % 12 + 7 * Math.sin(f / F * 6.2832 + k * 2), y = 8 + k * 11 + (i % 3) * 3; g.fillRect(x, y, 22, 6); g.fillRect(x + 4, y - 4, 12, 4); }
+    g.fillStyle = '#7fa468'; g.fillRect(0, h * .78, w, h); g.fillStyle = '#5e8a58'; for (let x = 0; x < w; x += 2) g.fillRect(x, h * .74 + 4 * Math.sin((x + i * 9) / 11), 2, h);
+    g.fillStyle = '#355241'; g.fillRect(0, h * .9, w, h); g.restore();
+  }
   for (const c of channels) {
     const m = make(c.i); scene.add(m); m.userData.tick?.(.7);
     renderer.setSize(S, S, false); m.rotation.y = -.5; renderer.render(scene, cam);
     const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(renderer.domElement, 0, 0); pixelate(g, 0, S);
     const url = cv.toDataURL('image/png'); art.push(url); icon.push(url);
     // a turntable strip: F frames of the model turning, played by CSS on hover / selection
-    renderer.setSize(T, T, false);
-    const sv = document.createElement('canvas'); sv.width = T * F; sv.height = T; const sg = sv.getContext('2d', { willReadFrequently: true });
-    for (let f = 0; f < F; f++) { m.userData.tick?.((f / F) * Math.PI * 2); m.rotation.y = -.5 + (f / F) * Math.PI * 2; renderer.render(scene, cam); sg.drawImage(renderer.domElement, f * T, 0); pixelate(sg, f * T, T); }
-    strip.push(sv.toDataURL('image/png')); scene.remove(m);
+    m.position.y = .3; renderer.setSize(T, TH, false); cam.aspect = T / TH; cam.updateProjectionMatrix();
+    const sv = document.createElement('canvas'); sv.width = T * F; sv.height = TH; const sg = sv.getContext('2d', { willReadFrequently: true });
+    for (let f = 0; f < F; f++) { m.userData.tick?.((f / F) * Math.PI * 2); m.rotation.y = -.5 + (f / F) * Math.PI * 2; backdrop(sg, f * T, T, TH, c.i, f); renderer.render(scene, cam); sg.drawImage(renderer.domElement, f * T, 0); pixelate(sg, f * T, T, TH); }
+    strip.push(sv.toDataURL('image/png')); scene.remove(m); m.position.y = 0; cam.aspect = 1; cam.updateProjectionMatrix();
   }
   renderer.dispose();
 

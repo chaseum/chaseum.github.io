@@ -346,3 +346,9 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 /* back button lives in the bottom bar, left of Open, like the real HOME */
 .backbtn { left: 0 !important; bottom: 0 !important; height: calc(var(--u) * 30); padding: 0 calc(var(--u) * 14) !important; border-radius: 0 !important; background: transparent !important; color: #fff !important; border: 0 !important; border-right: 1px solid rgba(255,255,255,.22) !important; display: flex; align-items: center; z-index: 4; box-shadow: none !important; }
 .backbtn:hover { background: rgba(255,255,255,.12) !important; }
+
+/* v22: tiles are game labels with full-bleed scene art; top screen shows the island on the sky (no card) */
+.tile > img, .tile > .mini, .tile .spr { inset: 24% 21% 14% 6% !important; left: 6% !important; right: 21% !important; top: 24% !important; bottom: 14% !important; border-radius: 4%; background-size: 1600% 100%; }
+.tile .rib { position: absolute; z-index: 3; left: 9%; right: 24%; bottom: 17%; padding: .25em .4em; border-radius: 999px; background: var(--cream); color: var(--ink); font: 900 calc(var(--u) * 3.2)/1.1 var(--sans); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 0 0 calc(var(--u) * .5) var(--c, #b5c99a); pointer-events: none; }
+#banner .stage { height: calc(var(--sh) * 1.12); left: calc(var(--cl) - var(--sh) * .05); bottom: calc(var(--cb) - var(--sh) * .06); }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner .stage { left: auto; right: calc(var(--u) * 6); } }
