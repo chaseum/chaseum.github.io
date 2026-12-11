@@ -237,3 +237,43 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 #banner::before { left: calc(33vw - var(--sh) * .1); }
 .stage { left: 33vw; }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner { --sh: calc(var(--u) * 100); } #banner::before { left: auto; right: calc(var(--u) * 2); } .stage { left: auto; } }
+
+/* ===== v12: alignment pass + closer 3DS card (thin rim, label fills the face, small top-right step, bottom-left chamfer) ===== */
+:root { --card: polygon(2.5% 0, 93% 0, 93% 8%, 100% 8%, 100% 97%, 97.5% 100%, 9% 100%, 0 91%, 0 2.5%); --rim: #b3ab92; --key: #9c9577; }
+/* shared margins */
+.sig { left: calc(var(--u) * 9); } .hint.l { left: calc(var(--u) * 9); } .batt { right: calc(var(--u) * 9); } .hint.r { right: calc(var(--u) * 9); }
+.logo { left: calc(var(--u) * 9); }
+/* HUD row: one size, one baseline */
+.coin, .date, .time { font: 800 calc(var(--u) * 9)/1 var(--sans); top: calc(var(--u) * 5.8); bottom: auto; }
+.coin b, .coin i { font: inherit; } .coin { gap: calc(var(--u) * 4); } .coin i { width: calc(var(--u) * 9); height: calc(var(--u) * 9); }
+.time { right: calc(var(--u) * 36); left: auto; transform: none; } .date { right: calc(var(--u) * 70); }
+.hint { line-height: 1; } .hint .cam, .hint .y, .hint .lr { flex: none; } .hint .lr, .hint .y { font-size: calc(var(--u) * 7); } .hint .y { width: calc(var(--u) * 11); height: calc(var(--u) * 11); } .hint .lr { height: calc(var(--u) * 11); display: grid; place-items: center; }
+/* name pill: symmetric, centred, Details in its own slot */
+.bubble { padding: calc(var(--u) * 2) calc(var(--u) * 28); text-align: center; } .bubble span { margin: 0 auto; max-width: 100%; }
+.bubble button { right: calc(var(--u) * 10); }
+/* tiles: thin rim, label fills the face */
+.tile::before { background: linear-gradient(var(--c), var(--c)) 20% 92% / 14% 2.6% no-repeat, repeating-linear-gradient(90deg, #8d866b 0 1.2%, transparent 1.2% 2.6%) 78% 92% / 40% 2.6% no-repeat, linear-gradient(#f1ecd9, #d9d3bb) 50% 50% / 97% 97% no-repeat, var(--rim); }
+.tile > img, .tile > .mini, .tile .spr { inset: 6% 6% 18% 6% !important; left: 6% !important; right: 6% !important; top: 6% !important; bottom: 18% !important; border: calc(var(--u) * .8) solid var(--key); border-radius: 9%; }
+.tile.on::before { background: linear-gradient(115deg, transparent 40%, rgba(255,200,230,.35) 50%, rgba(190,255,230,.35) 58%, transparent 66%) 0 0 / 250% 100% no-repeat, linear-gradient(var(--c), var(--c)) 20% 92% / 14% 2.6% no-repeat, linear-gradient(#f1ecd9, #d9d3bb) 50% 50% / 97% 97% no-repeat, var(--rim); animation: sheen 3s linear infinite; }
+@keyframes sheen { from { background-position: 100% 0, 20% 92%, 50% 50%, 0 0; } to { background-position: -100% 0, 20% 92%, 50% 50%, 0 0; } }
+/* top card: stage sits exactly in the label window */
+#banner { --sh: min(calc(var(--u) * 110), 44vh); --cl: 33vw; --cb: calc(var(--u) * 8); }
+#banner::before { left: var(--cl); bottom: var(--cb); width: var(--sh); height: calc(var(--sh) * .96); clip-path: var(--card); border-radius: 0;
+  background: linear-gradient(var(--c, #b5c99a), var(--c, #b5c99a)) 12% 92.5% / 14% 2.6% no-repeat, linear-gradient(#f6f6ee, #f6f6ee) 50% 25% / 87.5% 75.5% no-repeat, linear-gradient(var(--key), var(--key)) 50% 25% / 88.5% 76.5% no-repeat, linear-gradient(#f1ecd9, #d9d3bb) 50% 50% / 97% 97% no-repeat, var(--rim); }
+.stage { left: calc(var(--cl) + var(--sh) * .15); bottom: calc(var(--cb) + var(--sh) * .185); height: calc(var(--sh) * .7); }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner { --sh: calc(var(--u) * 100); --cb: calc(var(--u) * 20); } #banner::before { left: auto; right: calc(var(--u) * 9); } .stage { left: auto; right: calc(var(--u) * 9 + var(--sh) * .15); } }
+.bubble { padding-left: calc(var(--u) * 40); padding-right: calc(var(--u) * 40); }
+.stage { height: calc(var(--sh) * .78); bottom: calc(var(--cb) + var(--sh) * .15); left: calc(var(--cl) + var(--sh) * .11); }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .stage { right: calc(var(--u) * 9 + var(--sh) * .11); left: auto; } }
+.bubble { width: calc(var(--u) * 226); padding-left: calc(var(--u) * 38); padding-right: calc(var(--u) * 38); }
+
+/* ===== v13: card traced from the real 3DS shell photo: grey shell, full-width top edge with the ear, right edge stepped in below it, rounded bottom-left, white label window ===== */
+:root { --card: polygon(1.5% 0, 98.5% 0, 100% 1.5%, 100% 17%, 97.5% 19.5%, 95% 20%, 95% 100%, 10% 100%, 4% 96%, 0 88%, 0 2%); --rim: #a9aaa6; --key: #b9bab5;
+  --shell: linear-gradient(#e3e3df, #cfd0cb); }
+.tile::before { background: linear-gradient(var(--c), var(--c)) 22% 88% / 14% 2.6% no-repeat, repeating-linear-gradient(90deg, #8a8a86 0 1.2%, transparent 1.2% 2.6%) 62% 88% / 34% 2.6% no-repeat, linear-gradient(#fff, #fff) 41.7% 52.6% / 76% 81% no-repeat, var(--shell) 50% 50% / 97% 97% no-repeat, var(--rim); }
+.tile.on::before { background: linear-gradient(115deg, transparent 40%, rgba(255,200,230,.35) 50%, rgba(190,255,230,.35) 58%, transparent 66%) 0 0 / 250% 100% no-repeat, linear-gradient(var(--c), var(--c)) 22% 88% / 14% 2.6% no-repeat, linear-gradient(#fff, #fff) 41.7% 52.6% / 76% 81% no-repeat, var(--shell) 50% 50% / 97% 97% no-repeat, var(--rim); animation: sheen 3s linear infinite; }
+.tile > img, .tile > .mini, .tile .spr { left: 12% !important; right: 16% !important; top: 12% !important; bottom: 22% !important; inset: 12% 16% 22% 12% !important; border-color: #c9c9c4; }
+#banner::before { height: calc(var(--sh) * .98);
+  background: linear-gradient(var(--c, #b5c99a), var(--c, #b5c99a)) 22% 88% / 14% 2.6% no-repeat, linear-gradient(#fff, #fff) 41.7% 52.6% / 76% 81% no-repeat, var(--shell) 50% 50% / 97% 97% no-repeat, var(--rim); }
+.stage { height: calc(var(--sh) * .7); bottom: calc(var(--cb) + var(--sh) * .19); left: calc(var(--cl) + var(--sh) * .13); }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .stage { right: calc(var(--u) * 9 + var(--sh) * .07); left: auto; } }
