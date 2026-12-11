@@ -288,3 +288,12 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 #banner::before { background: linear-gradient(var(--c, #b5c99a), var(--c, #b5c99a)) 22% 90% / 14% 2.6% no-repeat, var(--hdr), linear-gradient(#fff, #fff) 41.7% 52.6% / 76% 81% no-repeat, var(--shell) 50% 50% / 97% 97% no-repeat, var(--rim); --hdr: linear-gradient(var(--c, #b5c99a), var(--c, #b5c99a)) 56% 15% / 9% 2.2% no-repeat, linear-gradient(#3a3a38, #3a3a38) 24% 15% / 30% 2.2% no-repeat, linear-gradient(#d3d3cf, #d3d3cf) 41.7% 22.2% / 76% .7% no-repeat; }
 .stage { height: calc(var(--sh) * .56); bottom: calc(var(--cb) + var(--sh) * .186); left: calc(var(--cl) + var(--sh) * .2); }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { .stage { right: calc(var(--u) * 9 + var(--sh) * .24); left: auto; } }
+
+/* ===== v15: one horizontal axis (the PiP's centre), three columns with real gutters ===== */
+#dash { --pcy: calc(50vh + var(--p) * 7.2); --pl: calc(97.8vw - var(--p) * 320); --col: 31vw; }
+#banner { --sh: min(calc(var(--u) * 100), 40vh, calc((var(--pl) - var(--col)) * .82)); --cl: calc((var(--col) + var(--pl)) / 2 - var(--sh) / 2); --cb: calc(100vh - var(--pcy) - var(--sh) * .49); }
+.logo { top: calc(var(--pcy) - var(--u) * 62); width: calc(var(--col) - var(--u) * 9); }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) {
+  .logo { top: calc(var(--u) * 22); width: calc(var(--u) * 170); }
+  #banner { --sh: calc(var(--u) * 100); --cb: calc(var(--u) * 20); }
+}
