@@ -107,6 +107,16 @@ export async function renderIcons(channels) {
       P(g, box(.5, .06, .36), COL.cream, -1.1, 1.3, .3, 0).rotation.z = .3;
     },
   };
+  const FOLDERS = {
+    Experience: g => { P(g, box(.95, .6, .12), COL.mid, 0, .55, .2); P(g, box(.4, .14, .12), COL.mid, 0, .95, .2); },
+    Hackathons: g => { P(g, box(.24, .72, .1), COL.mid, .1, .85, .2).rotation.z = .45; P(g, box(.24, .72, .1), COL.mid, -.1, .42, .2).rotation.z = .45; },
+    Tools: g => { P(g, box(.22, 1.05, .12), COL.mid, -.1, .6, .2).rotation.z = .6; P(g, cyl(.32, .32, .12, 6), COL.mid, .32, .95, .2).rotation.x = Math.PI / 2; },
+  };
+  const folderModel = name => g => {
+    P(g, box(2.4, 1.7, .22), COL.sage, 0, .85, -.1); P(g, box(1.0, .22, .22), COL.sage, -.7, 1.8, -.1);
+    P(g, box(2.4, 1.4, .16), COL.mint, 0, .7, .1); B(g, box(.9, .07, .02), COL.mid, -.6, 1.25, .19);
+    (FOLDERS[name] || FOLDERS.Tools)(g);
+  };
   const MODEL_BY = Object.fromEntries(channels.map(c => [c.i, MODELS[c.model]]));
 
   function make(i, key) { // key: model builder
@@ -164,8 +174,9 @@ export async function renderIcons(channels) {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !still && !raf) raf = requestAnimationFrame(loop); });
     return {
       size,
-      show(ids) { // one id, or several for a folder
+      show(ids, folderName) { // one id, or a folder name
         if (obj) sc.remove(obj); obj = new THREE.Group();
+        if (folderName) obj.add(make(0, folderModel(folderName)));
         ids.forEach((id, k) => { const m = make(id); if (ids.length > 1) { m.scale.multiplyScalar(.42); m.position.x = (k - (ids.length - 1) / 2) * 1.1; } obj.add(m); });
         sc.add(obj); t0 = performance.now(); size(); if (still) draw(t0); else if (!raf) raf = requestAnimationFrame(loop);
       },

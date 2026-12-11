@@ -338,3 +338,11 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 .tile.folder, .tile.folder.on { background: none !important; box-shadow: none !important; }
 .tile .fshape { overflow: visible; }
 .tile .ficon { left: 20%; right: 20%; top: 34%; bottom: 10%; }
+
+/* ===== v21: folders show a 3D folder, no cartridge card ===== */
+#banner.isfolder::before { display: none; }
+#banner.isfolder .stage { height: calc(var(--sh) * .95); left: calc(var(--cl) + var(--sh) * .025); bottom: calc(var(--cb) + var(--sh) * .02); }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner.isfolder .stage { left: auto; right: calc(var(--u) * 9 + var(--sh) * .025); } }
+/* back button lives in the bottom bar, left of Open, like the real HOME */
+.backbtn { left: 0 !important; bottom: 0 !important; height: calc(var(--u) * 30); padding: 0 calc(var(--u) * 14) !important; border-radius: 0 !important; background: transparent !important; color: #fff !important; border: 0 !important; border-right: 1px solid rgba(255,255,255,.22) !important; display: flex; align-items: center; z-index: 4; box-shadow: none !important; }
+.backbtn:hover { background: rgba(255,255,255,.12) !important; }
