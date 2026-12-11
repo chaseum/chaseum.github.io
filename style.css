@@ -324,3 +324,8 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 .tile.folder::before, .tile.folder.on::before { background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.35) 46%, rgba(255,255,255,.08) 60%, rgba(255,255,255,0) 62%), linear-gradient(#4f7f55, #4f7f55) 0 0 / 46% 21% no-repeat, linear-gradient(#cfe1a8, #a7cb86 55%, #7fae6f) 0 100% / 100% 80% no-repeat, #4f7f55; }
 .tile .ficon { left: 16%; right: 16%; top: 28%; bottom: 8%; }
 .tile .ficon svg { stroke-width: 2; }
+
+/* ===== v18: folder drawn as SVG (rounded, tabs, gloss bands) ===== */
+.tile.folder::before { display: none !important; }
+.tile .fshape { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; overflow: visible; }
+.tile .ficon { left: 20%; right: 20%; top: 36%; bottom: 10%; }

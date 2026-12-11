@@ -17,6 +17,7 @@ const FICON = {
   Hackathons: '<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>',
   Tools: '<path d="M14.5 3.5a5 5 0 0 0-4.7 6.6L3 17l4 4 6.9-6.8a5 5 0 0 0 6.6-4.7l-3.4 3.4-3-1-1-3z"/>',
 };
+const FSHAPE = '<svg class="fshape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f3cd"/><stop offset=".55" stop-color="#b9d79a"/><stop offset="1" stop-color="#8dba78"/></linearGradient><clipPath id="fc"><rect x="3" y="27" width="94" height="70" rx="8"/></clipPath></defs><path d="M3 15Q3 8 10 8H36Q41 8 43 13L45 19H90Q97 19 97 26V90Q97 97 90 97H10Q3 97 3 90Z" fill="#4f7f55"/><rect x="52" y="20" width="30" height="9" rx="3.5" fill="#e6afc2"/><rect x="3" y="27" width="94" height="70" rx="8" fill="url(#fg)" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/><g clip-path="url(#fc)"><path d="M-4 97 52 27h24L20 97z" fill="#fff" fill-opacity=".38"/><path d="M34 97 80 40h8L42 97z" fill="#fff" fill-opacity=".22"/></g></svg>';
 const folder = (title, kids, color, noun = 'projects') => ({ folder: true, icon: FICON[title], i: fid++, title, short: title, color, kids, meta: `${kids.length} ${noun}`, blurb: kids.map(k => k.short).join(' · ') });
 const top = [byId('s-about'), folder('Experience', items.filter(c => c.cat === 'work'), '#E6AFC2', 'roles'), ...items.filter(c => c.cat === 'featured'),
   folder('Hackathons', items.filter(c => c.cat === 'hacks'), '#E6AFC2'), folder('Tools', items.filter(c => c.cat === 'tools'), '#CFE1A8'), byId('s-contact')];
@@ -75,7 +76,7 @@ function build() {
     const li = make('li');
     if (k < cur.length) {
       const c = cur[k], b = make('button', 'tile' + (c.folder ? ' folder' : '')); b.type = 'button'; b.style.setProperty('--c', c.color); b.style.setProperty('--i', k); b.setAttribute('aria-label', c.title);
-      if (c.folder) { const g = make('span', 'ficon'); g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon}</svg>`; b.append(g); } else { if (strips.length) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${strips[c.i]})`; b.append(s); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
+      if (c.folder) { b.insertAdjacentHTML('beforeend', FSHAPE); const g = make('span', 'ficon'); g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon}</svg>`; b.append(g); } else { if (strips.length) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${strips[c.i]})`; b.append(s); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
       b.addEventListener('click', () => (k === sel ? openItem(c) : select(k)));
       li.append(b);
     } else li.className = 'ghost';
