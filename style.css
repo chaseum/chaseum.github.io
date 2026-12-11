@@ -297,3 +297,17 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
   .logo { top: calc(var(--u) * 22); width: calc(var(--u) * 170); }
   #banner { --sh: calc(var(--u) * 100); --cb: calc(var(--u) * 20); }
 }
+
+/* ===== v16: labelled Email/GitHub applets, click toast, corner-bracket cursor around the card ===== */
+.applet.wide { width: auto; padding: 0 calc(var(--u) * 7); display: flex; align-items: center; gap: calc(var(--u) * 4); }
+.applet .lbl { font: 800 max(10px, calc(var(--u) * 8)) var(--sans); color: #fff; letter-spacing: .02em; }
+.applet:active { transform: translateY(calc(var(--u) * 1)); }
+.toast { position: absolute !important; left: 50%; bottom: calc(var(--u) * 36); transform: translate(-50%, calc(var(--u) * 6)); z-index: 9; padding: calc(var(--u) * 4) calc(var(--u) * 12); border-radius: 999px; background: #1d1e1c; color: #fff; font: 800 max(11px, calc(var(--u) * 9)) var(--sans); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.tile.on::after { --k: #bff3df; --L: calc(var(--u) * 13); --T: calc(var(--u) * 3.5); inset: calc(var(--u) * -3.5); border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(130,240,200,.95)); animation: curpulse 1s ease-in-out infinite alternate;
+  background: linear-gradient(var(--k), var(--k)) 0 0 / var(--L) var(--T) no-repeat, linear-gradient(var(--k), var(--k)) 0 0 / var(--T) var(--L) no-repeat,
+    linear-gradient(var(--k), var(--k)) 100% 0 / var(--L) var(--T) no-repeat, linear-gradient(var(--k), var(--k)) 100% 0 / var(--T) var(--L) no-repeat,
+    linear-gradient(var(--k), var(--k)) 0 100% / var(--L) var(--T) no-repeat, linear-gradient(var(--k), var(--k)) 0 100% / var(--T) var(--L) no-repeat,
+    linear-gradient(var(--k), var(--k)) 100% 100% / var(--L) var(--T) no-repeat, linear-gradient(var(--k), var(--k)) 100% 100% / var(--T) var(--L) no-repeat !important; }
+@keyframes curpulse { from { inset: calc(var(--u) * -3); } to { inset: calc(var(--u) * -5); } }
+@media (prefers-reduced-motion: reduce) { .tile.on::after { animation: none; } }

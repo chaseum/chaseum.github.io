@@ -51,13 +51,15 @@ const img = (src, cls) => { const e = new Image(); e.alt = ''; e.src = src; if (
 const iconOf = c => icons[c.i], artOf = c => art[c.i];
 
 /* applets: shortcuts, like the real ones */
+const toast = make('div', 'toast'); toast.setAttribute('role', 'status'); $('#applets').closest('.screen').append(toast);
+let toastT; const go = (msg, fn) => { toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => { toast.classList.remove('on'); fn(); }, 450); };
 const APPLETS = [
   ['Settings and help', '#cfe1a8', G('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), () => openHelp()],
   ['Chase Beeler', '#e6afc2', G('<circle cx="12" cy="12" r="10"/><circle cx="8.6" cy="10" r="1.5" fill="#142018"/><circle cx="15.4" cy="10" r="1.5" fill="#142018"/><path d="M7.5 14.5c1.2 2.4 7.8 2.4 9 0" stroke="#142018" stroke-width="1.8" fill="none" stroke-linecap="round"/>'), () => goHome(0)],
-  ['Email', '#9fd7e6', G('<path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>'), () => { location.href = byId('s-contact').link; }],
-  ['GitHub', '#b5c99a', G('<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20" fill="none" stroke="currentColor" stroke-width="1.6"/>'), () => window.open('https://github.com/chaseum', '_blank', 'noopener')],
+  ['Email', '#9fd7e6', G('<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 2.2 7.5 5.6 7.5-5.6" fill-rule="evenodd"/>'), () => go('Opening your mail app…', () => { location.href = byId('s-contact').link; })],
+  ['GitHub', '#b5c99a', G('<path d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'), () => go('Opening GitHub…', () => window.open('https://github.com/chaseum', '_blank', 'noopener'))],
 ];
-APPLETS.forEach(([label, col, svg, fn]) => { const b = make('button', 'applet'); b.type = 'button'; b.title = b.ariaLabel = label; b.style.setProperty('--c', col); b.innerHTML = svg; b.addEventListener('click', () => { play('select'); fn(); }); $('#applets').append(b); });
+APPLETS.forEach(([label, col, svg, fn]) => { const b = make('button', 'applet'); b.type = 'button'; b.title = b.ariaLabel = label; b.style.setProperty('--c', col); b.innerHTML = svg; if (label === 'Email' || label === 'GitHub') { b.classList.add('wide'); b.append(make('span', 'lbl', label)); } b.addEventListener('click', () => { play('select'); fn(); }); $('#applets').append(b); });
 $('#vRow').addEventListener('click', () => setView('row')); $('#vGrid').addEventListener('click', () => setView('grid'));
 
 /* ---------- list (row view or grid view) ---------- */
