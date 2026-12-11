@@ -7,11 +7,12 @@ export async function renderIcons(channels) {
   try { renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false, alpha: true }); if (!renderer.getContext()) return null; } catch { return null; }
   const COL = { bg: 0x142018, deep: 0x213327, mid: 0x355241, sage: 0xb5c99a, matcha: 0xcfe1a8, mint: 0xe9f5db, cream: 0xe8e7d3, pink: 0xe6afc2, ink: 0x0b120e, tan: 0xd9c9a0, dark: 0x0f1a13 };
   let seed = 1; const rand = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  // PS1-style look: hard 3-band light, a worn 16px texture, and vertices snapped to a coarse pixel grid
-  const bands = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat); bands.minFilter = bands.magFilter = THREE.NearestFilter; bands.needsUpdate = true;
-  const tex = new THREE.DataTexture(Uint8Array.from({ length: 16 * 16 * 4 }, (_, i) => (i % 4 === 3 ? 255 : 205 + (((i >> 2) * 7919) % 51))), 16, 16, THREE.RGBAFormat); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
+  // PS2-style look: toon light bands, a soft 32px texture, no vertex wobble, and a dark hull outline on every part
+  const bands = new THREE.DataTexture(new Uint8Array([115, 115, 115, 255, 170, 170, 170, 255, 225, 225, 225, 255, 255, 255, 255, 255]), 4, 1, THREE.RGBAFormat); bands.minFilter = bands.magFilter = THREE.NearestFilter; bands.needsUpdate = true;
+  const tex = new THREE.DataTexture(Uint8Array.from({ length: 32 * 32 * 4 }, (_, i) => (i % 4 === 3 ? 255 : 226 + (((i >> 2) * 7919) % 30))), 32, 32, THREE.RGBAFormat); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
   const M = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: bands, map: tex });
-  M.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 sp = gl_Position; sp.xy = floor(sp.xy / sp.w * 48.0 + 0.5) / 48.0 * sp.w; gl_Position = sp;'); };
+  const OUT = new THREE.MeshBasicMaterial({ color: 0x0b120e, side: THREE.BackSide });
+  OUT.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position * 1.025 + normalize(position) * 0.012;'); };
   function lowpoly(geo, color, amt = 0.05, sideColor) {
     const g = geo.index ? geo.toNonIndexed() : geo; g.computeVertexNormals();
     const n = g.attributes.position.count, nrm = g.attributes.normal, col = new Float32Array(n * 3);
@@ -19,8 +20,7 @@ export async function renderIcons(channels) {
     for (let i = 0; i < n; i += 3) { c.copy(sideColor !== undefined && Math.abs(nrm.getZ(i)) < 0.8 ? b : a).offsetHSL(0, 0, 0); for (let k = 0; k < 3; k++) { col[(i + k) * 3] = c.r; col[(i + k) * 3 + 1] = c.g; col[(i + k) * 3 + 2] = c.b; } }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
   }
-  const EDGE = new THREE.LineBasicMaterial({ color: 0x1b2a1f, transparent: true, opacity: .7 });
-  const P = (g, geo, color, x = 0, y = 0, z = 0, amt, side) => { const m = new THREE.Mesh(lowpoly(geo, color, amt, side), M); m.position.set(x, y, z); const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), EDGE); m.add(e); g.add(m); return m; };
+  const P = (g, geo, color, x = 0, y = 0, z = 0, amt, side) => { const m = new THREE.Mesh(lowpoly(geo, color, amt, side), M); m.position.set(x, y, z); m.add(new THREE.Mesh(m.geometry, OUT)); g.add(m); return m; };
   const B = (g, geo, color, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color })); m.position.set(x, y, z); g.add(m); return m; };
   const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, s = 8) => new THREE.CylinderGeometry(a, b, h, s), ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d);
 
@@ -115,44 +115,58 @@ export async function renderIcons(channels) {
   const modelOf = Object.fromEntries(channels.map(c => [c.i, c.model]));
   const MODEL_BY = Object.fromEntries(channels.map(c => [c.i, MODELS[c.model]]));
 
-  /* ---------- game-scene base: a little floating island with props, clouds and sway ---------- */
+  /* ---------- game-scene base: a floating mini world with moving parts (windmill, cart on a track, flag, birds, clouds, memory orb) ---------- */
+  const ph = t => ((t / 6.2832) % 1 + 1) % 1; // 0..1 loop of the tick clock
   function island(root, v) {
     const isl = new THREE.Group(); root.add(isl);
-    P(isl, cyl(1.3, 1.2, .34, 8), [COL.sage, COL.matcha, 0xc9b98a, COL.sage][v % 4], 0, 0, 0, 0);
-    P(isl, cyl(1.22, .22, 1.0, 8), 0x8a6a43, 0, -.67, 0, 0);
-    P(isl, cyl(.42, .42, .05, 6), COL.cream, .5, .2, .72, 0); P(isl, cyl(.3, .3, .05, 6), COL.cream, .15, .2, 1.0, 0);
-    const trees = [[-.95, .3, 1], [-.72, -.55, .7]].map(([x, z, k]) => { const t = new THREE.Group(); t.position.set(x, .17, z); isl.add(t); P(t, box(.14 * k, .4 * k, .14 * k), COL.tan, 0, .2 * k, 0, 0); const f = P(t, new THREE.ConeGeometry(.4 * k, .85 * k, 6), COL.mid, 0, .75 * k, 0, 0); return { t, f, ph: rand() * 6.28 }; });
-    for (let k = 0; k < 4; k++) P(isl, ico(.07), k % 2 ? COL.pink : COL.cream, .55 + rand() * .6, .2, -.6 + rand() * .8, 0);
-    P(isl, ico(.2), 0x8d9a8a, 1.0, .25, -.35, 0);
-    const clouds = [0, 1, 2].map(k => { const c = new THREE.Group(); isl.add(c); P(c, ico(.26), COL.cream, 0, 0, 0, 0); P(c, ico(.19), COL.cream, .26, -.04, 0, 0); P(c, ico(.17), COL.cream, -.24, -.05, 0, 0); return { c, ph: k * 2.09, y: .9 + k * .5 }; });
+    P(isl, cyl(2.3, 2.1, .4, 10), [COL.sage, COL.matcha, 0xc9b98a, COL.sage][v % 4], 0, 0, 0, 0);
+    P(isl, cyl(2.1, .5, 1.5, 10), 0x8a6a43, 0, -.95, 0, 0);
+    P(isl, ico(.4), 0x6e5234, 1.1, -.9, .35, 0); P(isl, ico(.32), 0x6e5234, -.8, -1.0, -.7, 0);
+    P(isl, new THREE.TorusGeometry(1.6, .04, 4, 28), COL.tan, 0, .2, 0, 0).rotation.x = Math.PI / 2;
+    const cart = new THREE.Group(); isl.add(cart); P(cart, box(.3, .14, .2), COL.mid, 0, .3, 0, 0); P(cart, ico(.09), COL.pink, 0, .43, 0, 0);
+    const wm = new THREE.Group(); wm.position.set(-1.5, .2, -1.2); isl.add(wm); P(wm, cyl(.16, .26, .8, 6), COL.cream, 0, .4, 0, 0); P(wm, new THREE.ConeGeometry(.26, .3, 6), COL.mid, 0, .95, 0, 0);
+    const blades = new THREE.Group(); blades.position.set(0, .75, .22); wm.add(blades); P(blades, box(.08, .95, .03), COL.mint, 0, 0, 0, 0); P(blades, box(.95, .08, .03), COL.mint, 0, 0, 0, 0);
+    const fp = new THREE.Group(); fp.position.set(1.4, .2, 1.1); isl.add(fp); P(fp, cyl(.025, .025, .95, 4), COL.deep, 0, .47, 0, 0);
+    const flagG = new THREE.Group(); flagG.position.set(0, .8, 0); fp.add(flagG); P(flagG, box(.42, .22, .02), COL.pink, .21, 0, 0, 0);
+    const trees = [[-1.9, .5, 1], [1.85, -.6, .9], [-.8, -1.85, .8], [.9, -1.75, 1]].map(([x, z, k]) => { const t = new THREE.Group(); t.position.set(x, .2, z); isl.add(t); P(t, box(.14 * k, .4 * k, .14 * k), COL.tan, 0, .2 * k, 0, 0); const f = P(t, new THREE.ConeGeometry(.4 * k, .85 * k, 6), COL.mid, 0, .75 * k, 0, 0); return { f, ph: rand() * 6.28 }; });
+    for (let k = 0; k < 9; k++) { const a = rand() * 6.28, r = 1.05 + rand() * .35; P(isl, ico(.07), k % 2 ? COL.pink : COL.cream, Math.cos(a) * r, .22, Math.sin(a) * r, 0); }
+    const orb = new THREE.Group(); isl.add(orb); P(orb, ico(.2, 1), COL.pink, 0, 0, 0, 0);
+    const birds = [0, 1].map(k => { const b = new THREE.Group(); isl.add(b); const w = [-1, 1].map(s => { const q = new THREE.Group(); b.add(q); P(q, box(.22, .02, .09), COL.cream, s * .11, 0, 0, 0); return q; }); return { b, w, ph: k * 3.1 }; });
+    const clouds = [0, 1, 2].map(k => { const c = new THREE.Group(); isl.add(c); P(c, ico(.26), COL.cream, 0, 0, 0, 0); P(c, ico(.19), COL.cream, .26, -.04, 0, 0); P(c, ico(.17), COL.cream, -.24, -.05, 0, 0); return { c, ph: k * 2.09, y: 1.2 + k * .6 }; });
+    isl.userData.extra = [];
     isl.userData.tick = t => {
-      isl.position.y = Math.sin(t) * .07;
+      isl.position.y = Math.sin(t) * .08;
+      cart.position.set(Math.cos(t) * 1.6, 0, Math.sin(t) * 1.6); cart.rotation.y = -t;
+      blades.rotation.z = t * 2; flagG.rotation.y = Math.sin(2 * t) * .4;
+      orb.position.y = 2.9 + Math.sin(2 * t) * .12; orb.rotation.y = t;
       for (const k of trees) k.f.rotation.z = Math.sin(2 * t + k.ph) * .07;
-      for (const k of clouds) { const a = t + k.ph; k.c.position.set(Math.cos(a) * 1.6, k.y, Math.sin(a) * 1.0 - .2); }
+      for (const k of birds) { const a = t + k.ph; k.b.position.set(Math.cos(a) * 2.3, 2.3 + Math.sin(2 * a) * .15, Math.sin(a) * 1.8); k.b.rotation.y = -a; k.w[0].rotation.z = Math.sin(8 * t) * .6; k.w[1].rotation.z = -Math.sin(8 * t) * .6; }
+      for (const k of clouds) { const a = t + k.ph; k.c.position.set(Math.cos(a) * 2.45, k.y, Math.sin(a) * 1.3 - .3); }
+      for (const f of isl.userData.extra) f(t);
     };
     isl.userData.tick(0); return isl;
   }
-  // two or three project-specific props on the grass, by model name
+  // one themed, moving prop per project; each returns its tick
   const PROPS = {
-    viola: (g, a, b) => { P(g, cyl(.03, .03, .8, 5), COL.deep, a[0], .55, a[1]); P(g, box(.5, .36, .04), COL.cream, a[0], .98, a[1]).rotation.x = -.3; P(g, box(.14, .14, .14), COL.pink, b[0], .3, b[1]); },
-    successor: (g, a, b) => { for (const q of [a, b]) { P(g, box(.36, .8, .3), COL.mid, q[0], .55, q[1]); P(g, box(.3, .06, .02), COL.matcha, q[0], .7, q[1] + .16); P(g, box(.3, .06, .02), COL.pink, q[0], .5, q[1] + .16); } },
-    teraton: (g, a, b) => { P(g, box(.4, .7, .32), COL.mid, a[0], .52, a[1]); P(g, box(.3, .06, .02), COL.matcha, a[0], .62, a[1] + .17); P(g, cyl(.02, .02, .6, 4), COL.cream, b[0], .5, b[1]); P(g, ico(.08), COL.pink, b[0], .85, b[1]); },
-    gym: (g, a, b) => { P(g, cyl(.04, .04, .6, 5), COL.deep, a[0], .3, a[1]).rotation.z = Math.PI / 2; P(g, cyl(.16, .16, .08, 6), COL.mid, a[0] - .3, .3, a[1]).rotation.z = Math.PI / 2; P(g, cyl(.16, .16, .08, 6), COL.mid, a[0] + .3, .3, a[1]).rotation.z = Math.PI / 2; P(g, box(.3, .3, .3), COL.tan, b[0], .32, b[1]); },
-    paws: (g, a, b) => { P(g, box(.5, .1, .1), COL.cream, a[0], .25, a[1]); P(g, ico(.1), COL.cream, a[0] - .27, .25, a[1]); P(g, ico(.1), COL.cream, a[0] + .27, .25, a[1]); for (const q of [b, [b[0] - .25, b[1] + .3]]) { P(g, cyl(.1, .1, .03, 6), COL.pink, q[0], .2, q[1]); } },
-    shield: (g, a, b) => { for (let k = 0; k < 3; k++) P(g, box(.08, .5, .08), COL.tan, a[0] + k * .28 - .28, .42, a[1]); P(g, box(.8, .07, .05), COL.tan, a[0], .5, a[1]); P(g, ico(.14), COL.deep, b[0], .28, b[1]); },
-    face: (g, a, b) => { P(g, cyl(.03, .03, .7, 5), COL.deep, a[0], .5, a[1]); P(g, box(.3, .22, .22), COL.deep, a[0], .92, a[1]); P(g, ico(.08), COL.sage, a[0], .92, a[1] + .14); P(g, box(.2, .2, .03), COL.pink, b[0], .3, b[1]); P(g, box(.2, .2, .03), COL.cream, b[0] + .22, .28, b[1] + .1); },
-    vinyl: (g, a, b) => { P(g, box(.4, .6, .3), COL.deep, a[0], .47, a[1]); P(g, cyl(.11, .11, .04, 8), COL.cream, a[0], .35, a[1] + .16).rotation.x = Math.PI / 2; P(g, box(.1, .1, .1), COL.pink, b[0], .3, b[1]); P(g, box(.1, .1, .1), COL.matcha, b[0] + .2, .4, b[1]); },
-    ship: (g, a, b) => { P(g, box(.5, .14, .24), COL.tan, a[0], .28, a[1]); P(g, cyl(.02, .02, .5, 4), COL.deep, a[0], .6, a[1]); P(g, box(.02, .3, .26), COL.cream, a[0], .62, a[1] + .02); P(g, cyl(.2, .2, .04, 8), COL.mid, b[0], .2, b[1]); },
-    clip: (g, a, b) => { for (let k = 0; k < 3; k++) P(g, box(.42, .03, .3), k % 2 ? COL.cream : COL.mint, a[0], .22 + k * .04, a[1]).rotation.y = k * .25; P(g, box(.08, .08, .08), COL.pink, b[0], .26, b[1]); },
-    cup: (g, a, b) => { for (const q of [a, b]) { P(g, cyl(.13, .1, .22, 8), COL.cream, q[0], .3, q[1]); P(g, cyl(.11, .11, .02, 8), COL.tan, q[0], .41, q[1]); } },
-    lab: (g, a, b) => { P(g, cyl(.12, .12, .3, 8), COL.mint, a[0], .34, a[1]); P(g, ico(.09), COL.pink, a[0], .27, a[1]); P(g, cyl(.05, .1, .4, 6), COL.mint, b[0], .38, b[1]); },
-    mail: (g, a, b) => { P(g, box(.3, .03, .2), COL.cream, a[0], .2, a[1]); P(g, box(.3, .03, .2), COL.pink, a[0] + .1, .24, a[1] + .06); P(g, box(.3, .03, .2), COL.cream, b[0], .2, b[1]); },
+    viola: (g, a, b) => { P(g, cyl(.03, .03, .8, 5), COL.deep, a[0], .6, a[1]); P(g, box(.5, .36, .04), COL.cream, a[0], 1.0, a[1]).rotation.x = -.3; const n = P(g, box(.14, .14, .14), COL.pink, b[0], .9, b[1]); return t => { n.position.y = .9 + Math.sin(2 * t) * .15; n.rotation.y = t * 2; }; },
+    successor: (g, a, b) => { for (const q of [a, b]) { P(g, box(.36, .8, .3), COL.mid, q[0], .6, q[1]); P(g, box(.3, .06, .02), COL.matcha, q[0], .75, q[1] + .16); } const l = P(g, box(.1, .06, .02), COL.pink, a[0], .55, a[1] + .16); return t => l.scale.setScalar(Math.sin(4 * t) > 0 ? 1 : .3); },
+    teraton: (g, a, b) => { P(g, box(.4, .7, .32), COL.mid, a[0], .55, a[1]); P(g, cyl(.02, .02, .6, 4), COL.cream, b[0], .5, b[1]); const o = P(g, ico(.09), COL.pink, b[0], .85, b[1]); return t => o.scale.setScalar(1 + Math.sin(4 * t) * .4); },
+    gym: (g, a, b) => { const d = new THREE.Group(); d.position.set(a[0], .3, a[1]); g.add(d); P(d, cyl(.04, .04, .6, 5), COL.deep, 0, 0, 0).rotation.z = Math.PI / 2; for (const s of [-1, 1]) P(d, cyl(.16, .16, .08, 6), COL.mid, s * .3, 0, 0).rotation.z = Math.PI / 2; P(g, box(.3, .3, .3), COL.tan, b[0], .35, b[1]); return t => { d.position.y = .3 + Math.abs(Math.sin(2 * t)) * .35; }; },
+    paws: (g, a, b) => { const bn = new THREE.Group(); bn.position.set(a[0], .3, a[1]); g.add(bn); P(bn, box(.5, .1, .1), COL.cream, 0, 0, 0); for (const s of [-1, 1]) P(bn, ico(.1), COL.cream, s * .27, 0, 0); P(g, cyl(.1, .1, .03, 6), COL.pink, b[0], .22, b[1]); return t => { bn.position.y = .3 + Math.abs(Math.sin(3 * t)) * .25; }; },
+    shield: (g, a, b) => { for (let k = 0; k < 3; k++) P(g, box(.08, .5, .08), COL.tan, a[0] + k * .28 - .28, .45, a[1]); P(g, box(.8, .07, .05), COL.tan, a[0], .55, a[1]); const o = P(g, ico(.14), COL.deep, b[0], .45, b[1]); return t => { o.rotation.y = t * 2; o.position.y = .45 + Math.sin(2 * t) * .08; }; },
+    face: (g, a, b) => { P(g, cyl(.03, .03, .7, 5), COL.deep, a[0], .55, a[1]); const c = new THREE.Group(); c.position.set(a[0], .95, a[1]); g.add(c); P(c, box(.3, .22, .22), COL.deep, 0, 0, 0); P(c, ico(.08), COL.sage, 0, 0, .14); P(g, box(.2, .2, .03), COL.pink, b[0], .35, b[1]); P(g, box(.2, .2, .03), COL.cream, b[0] + .22, .33, b[1] + .1); return t => { c.rotation.y = Math.sin(t) * .8; }; },
+    vinyl: (g, a, b) => { P(g, box(.4, .6, .3), COL.deep, a[0], .5, a[1]); const n1 = P(g, box(.1, .1, .1), COL.pink, b[0], .7, b[1]), n2 = P(g, box(.1, .1, .1), COL.matcha, b[0] + .2, .9, b[1]); return t => { n1.position.y = .7 + Math.sin(2 * t) * .15; n2.position.y = .9 + Math.cos(2 * t) * .15; }; },
+    ship: (g, a, b) => { const s = new THREE.Group(); s.position.set(a[0], .3, a[1]); g.add(s); P(s, box(.5, .14, .24), COL.tan, 0, 0, 0); P(s, cyl(.02, .02, .5, 4), COL.deep, 0, .3, 0); P(s, box(.02, .3, .26), COL.cream, 0, .32, .02); P(g, cyl(.25, .25, .04, 8), COL.mid, a[0], .2, a[1]); return t => { s.position.y = .3 + Math.sin(2 * t) * .05; s.rotation.z = Math.sin(2 * t) * .1; }; },
+    clip: (g, a, b) => { const sh = []; for (let k = 0; k < 3; k++) sh.push(P(g, box(.42, .03, .3), k % 2 ? COL.cream : COL.mint, a[0], .24 + k * .04, a[1])); return t => { sh[2].rotation.y = t; sh[2].position.y = .32 + Math.sin(2 * t) * .04; }; },
+    cup: (g, a, b) => { for (const q of [a, b]) { P(g, cyl(.13, .1, .22, 8), COL.cream, q[0], .32, q[1]); P(g, cyl(.11, .11, .02, 8), COL.tan, q[0], .43, q[1]); } const s = P(g, ico(.07), COL.mint, a[0], .6, a[1]); return t => { const k = ph(t); s.position.y = .5 + k * .5; s.scale.setScalar(1 - k * .7); }; },
+    lab: (g, a, b) => { P(g, cyl(.12, .12, .3, 8), COL.mint, a[0], .36, a[1]); P(g, cyl(.05, .1, .4, 6), COL.mint, b[0], .4, b[1]); const s = P(g, ico(.06), COL.pink, b[0], .6, b[1]); return t => { const k = ph(t); s.position.y = .5 + k * .6; s.scale.setScalar(1 - k * .6); }; },
+    mail: (g, a, b) => { P(g, box(.3, .03, .2), COL.cream, a[0], .22, a[1]); const l = P(g, box(.24, .03, .16), COL.pink, b[0], .6, b[1]); return t => { l.position.y = .7 + Math.sin(2 * t) * .2; l.rotation.y = t; l.rotation.z = Math.sin(t) * .3; }; },
   };
-  function stand(root, key) { // the project model, scaled to fit on top of the island
+  function stand(root, key) { // the project model, scaled to fit at the middle of the island
     const pg = new THREE.Group(); key(pg);
     const bb = new THREE.Box3().setFromObject(pg), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     const wrap = new THREE.Group(); wrap.add(pg); pg.position.set(-c.x, -bb.min.y, -c.z);
-    wrap.scale.setScalar(Math.min(1.7 / Math.max(sz.x, sz.z), 1.9 / sz.y)); wrap.position.set(0, .17, 0); root.add(wrap);
+    wrap.scale.setScalar(Math.min(2.2 / Math.max(sz.x, sz.z), 2.5 / sz.y)); wrap.position.set(0, .2, 0); root.add(wrap);
   }
   /* ---------- open folder: the folder's projects rise out of it and sink back ---------- */
   const openFolder = (name, kidIds) => g => {
@@ -168,11 +182,13 @@ export async function renderIcons(channels) {
 
   function make(i, key, raw) { // raw: just the model, no island (used for folder contents and the folder itself)
     seed = 100 + i * 17; const g = new THREE.Group(), build = key || MODEL_BY[i];
-    if (raw) build(g); else { const isl = island(g, i); stand(g, build); PROPS[modelOf[i]]?.(isl, [.85, .55], [-.45, .95]); g.userData.tick = isl.userData.tick; }
-    const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+    if (raw) build(g); else { const isl = island(g, i); stand(g, build); const px = PROPS[modelOf[i]]?.(isl, [.9, .75], [-1.0, .65]); if (px) isl.userData.extra.push(px); g.userData.tick = isl.userData.tick; }
+    const tk = g.userData.tick, bb = new THREE.Box3(); // bounds over the whole animation loop, so nothing clips at any phase
+    for (let k = 0; k < 8; k++) { tk?.(k * .785); g.updateMatrixWorld(true); bb.expandByObject(g); } tk?.(0);
+    const sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     const inner = new THREE.Group(); inner.add(g); g.position.set(-c.x, -bb.min.y, -c.z);
     const out = new THREE.Group(); out.add(inner); out.userData.tick = g.userData.tick;
-    out.scale.setScalar(raw ? 2.2 / Math.max(sz.y, sz.x * 1.05, sz.z * 1.05) : 2.3 / Math.max(sz.y, sz.x, sz.z)); return out;
+    out.scale.setScalar(raw ? 2.2 / Math.max(sz.y, sz.x * 1.05, sz.z * 1.05) : Math.min(2.5 / Math.max(sz.x, sz.z), 2.4 / sz.y)); return out;
   }
 
   const scene = new THREE.Scene();
@@ -187,18 +203,18 @@ export async function renderIcons(channels) {
     for (let p = 0; p < px.length; p += 4) {
       const x = (p >> 2) % S, y = ((p >> 2) / S) | 0, t = bayer[(y & 3) * 4 + (x & 3)] / 16 - 0.5;
       px[p + 3] = px[p + 3] > 100 ? 255 : 0;
-      for (let k = 0; k < 3; k++) px[p + k] = Math.max(0, Math.min(255, Math.round(px[p + k] / 17 + t * 0.9) * 17));
+      for (let k = 0; k < 3; k++) px[p + k] = Math.max(0, Math.min(255, Math.round(px[p + k] / 8 + t * 0.5) * 8));
     }
     g.putImageData(im, ox, 0);
   }
-  const S = 128, F = 16, T = 96, TH = 80, icon = [], art = [], strip = [];
+  const S = 128, F = 16, T = 128, TH = 100, icon = [], art = [], strip = [];
   // painted game-label backdrop: sky, drifting clouds, hills. Static per project, clouds slide a little per frame.
   const SKY = [[0xcfe1a8, 0xe9f5db], [0xe6afc2, 0xf6e4ea], [0xb5c99a, 0xe8e7d3], [0xe9f5db, 0xcfe1a8]];
   function backdrop(g, ox, w, h, i, f) {
     const hx = n => '#' + n.toString(16).padStart(6, '0'), [a, b] = SKY[i % 4];
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, hx(a)); gr.addColorStop(1, hx(b));
     g.save(); g.translate(ox, 0); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#fff';
-    for (let k = 0; k < 3; k++) { const x = k * 34 - 6 + (i * 7) % 12 + 7 * Math.sin(f / F * 6.2832 + k * 2), y = 8 + k * 11 + (i % 3) * 3; g.fillRect(x, y, 22, 6); g.fillRect(x + 4, y - 4, 12, 4); }
+    for (let k = 0; k < 3; k++) { const x = k * 44 - 6 + (i * 7) % 12 + 7 * Math.sin(f / F * 6.2832 + k * 2), y = 8 + k * 11 + (i % 3) * 3; g.fillRect(x, y, 22, 6); g.fillRect(x + 4, y - 4, 12, 4); }
     g.fillStyle = '#7fa468'; g.fillRect(0, h * .78, w, h); g.fillStyle = '#5e8a58'; for (let x = 0; x < w; x += 2) g.fillRect(x, h * .74 + 4 * Math.sin((x + i * 9) / 11), 2, h);
     g.fillStyle = '#355241'; g.fillRect(0, h * .9, w, h); g.restore();
   }
@@ -222,7 +238,7 @@ export async function renderIcons(channels) {
     const cm = new THREE.PerspectiveCamera(28, 1, .1, 50); cm.position.set(1.4, 2.5, 5.2); cm.lookAt(0, 1.15, 0);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let obj = null, t0 = 0, px = 0, py = 0, raf = 0, ticks = [];
-    function size() { const w = canvas.clientWidth || 300, h = canvas.clientHeight || 300; r.setSize(Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 3)), false); cm.aspect = w / h; cm.updateProjectionMatrix(); }
+    function size() { const w = canvas.clientWidth || 300, h = canvas.clientHeight || 300; r.setSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)), false); cm.aspect = w / h; cm.updateProjectionMatrix(); }
     function draw(now) {
       if (!obj) return; const t = (now - t0) / 1000;
       for (const f of ticks) f(still ? .7 : t * 1.05);

@@ -76,7 +76,7 @@ function build() {
     const li = make('li');
     if (k < cur.length) {
       const c = cur[k], b = make('button', 'tile' + (c.folder ? ' folder' : '')); b.type = 'button'; b.style.setProperty('--c', c.color); b.style.setProperty('--i', k); b.setAttribute('aria-label', c.title);
-      if (c.folder) { b.insertAdjacentHTML('beforeend', FSHAPE); const g = make('span', 'ficon'); g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon}</svg>`; b.append(g); } else { if (strips.length) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${strips[c.i]})`; b.append(s); b.append(make('span', 'rib', c.short)); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
+      if (c.folder) { b.insertAdjacentHTML('beforeend', FSHAPE); const g = make('span', 'ficon'); g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon}</svg>`; b.append(g); } else { if (strips.length) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${strips[c.i]})`; b.append(s); b.append(make('span', 'rib', c.short), make('span', 'badge', (c.cat || 'me')[0].toUpperCase()), make('span', 'seal'), make('span', 'code', `CB-${c.short.replace(/[^A-Za-z0-9]/g, '').toUpperCase()}-USA`)); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
       b.addEventListener('click', () => (k === sel ? openItem(c) : select(k)));
       b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && k !== sel) select(k, false); });
       li.append(b);
