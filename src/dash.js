@@ -17,7 +17,7 @@ const FICON = {
   Hackathons: '<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>',
   Tools: '<path d="M14.5 3.5a5 5 0 0 0-4.7 6.6L3 17l4 4 6.9-6.8a5 5 0 0 0 6.6-4.7l-3.4 3.4-3-1-1-3z"/>',
 };
-const FSHAPE = '<svg class="fshape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q3 8 10 8H36Q41 8 43 13L45 19H90Q97 19 97 26V90Q97 97 90 97H10Q3 97 3 90Z" fill="#8fb07a" stroke="#6f8f66" stroke-width="1.4"/><rect x="3" y="27" width="94" height="70" rx="8" fill="#cfe1a8" stroke="#6f8f66" stroke-width="1.4"/><rect x="12" y="33" width="30" height="5" rx="2.5" fill="#6f8f66" fill-opacity=".55"/></svg>';
+const FSHAPE = '<svg class="fshape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q0 0 8 0H36Q41 0 43 5L46 13H92Q100 13 100 21V92Q100 100 92 100H8Q0 100 0 92Z" fill="#8fb07a" stroke="#6f8f66" stroke-width="1.4"/><rect x="0" y="21" width="100" height="79" rx="8" fill="#cfe1a8" stroke="#6f8f66" stroke-width="1.4"/><rect x="10" y="28" width="30" height="5" rx="2.5" fill="#6f8f66" fill-opacity=".55"/></svg>';
 const folder = (title, kids, color, noun = 'projects') => ({ folder: true, icon: FICON[title], i: fid++, title, short: title, color, kids, meta: `${kids.length} ${noun}`, blurb: kids.map(k => k.short).join(' · ') });
 const top = [byId('s-about'), folder('Experience', items.filter(c => c.cat === 'work'), '#E6AFC2', 'roles'), ...items.filter(c => c.cat === 'featured'),
   folder('Hackathons', items.filter(c => c.cat === 'hacks'), '#E6AFC2'), folder('Tools', items.filter(c => c.cat === 'tools'), '#CFE1A8'), byId('s-contact')];

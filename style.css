@@ -333,3 +333,8 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 /* ===== v19: flat matte folders to match the cartridges ===== */
 .tile .ficon { color: #355241; }
 .tile .ficon svg { fill: currentColor; stroke: none; filter: none; }
+
+/* ===== v20: no box behind folders; folder fills the same cell as a cartridge ===== */
+.tile.folder, .tile.folder.on { background: none !important; box-shadow: none !important; }
+.tile .fshape { overflow: visible; }
+.tile .ficon { left: 20%; right: 20%; top: 34%; bottom: 10%; }
