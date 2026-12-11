@@ -329,3 +329,7 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 .tile.folder::before { display: none !important; }
 .tile .fshape { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; overflow: visible; }
 .tile .ficon { left: 20%; right: 20%; top: 36%; bottom: 10%; }
+
+/* ===== v19: flat matte folders to match the cartridges ===== */
+.tile .ficon { color: #355241; }
+.tile .ficon svg { fill: currentColor; stroke: none; filter: none; }
