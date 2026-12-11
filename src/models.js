@@ -112,18 +112,50 @@ export async function renderIcons(channels) {
     Hackathons: g => { P(g, box(.24, .72, .1), COL.mid, .1, .85, .2).rotation.z = .45; P(g, box(.24, .72, .1), COL.mid, -.1, .42, .2).rotation.z = .45; },
     Tools: g => { P(g, box(.22, 1.05, .12), COL.mid, -.1, .6, .2).rotation.z = .6; P(g, cyl(.32, .32, .12, 6), COL.mid, .32, .95, .2).rotation.x = Math.PI / 2; },
   };
-  const folderModel = name => g => {
-    P(g, box(2.4, 1.7, .22), COL.sage, 0, .85, -.1); P(g, box(1.0, .22, .22), COL.sage, -.7, 1.8, -.1);
-    P(g, box(2.4, 1.4, .16), COL.mint, 0, .7, .1); B(g, box(.9, .07, .02), COL.mid, -.6, 1.25, .19);
-    (FOLDERS[name] || FOLDERS.Tools)(g);
-  };
   const MODEL_BY = Object.fromEntries(channels.map(c => [c.i, MODELS[c.model]]));
 
-  function make(i, key) { // key: model builder
-    seed = 100 + i * 17; const g = new THREE.Group(); (key || MODEL_BY[i])(g);
+  /* ---------- game-scene base: a little floating island with props, clouds and sway ---------- */
+  function island(root, v) {
+    const isl = new THREE.Group(); root.add(isl);
+    P(isl, cyl(1.3, 1.2, .34, 8), [COL.sage, COL.matcha, 0xc9b98a, COL.sage][v % 4], 0, 0, 0, 0);
+    P(isl, cyl(1.22, .22, 1.0, 8), 0x8a6a43, 0, -.67, 0, 0);
+    P(isl, cyl(.42, .42, .05, 6), COL.cream, .5, .2, .72, 0); P(isl, cyl(.3, .3, .05, 6), COL.cream, .15, .2, 1.0, 0);
+    const trees = [[-.95, .3, 1], [-.72, -.55, .7]].map(([x, z, k]) => { const t = new THREE.Group(); t.position.set(x, .17, z); isl.add(t); P(t, box(.14 * k, .4 * k, .14 * k), COL.tan, 0, .2 * k, 0, 0); const f = P(t, new THREE.ConeGeometry(.4 * k, .85 * k, 6), COL.mid, 0, .75 * k, 0, 0); return { t, f, ph: rand() * 6.28 }; });
+    for (let k = 0; k < 4; k++) P(isl, ico(.07), k % 2 ? COL.pink : COL.cream, .55 + rand() * .6, .2, -.6 + rand() * .8, 0);
+    P(isl, ico(.2), 0x8d9a8a, 1.0, .25, -.35, 0);
+    const clouds = [0, 1, 2].map(k => { const c = new THREE.Group(); isl.add(c); P(c, ico(.26), COL.cream, 0, 0, 0, 0); P(c, ico(.19), COL.cream, .26, -.04, 0, 0); P(c, ico(.17), COL.cream, -.24, -.05, 0, 0); return { c, ph: k * 2.09, y: .9 + k * .5 }; });
+    isl.userData.tick = t => {
+      isl.position.y = Math.sin(t) * .07;
+      for (const k of trees) k.f.rotation.z = Math.sin(2 * t + k.ph) * .07;
+      for (const k of clouds) { const a = t + k.ph; k.c.position.set(Math.cos(a) * 1.6, k.y, Math.sin(a) * 1.0 - .2); }
+    };
+    isl.userData.tick(0); return isl;
+  }
+  function stand(root, key) { // the project model, scaled to fit on top of the island
+    const pg = new THREE.Group(); key(pg);
+    const bb = new THREE.Box3().setFromObject(pg), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+    const wrap = new THREE.Group(); wrap.add(pg); pg.position.set(-c.x, -bb.min.y, -c.z);
+    wrap.scale.setScalar(Math.min(1.7 / Math.max(sz.x, sz.z), 1.9 / sz.y)); wrap.position.set(0, .17, 0); root.add(wrap);
+  }
+  /* ---------- open folder: the folder's projects rise out of it and sink back ---------- */
+  const openFolder = (name, kidIds) => g => {
+    P(g, box(3.1, 1.7, .16), COL.sage, 0, .85, -.55); P(g, box(1.1, .22, .16), COL.sage, -.95, 1.8, -.55); P(g, box(3.1, .08, 1.0), COL.sage, 0, .04, -.1);
+    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.5); m.position.set((k - (arr.length - 1) / 2) * .85, 1.5, -.2 + (k % 2) * .12); g.add(m); return { m, k, x: m.position.x, z: m.position.z, ph: k * 1.7 }; });
+    const pivot = new THREE.Group(); pivot.position.set(0, .08, .4); g.add(pivot);
+    P(pivot, box(3.1, 1.5, .12), COL.mint, 0, .75, 0); const ic = new THREE.Group(); ic.rotation.y = Math.PI; ic.position.y = .1; pivot.add(ic); (FOLDERS[name] || FOLDERS.Tools)(ic);
+    g.userData.tick = t => {
+      pivot.rotation.x = 1.25 + Math.sin(2 * t) * .05;
+      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, .2 + r * 1.3, o.z); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; }
+    };
+  };
+
+  function make(i, key, raw) { // raw: just the model, no island (used for folder contents and the folder itself)
+    seed = 100 + i * 17; const g = new THREE.Group(), build = key || MODEL_BY[i];
+    if (raw) build(g); else { const isl = island(g, i); stand(g, build); g.userData.tick = isl.userData.tick; }
     const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     const inner = new THREE.Group(); inner.add(g); g.position.set(-c.x, -bb.min.y, -c.z);
-    const out = new THREE.Group(); out.add(inner); out.scale.setScalar(2.2 / Math.max(sz.y, sz.x * 1.05, sz.z * 1.05)); return out;
+    const out = new THREE.Group(); out.add(inner); out.userData.tick = g.userData.tick;
+    out.scale.setScalar(raw ? 2.2 / Math.max(sz.y, sz.x * 1.05, sz.z * 1.05) : 2.3 / Math.max(sz.y, sz.x, sz.z)); return out;
   }
 
   const scene = new THREE.Scene();
@@ -144,14 +176,14 @@ export async function renderIcons(channels) {
   }
   const S = 128, F = 16, T = 96, icon = [], art = [], strip = [];
   for (const c of channels) {
-    const m = make(c.i); scene.add(m);
+    const m = make(c.i); scene.add(m); m.userData.tick?.(.7);
     renderer.setSize(S, S, false); m.rotation.y = -.5; renderer.render(scene, cam);
     const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(renderer.domElement, 0, 0); pixelate(g, 0, S);
     const url = cv.toDataURL('image/png'); art.push(url); icon.push(url);
     // a turntable strip: F frames of the model turning, played by CSS on hover / selection
     renderer.setSize(T, T, false);
     const sv = document.createElement('canvas'); sv.width = T * F; sv.height = T; const sg = sv.getContext('2d', { willReadFrequently: true });
-    for (let f = 0; f < F; f++) { m.rotation.y = -.5 + (f / F) * Math.PI * 2; renderer.render(scene, cam); sg.drawImage(renderer.domElement, f * T, 0); pixelate(sg, f * T, T); }
+    for (let f = 0; f < F; f++) { m.userData.tick?.((f / F) * Math.PI * 2); m.rotation.y = -.5 + (f / F) * Math.PI * 2; renderer.render(scene, cam); sg.drawImage(renderer.domElement, f * T, 0); pixelate(sg, f * T, T); }
     strip.push(sv.toDataURL('image/png')); scene.remove(m);
   }
   renderer.dispose();
@@ -162,10 +194,11 @@ export async function renderIcons(channels) {
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xe9f5db, 0x213327, 1.8)); const sn = new THREE.DirectionalLight(0xfff0d0, 2.4); sn.position.set(-3, 6, 6); sc.add(sn);
     const cm = new THREE.PerspectiveCamera(28, 1, .1, 50); cm.position.set(1.4, 2.5, 5.2); cm.lookAt(0, 1.15, 0);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let obj = null, t0 = 0, px = 0, py = 0, raf = 0;
+    let obj = null, t0 = 0, px = 0, py = 0, raf = 0, ticks = [];
     function size() { const w = canvas.clientWidth || 300, h = canvas.clientHeight || 300; r.setSize(Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 3)), false); cm.aspect = w / h; cm.updateProjectionMatrix(); }
     function draw(now) {
       if (!obj) return; const t = (now - t0) / 1000;
+      for (const f of ticks) f(still ? .7 : t * 1.05);
       obj.rotation.y = -.5 + (still ? 0 : t * .55) + px * .6; obj.rotation.x = py * .12;
       obj.position.y = still ? 0 : Math.sin(t * 2.2) * .07;
       obj.scale.setScalar(still ? 1 : 1 - Math.exp(-t * 7) * Math.cos(t * 13)); r.render(sc, cm);
@@ -174,10 +207,9 @@ export async function renderIcons(channels) {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !still && !raf) raf = requestAnimationFrame(loop); });
     return {
       size,
-      show(ids, folderName) { // one id, or a folder name
-        if (obj) sc.remove(obj); obj = new THREE.Group();
-        if (folderName) obj.add(make(0, folderModel(folderName)));
-        ids.forEach((id, k) => { const m = make(id); if (ids.length > 1) { m.scale.multiplyScalar(.42); m.position.x = (k - (ids.length - 1) / 2) * 1.1; } obj.add(m); });
+      show(ids, folderName) { // one model id, or a folder name plus its project ids
+        if (obj) sc.remove(obj); obj = new THREE.Group(); ticks = [];
+        const m = folderName ? make(0, openFolder(folderName, ids), true) : make(ids[0]); obj.add(m); if (m.userData.tick) ticks.push(m.userData.tick);
         sc.add(obj); t0 = performance.now(); size(); if (still) draw(t0); else if (!raf) raf = requestAnimationFrame(loop);
       },
       point(x, y) { px = x; py = y; },
