@@ -12,7 +12,12 @@ const items = els.map((el, i) => ({
 }));
 const byId = id => items.find(c => c.el.id === id);
 let fid = 100;
-const folder = (title, kids, color, noun = 'projects') => ({ folder: true, i: fid++, title, short: title, color, kids, meta: `${kids.length} ${noun}`, blurb: kids.map(k => k.short).join(' · ') });
+const FICON = {
+  Experience: '<path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/>',
+  Hackathons: '<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>',
+  Tools: '<path d="M14.5 3.5a5 5 0 0 0-4.7 6.6L3 17l4 4 6.9-6.8a5 5 0 0 0 6.6-4.7l-3.4 3.4-3-1-1-3z"/>',
+};
+const folder = (title, kids, color, noun = 'projects') => ({ folder: true, icon: FICON[title], i: fid++, title, short: title, color, kids, meta: `${kids.length} ${noun}`, blurb: kids.map(k => k.short).join(' · ') });
 const top = [byId('s-about'), folder('Experience', items.filter(c => c.cat === 'work'), '#E6AFC2', 'roles'), ...items.filter(c => c.cat === 'featured'),
   folder('Hackathons', items.filter(c => c.cat === 'hacks'), '#E6AFC2'), folder('Tools', items.filter(c => c.cat === 'tools'), '#CFE1A8'), byId('s-contact')];
 
@@ -70,7 +75,7 @@ function build() {
     const li = make('li');
     if (k < cur.length) {
       const c = cur[k], b = make('button', 'tile' + (c.folder ? ' folder' : '')); b.type = 'button'; b.style.setProperty('--c', c.color); b.style.setProperty('--i', k); b.setAttribute('aria-label', c.title);
-      if (c.folder) { const g = make('span', 'mini'); c.kids.slice(0, 4).forEach(kid => g.append(img(artOf(kid)))); b.append(g); } else { if (strips.length) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${strips[c.i]})`; b.append(s); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
+      if (c.folder) { const g = make('span', 'ficon'); g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon}</svg>`; b.append(g); } else { if (strips.length) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${strips[c.i]})`; b.append(s); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
       b.addEventListener('click', () => (k === sel ? openItem(c) : select(k)));
       li.append(b);
     } else li.className = 'ghost';
