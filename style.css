@@ -364,3 +364,9 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 .tile .code { position: absolute; z-index: 3; left: 12%; right: 16%; bottom: 10%; height: 6%; display: flex; align-items: center; justify-content: center; color: #232321; font: 800 calc(var(--u) * 2.3)/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .02em; white-space: nowrap; overflow: hidden; pointer-events: none; }
 #banner.isfolder .stage { height: calc(var(--sh) * 1.42); left: calc(var(--cl) - var(--sh) * .2); bottom: calc(var(--cb) - var(--sh) * .2); }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner.isfolder .stage { left: auto; right: calc(var(--u) * 2); } }
+
+/* v24: top screen = one wide island with the title and description layered on top */
+#banner.isfolder .stage { left: 1vw; right: auto; width: calc(var(--pl) - 2vw); height: 76vh; bottom: 4vh; z-index: 0; pointer-events: none; }
+#banner .logo { z-index: 2; top: 15vh; }
+#banner .logo p { width: fit-content; max-width: calc(var(--col) - var(--u) * 9); padding: calc(var(--u) * 6) calc(var(--u) * 9); border-radius: calc(var(--u) * 10); background: rgba(11,18,14,.42); backdrop-filter: blur(3px); box-shadow: 0 0 0 1px rgba(233,245,219,.18); }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner.isfolder .stage { left: 2vw; right: auto; width: 96vw; height: 34vh; bottom: 2vh; } #banner .logo { top: calc(var(--u) * 22); } }

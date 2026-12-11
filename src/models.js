@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 export async function renderIcons(channels) {
-  try { await document.fonts.load('900 40px Nunito'); } catch {}
+  try { await Promise.all([document.fonts.load('900 40px Nunito'), document.fonts.load('900 40px "M PLUS Rounded 1c"')]); } catch {}
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false, alpha: true }); if (!renderer.getContext()) return null; } catch { return null; }
   const COL = { bg: 0x142018, deep: 0x213327, mid: 0x355241, sage: 0xb5c99a, matcha: 0xcfe1a8, mint: 0xe9f5db, cream: 0xe8e7d3, pink: 0xe6afc2, ink: 0x0b120e, tan: 0xd9c9a0, dark: 0x0f1a13 };
@@ -116,32 +116,33 @@ export async function renderIcons(channels) {
   const MODEL_BY = Object.fromEntries(channels.map(c => [c.i, MODELS[c.model]]));
 
   /* ---------- game-scene base: a floating mini world with moving parts (windmill, cart on a track, flag, birds, clouds, memory orb) ---------- */
+  const KX = 1.5; // the island is wider than deep, so the title and text can sit on it
   const ph = t => ((t / 6.2832) % 1 + 1) % 1; // 0..1 loop of the tick clock
   function island(root, v) {
     const isl = new THREE.Group(); root.add(isl);
-    P(isl, cyl(2.3, 2.1, .4, 10), [COL.sage, COL.matcha, 0xc9b98a, COL.sage][v % 4], 0, 0, 0, 0);
-    P(isl, cyl(2.1, .5, 1.5, 10), 0x8a6a43, 0, -.95, 0, 0);
-    P(isl, ico(.4), 0x6e5234, 1.1, -.9, .35, 0); P(isl, ico(.32), 0x6e5234, -.8, -1.0, -.7, 0);
-    P(isl, new THREE.TorusGeometry(1.6, .04, 4, 28), COL.tan, 0, .2, 0, 0).rotation.x = Math.PI / 2;
+    P(isl, cyl(2.3, 2.1, .4, 10), [COL.sage, COL.matcha, 0xc9b98a, COL.sage][v % 4], 0, 0, 0, 0).scale.x = KX;
+    P(isl, cyl(2.1, .5, 1.5, 10), 0x8a6a43, 0, -.95, 0, 0).scale.x = KX;
+    P(isl, ico(.4), 0x6e5234, 1.1 * KX, -.9, .35, 0); P(isl, ico(.32), 0x6e5234, -.8 * KX, -1.0, -.7, 0);
+    const ring = P(isl, new THREE.TorusGeometry(1.6, .04, 4, 28), COL.tan, 0, .2, 0, 0); ring.rotation.x = Math.PI / 2; ring.scale.x = KX;
     const cart = new THREE.Group(); isl.add(cart); P(cart, box(.3, .14, .2), COL.mid, 0, .3, 0, 0); P(cart, ico(.09), COL.pink, 0, .43, 0, 0);
-    const wm = new THREE.Group(); wm.position.set(-1.5, .2, -1.2); isl.add(wm); P(wm, cyl(.16, .26, .8, 6), COL.cream, 0, .4, 0, 0); P(wm, new THREE.ConeGeometry(.26, .3, 6), COL.mid, 0, .95, 0, 0);
+    const wm = new THREE.Group(); wm.position.set(-1.5 * KX, .2, -1.2); isl.add(wm); P(wm, cyl(.16, .26, .8, 6), COL.cream, 0, .4, 0, 0); P(wm, new THREE.ConeGeometry(.26, .3, 6), COL.mid, 0, .95, 0, 0);
     const blades = new THREE.Group(); blades.position.set(0, .75, .22); wm.add(blades); P(blades, box(.08, .95, .03), COL.mint, 0, 0, 0, 0); P(blades, box(.95, .08, .03), COL.mint, 0, 0, 0, 0);
-    const fp = new THREE.Group(); fp.position.set(1.4, .2, 1.1); isl.add(fp); P(fp, cyl(.025, .025, .95, 4), COL.deep, 0, .47, 0, 0);
+    const fp = new THREE.Group(); fp.position.set(1.4 * KX, .2, 1.1); isl.add(fp); P(fp, cyl(.025, .025, .95, 4), COL.deep, 0, .47, 0, 0);
     const flagG = new THREE.Group(); flagG.position.set(0, .8, 0); fp.add(flagG); P(flagG, box(.42, .22, .02), COL.pink, .21, 0, 0, 0);
-    const trees = [[-1.9, .5, 1], [1.85, -.6, .9], [-.8, -1.85, .8], [.9, -1.75, 1]].map(([x, z, k]) => { const t = new THREE.Group(); t.position.set(x, .2, z); isl.add(t); P(t, box(.14 * k, .4 * k, .14 * k), COL.tan, 0, .2 * k, 0, 0); const f = P(t, new THREE.ConeGeometry(.4 * k, .85 * k, 6), COL.mid, 0, .75 * k, 0, 0); return { f, ph: rand() * 6.28 }; });
-    for (let k = 0; k < 9; k++) { const a = rand() * 6.28, r = 1.05 + rand() * .35; P(isl, ico(.07), k % 2 ? COL.pink : COL.cream, Math.cos(a) * r, .22, Math.sin(a) * r, 0); }
+    const trees = [[-1.9, .5, 1], [1.85, -.6, .9], [-.8, -1.85, .8], [.9, -1.75, 1], [-3.2, -.2, .9], [3.1, .6, 1]].map(([x, z, k]) => { const t = new THREE.Group(); t.position.set(x, .2, z); isl.add(t); P(t, box(.14 * k, .4 * k, .14 * k), COL.tan, 0, .2 * k, 0, 0); const f = P(t, new THREE.ConeGeometry(.4 * k, .85 * k, 6), COL.mid, 0, .75 * k, 0, 0); return { f, ph: rand() * 6.28 }; });
+    for (let k = 0; k < 9; k++) { const a = rand() * 6.28, r = 1.05 + rand() * .35; P(isl, ico(.07), k % 2 ? COL.pink : COL.cream, Math.cos(a) * r * KX, .22, Math.sin(a) * r, 0); }
     const orb = new THREE.Group(); isl.add(orb); P(orb, ico(.2, 1), COL.pink, 0, 0, 0, 0);
     const birds = [0, 1].map(k => { const b = new THREE.Group(); isl.add(b); const w = [-1, 1].map(s => { const q = new THREE.Group(); b.add(q); P(q, box(.22, .02, .09), COL.cream, s * .11, 0, 0, 0); return q; }); return { b, w, ph: k * 3.1 }; });
-    const clouds = [0, 1, 2].map(k => { const c = new THREE.Group(); isl.add(c); P(c, ico(.26), COL.cream, 0, 0, 0, 0); P(c, ico(.19), COL.cream, .26, -.04, 0, 0); P(c, ico(.17), COL.cream, -.24, -.05, 0, 0); return { c, ph: k * 2.09, y: 1.2 + k * .6 }; });
+    const clouds = [0, 1, 2].map(k => { const c = new THREE.Group(); isl.add(c); P(c, ico(.26), COL.cream, 0, 0, 0, 0); P(c, ico(.19), COL.cream, .26, -.04, 0, 0); P(c, ico(.17), COL.cream, -.24, -.05, 0, 0); return { c, ph: k * 2.09, y: 1.4 + k * .6 }; });
     isl.userData.extra = [];
     isl.userData.tick = t => {
       isl.position.y = Math.sin(t) * .08;
-      cart.position.set(Math.cos(t) * 1.6, 0, Math.sin(t) * 1.6); cart.rotation.y = -t;
+      cart.position.set(Math.cos(t) * 1.6 * KX, 0, Math.sin(t) * 1.6); cart.rotation.y = -t;
       blades.rotation.z = t * 2; flagG.rotation.y = Math.sin(2 * t) * .4;
-      orb.position.y = 2.9 + Math.sin(2 * t) * .12; orb.rotation.y = t;
+      orb.position.y = 3.5 + Math.sin(2 * t) * .12; orb.rotation.y = t;
       for (const k of trees) k.f.rotation.z = Math.sin(2 * t + k.ph) * .07;
-      for (const k of birds) { const a = t + k.ph; k.b.position.set(Math.cos(a) * 2.3, 2.3 + Math.sin(2 * a) * .15, Math.sin(a) * 1.8); k.b.rotation.y = -a; k.w[0].rotation.z = Math.sin(8 * t) * .6; k.w[1].rotation.z = -Math.sin(8 * t) * .6; }
-      for (const k of clouds) { const a = t + k.ph; k.c.position.set(Math.cos(a) * 2.45, k.y, Math.sin(a) * 1.3 - .3); }
+      for (const k of birds) { const a = t + k.ph; k.b.position.set(Math.cos(a) * 2.3 * KX, 2.6 + Math.sin(2 * a) * .15, Math.sin(a) * 1.8); k.b.rotation.y = -a; k.w[0].rotation.z = Math.sin(8 * t) * .6; k.w[1].rotation.z = -Math.sin(8 * t) * .6; }
+      for (const k of clouds) { const a = t + k.ph; k.c.position.set(Math.cos(a) * 2.45 * KX, k.y, Math.sin(a) * 1.3 - .3); }
       for (const f of isl.userData.extra) f(t);
     };
     isl.userData.tick(0); return isl;
@@ -166,7 +167,7 @@ export async function renderIcons(channels) {
     const pg = new THREE.Group(); key(pg);
     const bb = new THREE.Box3().setFromObject(pg), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     const wrap = new THREE.Group(); wrap.add(pg); pg.position.set(-c.x, -bb.min.y, -c.z);
-    wrap.scale.setScalar(Math.min(2.2 / Math.max(sz.x, sz.z), 2.5 / sz.y)); wrap.position.set(0, .2, 0); root.add(wrap);
+    wrap.scale.setScalar(Math.min(2.8 / Math.max(sz.x, sz.z), 3.0 / sz.y)); wrap.position.set(0, .2, 0); root.add(wrap);
   }
   /* ---------- open folder: the folder's projects rise out of it and sink back ---------- */
   const openFolder = (name, kidIds) => g => {
@@ -180,15 +181,15 @@ export async function renderIcons(channels) {
     };
   };
 
-  function make(i, key, raw) { // raw: just the model, no island (used for folder contents and the folder itself)
+  function make(i, key, raw, fitW = 2.5) { // raw: just the model, no island (used for folder contents and the folder itself)
     seed = 100 + i * 17; const g = new THREE.Group(), build = key || MODEL_BY[i];
-    if (raw) build(g); else { const isl = island(g, i); stand(g, build); const px = PROPS[modelOf[i]]?.(isl, [.9, .75], [-1.0, .65]); if (px) isl.userData.extra.push(px); g.userData.tick = isl.userData.tick; }
+    if (raw) build(g); else { const isl = island(g, i); stand(g, build); const px = PROPS[modelOf[i]]?.(isl, [.9 * KX, .75], [-1.0 * KX, .65]); if (px) isl.userData.extra.push(px); g.userData.tick = isl.userData.tick; }
     const tk = g.userData.tick, bb = new THREE.Box3(); // bounds over the whole animation loop, so nothing clips at any phase
     for (let k = 0; k < 8; k++) { tk?.(k * .785); g.updateMatrixWorld(true); bb.expandByObject(g); } tk?.(0);
     const sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     const inner = new THREE.Group(); inner.add(g); g.position.set(-c.x, -bb.min.y, -c.z);
     const out = new THREE.Group(); out.add(inner); out.userData.tick = g.userData.tick;
-    out.scale.setScalar(raw ? 2.2 / Math.max(sz.y, sz.x * 1.05, sz.z * 1.05) : Math.min(2.5 / Math.max(sz.x, sz.z), 2.4 / sz.y)); return out;
+    out.scale.setScalar(raw ? 2.2 / Math.max(sz.y, sz.x * 1.05, sz.z * 1.05) : Math.min(fitW / Math.max(sz.x, sz.z), 2.4 / sz.y)); return out;
   }
 
   const scene = new THREE.Scene();
@@ -208,27 +209,39 @@ export async function renderIcons(channels) {
     g.putImageData(im, ox, 0);
   }
   const S = 128, F = 16, T = 128, TH = 100, icon = [], art = [], strip = [];
-  // painted game-label backdrop: sky, drifting clouds, hills. Static per project, clouds slide a little per frame.
-  const SKY = [[0xcfe1a8, 0xe9f5db], [0xe6afc2, 0xf6e4ea], [0xb5c99a, 0xe8e7d3], [0xe9f5db, 0xcfe1a8]];
-  function backdrop(g, ox, w, h, i, f) {
-    const hx = n => '#' + n.toString(16).padStart(6, '0'), [a, b] = SKY[i % 4];
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, hx(a)); gr.addColorStop(1, hx(b));
-    g.save(); g.translate(ox, 0); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#fff';
-    for (let k = 0; k < 3; k++) { const x = k * 44 - 6 + (i * 7) % 12 + 7 * Math.sin(f / F * 6.2832 + k * 2), y = 8 + k * 11 + (i % 3) * 3; g.fillRect(x, y, 22, 6); g.fillRect(x + 4, y - 4, 12, 4); }
-    g.fillStyle = '#7fa468'; g.fillRect(0, h * .78, w, h); g.fillStyle = '#5e8a58'; for (let x = 0; x < w; x += 2) g.fillRect(x, h * .74 + 4 * Math.sin((x + i * 9) / 11), 2, h);
-    g.fillStyle = '#355241'; g.fillRect(0, h * .9, w, h); g.restore();
+  // game key art for the tile label: sunburst, hills, sparkles, the project's hero object, and a chunky title logo
+  const FONT = '"M PLUS Rounded 1c", Nunito, sans-serif', CATWORD = { work: 'WORK', hacks: 'HACKATHON', tools: 'TOOLS', featured: 'PROJECT', me: 'ABOUT' };
+  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  function keyart(g, w, h, c, f) {
+    const k = f / F * Math.PI * 2, cx = w * .5, cy = h * .66;
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, rgba(c.color, 1)); gr.addColorStop(1, '#f4f1dc'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,.35)'; // sunburst: 7 pairs, shifted one pair per loop so it repeats
+    for (let r = 0; r < 14; r += 2) { const a0 = k / 7 + r * Math.PI / 7, a1 = a0 + Math.PI / 14; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0) * w, cy + Math.sin(a0) * w); g.lineTo(cx + Math.cos(a1) * w, cy + Math.sin(a1) * w); g.fill(); }
+    g.fillStyle = '#6f9a5c'; g.beginPath(); g.moveTo(0, h * .82); for (let x = 0; x <= w; x += 4) g.lineTo(x, h * .78 + 3 * Math.sin(x / 14 + c.i)); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+    g.fillStyle = '#355241'; g.fillRect(0, h * .93, w, h); g.fillStyle = 'rgba(11,18,14,.28)'; g.beginPath(); g.ellipse(cx, h * .87, w * .22, h * .045, 0, 0, 7); g.fill();
+    g.fillStyle = '#fff'; for (let j = 0; j < 5; j++) { const s = 1.5 + 1.5 * Math.abs(Math.sin(k + j * 1.3)), x = (j * 29 + c.i * 11) % (w - 16) + 8, y = h * (.3 + ((j * 37) % 40) / 100); g.fillRect(x - s, y - .5, s * 2 + 1, 1.5); g.fillRect(x - .5, y - s, 1.5, s * 2 + 1); }
+  }
+  function logo(g, w, h, c) {
+    const same = c.title.toLowerCase() === c.short.toLowerCase(), words = (same ? (CATWORD[c.cat] || 'CB') : c.title).split(' '), lines = [];
+    for (const wd of words) { const l = lines[lines.length - 1]; if (l && (l + ' ' + wd).length <= 10) lines[lines.length - 1] = l + ' ' + wd; else lines.push(wd); }
+    let fs = 19; g.font = `900 ${fs}px ${FONT}`; while (fs > 9 && Math.max(...lines.map(l => g.measureText(l).width)) > w * .86) g.font = `900 ${--fs}px ${FONT}`;
+    g.save(); g.translate(w / 2, h * .18); g.rotate(-.05); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    lines.forEach((l, j) => { const y = (j - (lines.length - 1) / 2) * fs * 1.0; g.lineWidth = fs * .3; g.strokeStyle = '#0b120e'; g.strokeText(l, 1, y + 2); g.strokeText(l, 0, y); const gg = g.createLinearGradient(0, y - fs / 2, 0, y + fs / 2); gg.addColorStop(0, '#fff'); gg.addColorStop(1, '#e9f5db'); g.fillStyle = gg; g.fillText(l, 0, y); });
+    g.restore();
   }
   for (const c of channels) {
-    const m = make(c.i); scene.add(m); m.userData.tick?.(.7);
-    renderer.setSize(S, S, false); m.rotation.y = -.5; renderer.render(scene, cam);
-    const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(renderer.domElement, 0, 0); pixelate(g, 0, S);
-    const url = cv.toDataURL('image/png'); art.push(url); icon.push(url);
-    // a turntable strip: F frames of the model turning, played by CSS on hover / selection
-    m.position.y = .3; renderer.setSize(T, TH, false); cam.aspect = T / TH; cam.updateProjectionMatrix();
+    const m = make(c.i, null, true); m.scale.multiplyScalar(.9); scene.add(m);
+    renderer.setSize(T, TH, false); cam.aspect = T / TH; cam.updateProjectionMatrix(); cam.position.set(1.0, 1.6, 4.8); cam.lookAt(0, 1.05, 0);
     const sv = document.createElement('canvas'); sv.width = T * F; sv.height = TH; const sg = sv.getContext('2d', { willReadFrequently: true });
-    for (let f = 0; f < F; f++) { m.userData.tick?.((f / F) * Math.PI * 2); m.rotation.y = -.5 + (f / F) * Math.PI * 2; backdrop(sg, f * T, T, TH, c.i, f); renderer.render(scene, cam); sg.drawImage(renderer.domElement, f * T, 0); pixelate(sg, f * T, T, TH); }
-    strip.push(sv.toDataURL('image/png')); scene.remove(m); m.position.y = 0; cam.aspect = 1; cam.updateProjectionMatrix();
+    for (let f = 0; f < F; f++) {
+      const k = f / F * Math.PI * 2; m.rotation.y = -.5 + Math.sin(k) * .45; m.position.y = Math.sin(2 * k) * .04;
+      sg.save(); sg.translate(f * T, 0); keyart(sg, T, TH, c, f); sg.restore(); const tc = document.createElement('canvas'); tc.width = T; tc.height = TH; const tg = tc.getContext('2d', { willReadFrequently: true });
+      renderer.render(scene, cam); tg.drawImage(renderer.domElement, 0, 0); pixelate(tg, 0, T, TH); sg.drawImage(tc, f * T, 0); sg.save(); sg.translate(f * T, 0); logo(sg, T, TH, c); sg.restore();
+    }
+    strip.push(sv.toDataURL('image/png')); scene.remove(m);
+    const cv = document.createElement('canvas'); cv.width = T; cv.height = TH; cv.getContext('2d').drawImage(sv, 0, 0); const url = cv.toDataURL('image/png'); art.push(url); icon.push(url);
   }
+  cam.aspect = 1; cam.updateProjectionMatrix(); cam.position.set(1.4, 2.5, 5.2); cam.lookAt(0, 1.15, 0);
   renderer.dispose();
 
   // the live top-screen stage: the selected model turns, bobs and pops in, and follows the pointer
@@ -242,8 +255,8 @@ export async function renderIcons(channels) {
     function draw(now) {
       if (!obj) return; const t = (now - t0) / 1000;
       for (const f of ticks) f(still ? .7 : t * 1.05);
-      obj.rotation.y = -.5 + (still ? 0 : t * .55) + px * .6; obj.rotation.x = py * .12;
-      obj.position.y = still ? 0 : Math.sin(t * 2.2) * .07;
+      obj.rotation.y = -.25 + (still ? 0 : Math.sin(t * .6) * .22) + px * .3; obj.rotation.x = py * .12;
+      obj.position.y = still ? 0 : Math.sin(t * 2.2) * .05;
       obj.scale.setScalar(still ? 1 : 1 - Math.exp(-t * 7) * Math.cos(t * 13)); r.render(sc, cm);
     }
     function loop(now) { raf = document.hidden ? 0 : requestAnimationFrame(loop); draw(now); }
@@ -252,8 +265,8 @@ export async function renderIcons(channels) {
       size,
       show(ids, folderName) { // one model id, or a folder name plus its project ids
         if (obj) sc.remove(obj); obj = new THREE.Group(); ticks = [];
-        const m = folderName ? make(0, openFolder(folderName, ids), true) : make(ids[0]); obj.add(m); if (m.userData.tick) ticks.push(m.userData.tick);
-        sc.add(obj); t0 = performance.now(); size(); if (still) draw(t0); else if (!raf) raf = requestAnimationFrame(loop);
+        const m = folderName ? make(0, openFolder(folderName, ids), true) : make(ids[0], null, false, 2.1 * cm.aspect); obj.add(m); if (m.userData.tick) ticks.push(m.userData.tick);
+        obj.position.x = .3; sc.add(obj); t0 = performance.now(); size(); if (still) draw(t0); else if (!raf) raf = requestAnimationFrame(loop);
       },
       point(x, y) { px = x; py = y; },
     };
