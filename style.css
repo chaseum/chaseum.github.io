@@ -277,3 +277,14 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
   background: linear-gradient(var(--c, #b5c99a), var(--c, #b5c99a)) 22% 88% / 14% 2.6% no-repeat, linear-gradient(#fff, #fff) 41.7% 52.6% / 76% 81% no-repeat, var(--shell) 50% 50% / 97% 97% no-repeat, var(--rim); }
 .stage { height: calc(var(--sh) * .7); bottom: calc(var(--cb) + var(--sh) * .19); left: calc(var(--cl) + var(--sh) * .13); }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { .stage { right: calc(var(--u) * 9 + var(--sh) * .07); left: auto; } }
+
+/* ===== v14: 3DS header bar on the label, square centred art ===== */
+.tile::before, .tile.on::before { --hdr: linear-gradient(var(--c), var(--c)) 56% 15% / 9% 2.2% no-repeat, linear-gradient(#3a3a38, #3a3a38) 24% 15% / 30% 2.2% no-repeat, linear-gradient(#d3d3cf, #d3d3cf) 41.7% 22.2% / 76% .7% no-repeat; }
+.tile::before { background: linear-gradient(var(--c), var(--c)) 22% 90% / 14% 2.6% no-repeat, repeating-linear-gradient(90deg, #8a8a86 0 1.2%, transparent 1.2% 2.6%) 62% 90% / 34% 2.6% no-repeat, var(--hdr), linear-gradient(#fff, #fff) 41.7% 52.6% / 76% 81% no-repeat, var(--shell) 50% 50% / 97% 97% no-repeat, var(--rim); }
+.tile.on::before { background: linear-gradient(115deg, transparent 40%, rgba(255,200,230,.35) 50%, rgba(190,255,230,.35) 58%, transparent 66%) 0 0 / 250% 100% no-repeat, linear-gradient(var(--c), var(--c)) 22% 90% / 14% 2.6% no-repeat, var(--hdr), linear-gradient(#fff, #fff) 41.7% 52.6% / 76% 81% no-repeat, var(--shell) 50% 50% / 97% 97% no-repeat, var(--rim); }
+@keyframes sheen { from { background-position: 100% 0, 22% 90%, 24% 15%, 56% 15%, 41.7% 22.2%, 41.7% 52.6%, 50% 50%, 0 0; } to { background-position: -100% 0, 22% 90%, 24% 15%, 56% 15%, 41.7% 22.2%, 41.7% 52.6%, 50% 50%, 0 0; } }
+.tile > img, .tile > .mini, .tile .spr { inset: 25% 24% 19% 20% !important; left: 20% !important; right: 24% !important; top: 25% !important; bottom: 19% !important; border: 0 !important; background-color: transparent; border-radius: 0; }
+.tile .mini { padding: 0; gap: 6%; }
+#banner::before { background: linear-gradient(var(--c, #b5c99a), var(--c, #b5c99a)) 22% 90% / 14% 2.6% no-repeat, var(--hdr), linear-gradient(#fff, #fff) 41.7% 52.6% / 76% 81% no-repeat, var(--shell) 50% 50% / 97% 97% no-repeat, var(--rim); --hdr: linear-gradient(var(--c, #b5c99a), var(--c, #b5c99a)) 56% 15% / 9% 2.2% no-repeat, linear-gradient(#3a3a38, #3a3a38) 24% 15% / 30% 2.2% no-repeat, linear-gradient(#d3d3cf, #d3d3cf) 41.7% 22.2% / 76% .7% no-repeat; }
+.stage { height: calc(var(--sh) * .56); bottom: calc(var(--cb) + var(--sh) * .186); left: calc(var(--cl) + var(--sh) * .2); }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .stage { right: calc(var(--u) * 9 + var(--sh) * .24); left: auto; } }
