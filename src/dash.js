@@ -24,9 +24,9 @@ const top = [byId('s-about'), folder('Experience', items.filter(c => c.cat === '
   folder('Hackathons', items.filter(c => c.cat === 'hacks'), '#E6AFC2'), folder('Tools', items.filter(c => c.cat === 'tools'), '#CFE1A8'), byId('s-contact')];
 
 /* ---------- audio (short UI sounds, unlocked by the first click or key) ---------- */
-let actx = null, muted = localStorage.getItem('mute') === '1';
+let actx = null, master = null, muted = localStorage.getItem('mute') === '1';
 function audio() {
-  if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)();  }
+  if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(actx.destination); }
   if (actx.state === 'suspended') actx.resume(); return actx;
 }
 /* 3DS HOME-style sounds: tiny soft blips and a gentle marimba-like boot jingle */
@@ -34,7 +34,7 @@ function blip(f0, f1, at, dur, vol, type = 'triangle') {
   const c = audio(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
   o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.8);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.03);
 }
 function mallet(f, at, dur = 0.6, vol = 0.09) { blip(f, f * 0.998, at, dur, vol, 'sine'); blip(f * 4, f * 4, at, dur * 0.12, vol * 0.4, 'sine'); }
 const sfx = {
@@ -67,8 +67,12 @@ const APPLETS = [
   ['Chase Beeler', '#e6afc2', G('<circle cx="12" cy="12" r="10"/><circle cx="8.6" cy="10" r="1.5" fill="#142018"/><circle cx="15.4" cy="10" r="1.5" fill="#142018"/><path d="M7.5 14.5c1.2 2.4 7.8 2.4 9 0" stroke="#142018" stroke-width="1.8" fill="none" stroke-linecap="round"/>'), () => goHome(0)],
   ['Email', '#9fd7e6', G('<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 2.2 7.5 5.6 7.5-5.6" fill-rule="evenodd"/>'), () => { const nav = tab(); go('Opening your mail app…', () => nav(byId('s-contact').link)); }],
   ['GitHub', '#b5c99a', G('<path d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'), () => { const nav = tab(); go('Opening GitHub…', () => nav('https://github.com/chaseum')); }],
+  ['Sound on', '#f4f1dc', G('<path d="M3 9v6h4l5 4V5L7 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), () => toggleMute()],
 ];
-APPLETS.forEach(([label, col, svg, fn]) => { const b = make('button', 'applet'); b.type = 'button'; b.ariaLabel = label; b.dataset.tip = label; b.style.setProperty('--c', col); b.innerHTML = svg; if (label === 'Email' || label === 'GitHub') { b.classList.add('wide'); b.append(make('span', 'lbl', label)); } b.addEventListener('click', () => { play('select'); fn(); }); $('#applets').append(b); });
+const SND_OFF = '<path d="M3 9v6h4l5 4V5L7 9zM16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+const SND_ONP = '<path d="M3 9v6h4l5 4V5L7 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+let sndBtn;
+APPLETS.forEach(([label, col, svg, fn]) => { const b = make('button', 'applet'); b.type = 'button'; b.ariaLabel = label; b.dataset.tip = label; b.style.setProperty('--c', col); b.innerHTML = svg; if (label === 'Email' || label === 'GitHub') { b.classList.add('wide'); b.append(make('span', 'lbl', label)); } b.addEventListener('click', () => { if (label.startsWith('Sound')) { fn(); return; } play('select'); fn(); }); if (label.startsWith('Sound')) sndBtn = b; $('#applets').append(b); });
 $('#vRow').addEventListener('click', () => setView('row')); $('#vGrid').addEventListener('click', () => setView('grid'));
 
 /* ---------- list (row view or grid view) ---------- */
@@ -104,7 +108,7 @@ const stageCv = make('canvas', 'stage');
 function banner(c) {
   bannerEl.replaceChildren(); bannerEl.style.setProperty('--c', c.color); bannerEl.classList.add('isfolder');
   const logo = make('div', 'logo'), h = make('h2'); c.title.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 11) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []).forEach((ln, k) => { if (k) h.append(document.createElement('br')); h.append(ln); });
-  const bp = make('p', '', c.blurb); bp.prepend(make('b', 'tag', c.short)); for (const k of ['d1', 'd2', 'd3', 'd4']) { const d = make('i', k); d.setAttribute('aria-hidden', 'true'); bp.append(d); } logo.append(h, bp, reachEl); bannerEl.append(make('div', 'glow'), logo);
+  const bp = make('p', '', c.blurb); bp.prepend(make('b', 'tag', c.short)); for (const k of ['d1', 'd2', 'd3', 'd4']) { const d = make('i', k); d.setAttribute('aria-hidden', 'true'); bp.append(d); } logo.append(h, bp); if (c === top[0]) logo.append(reachEl); bannerEl.append(make('div', 'glow'), logo);
   if (stage) { bannerEl.append(stageCv); stage.show(c.folder ? c.kids.slice(0, 4).map(k => k.i) : [c.i], c.folder ? c.title : null); }
   else if (c.folder) { const g = make('div', 'collage'); c.kids.forEach(k => g.append(img(artOf(k)))); bannerEl.append(g); } else if (art.length) bannerEl.append(img(artOf(c), 'art'));
   bannerEl.classList.remove('pop'); void bannerEl.offsetWidth; bannerEl.classList.add('pop');
@@ -166,7 +170,14 @@ function openHelp() {
   const w = make('div'); w.append(snd);
   showManual('Settings and help', '', [{ t: 'Controls', n: [keys] }, { t: 'Sound', n: [w] }]);
 }
-function toggleMute() { muted = !muted; localStorage.setItem('mute', muted ? '1' : '0'); if (!muted) { audio(); sfx.select(); } }
+function paintSound() { if (!sndBtn) return; const t = muted ? 'Sound off' : 'Sound on'; sndBtn.ariaLabel = t; sndBtn.dataset.tip = t; sndBtn.setAttribute('aria-pressed', String(!muted)); sndBtn.classList.toggle('muted', muted); sndBtn.innerHTML = G(muted ? SND_OFF : SND_ONP); }
+function toggleMute() {
+  muted = !muted; localStorage.setItem('mute', muted ? '1' : '0');
+  if (master) master.gain.value = muted ? 0 : 1;
+  if (!muted) { audio(); sfx.select(); }
+  paintSound(); toast.textContent = muted ? 'Sound off' : 'Sound on'; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 900);
+}
+paintSound();
 
 $('#open').addEventListener('click', () => openItem());
 $('#more').addEventListener('click', () => openManual());

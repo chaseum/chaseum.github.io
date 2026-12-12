@@ -469,3 +469,4 @@ body.kbd .reach a { pointer-events: none; }
 .reach a:hover, .reach a:focus-visible { transform: translateY(calc(var(--u) * -1.5)) rotate(-1.5deg); background: #cfe1a8; outline: none; } .reach a:focus-visible { box-shadow: 0 0 0 calc(var(--u) * 1.4) #213327, 0 0 0 calc(var(--u) * 2.8) #f4f1dc; }
 .reach .r1:hover, .reach .r1:focus-visible { box-shadow: inset calc(var(--u) * 3) 0 0 #e6afc2, 0 calc(var(--u) * 1.5) 0 rgba(0,0,0,.28); }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { .reach { margin-left: calc(var(--u) * 2); gap: calc(var(--u) * 2); } .reach a { padding: calc(var(--u) * 2) calc(var(--u) * 4.5); font-size: max(10px, calc(var(--u) * 4.6)); } .reach .r1 { padding-left: calc(var(--u) * 8); min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; } }
+.applet.muted { opacity: .75; } .applet.muted svg { color: #e6afc2; }
