@@ -29,10 +29,10 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 
 /* ============ the dashboard: the two 3DS screens, in the Dark Matcha palette ============ */
 /* boot: black, then the logo lights up with a sweep of light, then HOME zooms in */
-#boot { position: fixed; inset: 0; z-index: 50; background: #000; color: var(--ink); display: grid; place-items: center; transition: opacity .8s; animation: bootbg 3s steps(1, end) both; } #boot.done { opacity: 0; pointer-events: none; } html:not(.js) #boot { display: none; }
+#boot { position: fixed; inset: 0; z-index: 50; background: #000; color: var(--ink); display: grid; place-items: center; transition: opacity .5s; animation: bootbg 1.5s steps(1, end) both; } #boot.done { opacity: 0; pointer-events: none; } html:not(.js) #boot { display: none; }
 @keyframes bootbg { 0% { background: #000; } 16% { background: var(--cream); } }
-#boot .bw { display: grid; justify-items: center; gap: 14px; opacity: 0; animation: bootin 1s .55s ease-out forwards; } @keyframes bootin { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
-#boot b { font: 900 clamp(40px, 9vw, 110px)/1 var(--sans); letter-spacing: -.02em; background: linear-gradient(100deg, var(--ink) 40%, #fff 50%, var(--ink) 60%) 130% 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: glint 1.2s 1.3s ease-in-out forwards; text-shadow: none; filter: drop-shadow(0 3px 0 rgba(11,18,14,.18)); } @keyframes glint { to { background-position: -30% 0; } }
+#boot .bw { display: grid; justify-items: center; gap: 14px; opacity: 0; animation: bootin .5s .27s ease-out forwards; } @keyframes bootin { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+#boot b { font: 900 clamp(40px, 9vw, 110px)/1 var(--sans); letter-spacing: -.02em; background: linear-gradient(100deg, var(--ink) 40%, #fff 50%, var(--ink) 60%) 130% 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: glint .6s .65s ease-in-out forwards; text-shadow: none; filter: drop-shadow(0 3px 0 rgba(11,18,14,.18)); } @keyframes glint { to { background-position: -30% 0; } }
 #boot span { font: 800 clamp(13px, 1.6vw, 20px) var(--sans); color: var(--mid); }
 #dash.in { animation: homein .9s ease-out; } @keyframes homein { from { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { #boot, #boot .bw, #boot b, #dash.in { animation: none; } #boot { background: var(--cream); } #boot .bw { opacity: 1; } #boot b { background: none; color: var(--ink); } }
@@ -440,3 +440,29 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 /* v30: keyboard vs mouse never fight (after a key press the pointer is inert until it moves); softer top fade inside the blob */
 body.kbd #dash, body.kbd #dash * { cursor: none !important; } body.kbd .tile, body.kbd .applet, body.kbd .tocrow, body.kbd .edge, body.kbd .vbtn, body.kbd .openbar, body.kbd .backbtn, body.kbd #more { pointer-events: none; }
 .manual { top: calc(var(--u) * 34); bottom: calc(var(--u) * 34); padding-top: calc(var(--u) * 12); padding-bottom: calc(var(--u) * 12); -webkit-mask-image: linear-gradient(transparent, #000 calc(var(--u) * 16), #000 calc(100% - var(--u) * 16), transparent); mask-image: linear-gradient(transparent, #000 calc(var(--u) * 16), #000 calc(100% - var(--u) * 16), transparent); }
+
+/* v31: hover/focus labels, always-visible contact line, darker name tags */
+.applet, .vbtn { position: relative; }
+[data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + var(--u) * 4); left: 50%; transform: translateX(-50%) translateY(calc(var(--u) * -2)); padding: calc(var(--u) * 2.5) calc(var(--u) * 8); border-radius: 999px; background: #213327; color: #f4f1dc; font: 800 max(11px, calc(var(--u) * 6.5)) var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 9; box-shadow: 0 calc(var(--u) * 1.5) 0 rgba(0,0,0,.3); }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translateX(-50%); }
+.applet:first-child::after { left: 0; transform: translateY(calc(var(--u) * -2)); } .applet:first-child:hover::after, .applet:first-child:focus-visible::after { transform: none; }
+.vbtn:last-child::after { left: auto; right: 0; transform: translateY(calc(var(--u) * -2)); } .vbtn:last-child:hover::after, .vbtn:last-child:focus-visible::after { transform: none; }
+.reach { position: absolute !important; z-index: 3; left: calc(var(--u) * 62); bottom: calc(var(--u) * 7); display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); max-width: calc(var(--pl, 60vw) - var(--u) * 62); }
+.reach a { padding: calc(var(--u) * 2.5) calc(var(--u) * 9); border-radius: 999px; background: #f4f1dc; color: #213327; font: 800 max(11px, calc(var(--u) * 6.4)) var(--sans); text-decoration: none; box-shadow: 0 calc(var(--u) * 1.5) 0 rgba(0,0,0,.28); transition: transform .15s, background .15s; }
+.reach .r1 { background: #e6afc2; } .reach a:hover, .reach a:focus-visible { transform: translateY(calc(var(--u) * -1.5)) rotate(-1.5deg); background: #cfe1a8; outline: none; } .reach a:focus-visible { box-shadow: 0 0 0 calc(var(--u) * 1.4) #213327, 0 0 0 calc(var(--u) * 2.8) #f4f1dc; }
+.top.reading .reach { display: none; }
+body.kbd .reach a { pointer-events: none; }
+.manual h2, #banner .logo p .tag { background: color-mix(in srgb, var(--c, #e6afc2) 55%, #355241); color: #f4f1dc; }
+.manual section:nth-of-type(even) h3 { background: #8fa876; }
+/* v32 mobile fixes */
+@media (max-aspect-ratio: 1/1), (max-width: 700px) {
+  #banner .logo { width: calc(100vw - var(--u) * 20); max-width: calc(var(--u) * 250); }
+  #banner .logo p { max-width: 100%; }
+  #banner .logo .tag { white-space: normal; max-width: 100%; }
+  .reach { left: calc(var(--u) * 8); bottom: calc(var(--u) * 6); max-width: calc(100vw - var(--u) * 16); gap: calc(var(--u) * 2); }
+  .reach a { padding: calc(var(--u) * 2) calc(var(--u) * 6); font-size: max(11px, calc(var(--u) * 5.6)); }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 700px) {
+  #banner .stage, #banner.isfolder .stage { left: 2vw; right: auto; width: 96vw; height: 34vh; bottom: 7vh; aspect-ratio: auto; }
+  .bubble span { white-space: normal; }
+}

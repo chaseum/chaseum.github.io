@@ -67,7 +67,7 @@ const APPLETS = [
   ['Email', '#9fd7e6', G('<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 2.2 7.5 5.6 7.5-5.6" fill-rule="evenodd"/>'), () => { const nav = tab(); go('Opening your mail app…', () => nav(byId('s-contact').link)); }],
   ['GitHub', '#b5c99a', G('<path d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'), () => { const nav = tab(); go('Opening GitHub…', () => nav('https://github.com/chaseum')); }],
 ];
-APPLETS.forEach(([label, col, svg, fn]) => { const b = make('button', 'applet'); b.type = 'button'; b.title = b.ariaLabel = label; b.style.setProperty('--c', col); b.innerHTML = svg; if (label === 'Email' || label === 'GitHub') { b.classList.add('wide'); b.append(make('span', 'lbl', label)); } b.addEventListener('click', () => { play('select'); fn(); }); $('#applets').append(b); });
+APPLETS.forEach(([label, col, svg, fn]) => { const b = make('button', 'applet'); b.type = 'button'; b.ariaLabel = label; b.dataset.tip = label; b.style.setProperty('--c', col); b.innerHTML = svg; if (label === 'Email' || label === 'GitHub') { b.classList.add('wide'); b.append(make('span', 'lbl', label)); } b.addEventListener('click', () => { play('select'); fn(); }); $('#applets').append(b); });
 $('#vRow').addEventListener('click', () => setView('row')); $('#vGrid').addEventListener('click', () => setView('grid'));
 
 /* ---------- list (row view or grid view) ---------- */
@@ -203,9 +203,10 @@ $('#coins').textContent = items.length;
 
 /* ---------- go ---------- */
 (async () => {
-  const [r] = await Promise.all([renderIcons(items, top.filter(c => c.folder)), new Promise(res => setTimeout(res, 3000))]); if (r) { icons = r.icon; art = r.art; strips = r.strip; fstrips = r.fstrip; stage = r.makeStage(stageCv); }
+  let skip; addEventListener('pointerdown', () => skip?.(), { once: true }); addEventListener('keydown', () => skip?.(), { once: true }); // a tap or key skips the splash wait
+  const [r] = await Promise.all([renderIcons(items, top.filter(c => c.folder)), new Promise(res => { skip = res; setTimeout(res, 1500); })]); if (r) { icons = r.icon; art = r.art; strips = r.strip; fstrips = r.fstrip; stage = r.makeStage(stageCv); }
   // folders borrow their kids' icons, so give them a slot in the arrays
   build(); dash.hidden = false; document.documentElement.classList.add('dash-on');
   requestAnimationFrame(() => dash.classList.add('in'));
-  const boot = $('#boot'); boot && (boot.classList.add('done'), setTimeout(() => boot.remove(), 900));
+  const boot = $('#boot'); boot && (boot.classList.add('done'), setTimeout(() => boot.remove(), 600));
 })();
