@@ -101,7 +101,7 @@ const stageCv = make('canvas', 'stage');
 function banner(c) {
   bannerEl.replaceChildren(); bannerEl.style.setProperty('--c', c.color); bannerEl.classList.add('isfolder');
   const logo = make('div', 'logo'), h = make('h2'); c.title.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 11) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []).forEach((ln, k) => { if (k) h.append(document.createElement('br')); h.append(ln); });
-  logo.append(h, make('p', '', c.blurb)); bannerEl.append(make('div', 'glow'), logo);
+  const bp = make('p', '', c.blurb); for (const k of ['d1', 'd2', 'd3', 'd4']) { const d = make('i', k); d.setAttribute('aria-hidden', 'true'); bp.append(d); } logo.append(h, bp); bannerEl.append(make('div', 'glow'), logo);
   if (stage) { bannerEl.append(stageCv); stage.show(c.folder ? c.kids.slice(0, 4).map(k => k.i) : [c.i], c.folder ? c.title : null); }
   else if (c.folder) { const g = make('div', 'collage'); c.kids.forEach(k => g.append(img(artOf(k)))); bannerEl.append(g); } else if (art.length) bannerEl.append(img(artOf(c), 'art'));
   bannerEl.classList.remove('pop'); void bannerEl.offsetWidth; bannerEl.classList.add('pop');
