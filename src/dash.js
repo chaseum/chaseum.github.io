@@ -51,7 +51,7 @@ addEventListener('pointerdown', firstGesture, { once: true }); addEventListener(
 /* ---------- the two screens ---------- */
 const dash = $('#dash'), topScr = $('#topscr'), bannerEl = $('#banner'), manualEl = $('#manual'), mframe = $('#mframe'), listEl = $('#list'), bodyEl = $('#body'), tocEl = $('#toc'), bubble = $('#bubble');
 const G = (p, f = 'currentColor') => `<svg viewBox="0 0 24 24" fill="${f}" aria-hidden="true">${p}</svg>`;
-let art = [], icons = [], strips = [], fstrips = {}, stage = null, view = 'grid', path = null, sel = 0, mode = 'home', cur = top;
+let art = [], icons = [], strips = [], fstrips = {}, stage = null, view = 'row', path = null, sel = 0, mode = 'home', cur = top;
 const gcols = () => 5;
 const img = (src, cls) => { const e = new Image(); e.alt = ''; e.src = src; if (cls) e.className = cls; return e; };
 const iconOf = c => icons[c.i], artOf = c => art[c.i];
@@ -160,7 +160,7 @@ function closeManual() {
 }
 function openHelp() {
   if (mode !== 'home') return; const keys = make('ul', 'keys');
-  [['← → ↑ ↓', 'Move'], ['Enter', 'Open'], ['M', 'Manual'], ['Esc / B', 'Back'], ['V', 'Row or grid view'], ['S', 'Sound on/off']].forEach(([k, t]) => { const li = make('li'); li.append(make('b', '', k), t); keys.append(li); });
+  [['Arrows or WASD', 'Move'], ['Enter', 'Open'], ['M', 'Manual'], ['Esc / B', 'Back'], ['V', 'Row or grid view'], ['N', 'Sound on/off']].forEach(([k, t]) => { const li = make('li'); li.append(make('b', '', k), t); keys.append(li); });
   const snd = make('button', 'btn', ''); snd.type = 'button'; const paint = () => { snd.textContent = muted ? 'Sound: off' : 'Sound: on'; }; paint(); snd.addEventListener('click', () => { toggleMute(); paint(); });
   const w = make('div'); w.append(snd);
   showManual('Settings and help', '', [{ t: 'Controls', n: [keys] }, { t: 'Sound', n: [w] }]);
@@ -179,13 +179,13 @@ addEventListener('keydown', e => {
   if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.length > 0 && e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') setKbd(true);
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
-  if (k === 's' || k === 'S') { toggleMute(); return; }
+  if (k === 'n' || k === 'N') { toggleMute(); return; }
   if (mode === 'manual') {
     if (k === 'Escape' || k === 'Backspace' || k === 'b' || k === 'B') { e.preventDefault(); closeManual(); }
-    else if (k === 'ArrowDown') { e.preventDefault(); manualEl.scrollBy({ top: 60, behavior: 'smooth' }); } else if (k === 'ArrowUp') { e.preventDefault(); manualEl.scrollBy({ top: -60, behavior: 'smooth' }); }
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') { e.preventDefault(); manualEl.scrollBy({ top: 60, behavior: 'smooth' }); } else if (k === 'ArrowUp' || k === 'w' || k === 'W') { e.preventDefault(); manualEl.scrollBy({ top: -60, behavior: 'smooth' }); }
     return;
   }
-  const n = gcols(), dir = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: view === 'grid' ? n : 0, ArrowUp: view === 'grid' ? -n : 0 }[k];
+  const n = gcols(), key = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' }[k.toLowerCase()] || k, dir = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: view === 'grid' ? n : 0, ArrowUp: view === 'grid' ? -n : 0 }[key];
   if (dir !== undefined) { e.preventDefault(); if (dir) select(sel + dir); }
   else if (k === 'Enter' || k === ' ') { if (e.target.closest?.('button') && !e.target.classList.contains('tile')) return; e.preventDefault(); openItem(); }
   else if (k === 'm' || k === 'M') openManual();

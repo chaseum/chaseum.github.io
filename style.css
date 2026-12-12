@@ -69,7 +69,7 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 .manual { position: absolute !important; left: 0; width: 58vw; top: calc(var(--u) * 20); bottom: calc(var(--u) * 20); overflow: auto; padding: calc(var(--u) * 6) calc(var(--u) * 20) calc(var(--u) * 10); background: rgba(8,16,11,.72); font-size: max(13px, calc(var(--u) * 9.5)); line-height: 1.45; scrollbar-width: thin; scrollbar-color: var(--mid) transparent; } .manual[hidden] { display: none; }
 .manual h2 { margin: 0 0 calc(var(--u) * 2); font: 900 max(18px, calc(var(--u) * 17))/1.1 var(--sans); color: var(--mint); } .manual .meta { margin: 0 0 calc(var(--u) * 6); }
 .manual h3 { margin: calc(var(--u) * 10) 0 calc(var(--u) * 2); font: 900 max(14px, calc(var(--u) * 11)) var(--sans); color: var(--matcha); } .manual p { margin: calc(var(--u) * 3) 0; } .manual .btn { font-size: .95em; }
-.keys { list-style: none; padding: 0; margin: 0; display: grid; gap: .3em; } .keys b { display: inline-block; min-width: 6.5em; color: var(--matcha); }
+.keys { list-style: none; padding: 0; margin: 0; display: grid; gap: .3em; } .keys b { display: inline-block; min-width: 9em; color: var(--matcha); }
 
 /* bottom screen: applet strip, name bubble, row or grid of icons, back / Manual / Open */
 .strip { display: flex; justify-content: space-between; align-items: center; padding: calc(var(--u) * 7) calc(var(--u) * 10) calc(var(--u) * 3); }
