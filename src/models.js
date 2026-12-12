@@ -33,15 +33,21 @@ export async function renderIcons(channels, folders = []) {
     const WOOD = 0xa65a2c, DARKW = 0x6a3920, EBONY = 0x17110d; P(v, geo, WOOD, 0, 0, 0, 0.05, DARKW); P(v, box(.15, 1.2, .13), DARKW, 0, 1.35, 0); P(v, box(.17, 1.55, .05), EBONY, 0, 1.1, .18, 0);
     for (const sx of [-1, 1]) { const f = P(v, box(.045, .3, .02), EBONY, sx * .2, -.05, .2, 0); f.rotation.z = sx * .18; }
     P(v, box(.22, .34, .15), DARKW, 0, 2.08, 0); for (const sy of [1.98, 2.1]) for (const sx of [-1, 1]) P(v, box(.09, .06, .07), EBONY, sx * .13, sy, 0, 0); P(v, ico(.17), WOOD, 0, 2.3, 0, 0); P(v, box(.3, .05, .12), COL.cream, 0, -.2, .25, 0); P(v, box(.15, .42, .05), EBONY, 0, -.62, .2, 0); P(v, new THREE.SphereGeometry(.16, 6, 4), EBONY, -.28, -.7, .22, 0);
+    const bow = P(v, box(.04, 2.3, .04), 0x4a2c18, .72, .15, .24, 0); bow.rotation.z = .1; B(v, box(.02, 2.0, .02), COL.cream, .71, .15, .27).rotation.z = .1;
     return v;
   }
   const MODELS = {
     viola: g => viola(g),
     successor: g => {
-      P(g, box(2.4, 1.6, .3), COL.deep, 0, 1.55, 0); B(g, box(2.1, 1.3, .05), COL.dark, 0, 1.55, .16);
-      for (let i = 0; i < 4; i++) B(g, box(1.2 - i * .2, .12, .02), i === 3 ? COL.pink : COL.matcha, -.3 + (-.1 * i), 1.95 - i * .28, .2);
-      P(g, box(.3, .55, .25), COL.mid, 0, .45, 0); P(g, box(1.2, .12, .8), COL.mid, 0, .08, 0);
-      const v = viola(g, .78); v.position.set(1.15, .5, -.55); v.rotation.y = -.4;
+      P(g, box(3.0, .14, 1.5), COL.mid, 0, .07, 0); P(g, box(.5, .12, .4), COL.dark, -.6, .2, .1, 0);
+      P(g, box(1.9, 1.3, .22), COL.deep, -.55, 1.45, -.2); B(g, box(1.65, 1.05, .04), COL.dark, -.55, 1.45, -.08);
+      for (let i = 0; i < 4; i++) B(g, box(1.0 - i * .15, .1, .02), i === 3 ? COL.pink : COL.matcha, -.85 + (.5 - i * .08) * .0 - .0 + (1.0 - i * .15) * .0 - .0, 1.75 - i * .24, -.05);
+      P(g, box(.3, .5, .25), COL.mid, -.55, .6, -.2); P(g, box(.9, .1, .5), COL.mid, -.55, .18, -.2);
+      const r = new THREE.Group(); r.position.set(1.05, .14, .1); r.rotation.y = -.5; g.add(r);
+      P(r, box(.6, .7, .42), COL.sage, 0, .7, 0, .03); P(r, box(.7, .5, .5), COL.matcha, 0, 1.3, 0, .03);
+      B(r, box(.14, .16, .04), COL.dark, -.16, 1.34, .26); B(r, box(.14, .16, .04), COL.dark, .16, 1.34, .26); B(r, box(.3, .05, .04), COL.pink, 0, 1.14, .26);
+      P(r, cyl(.03, .03, .35, 5), COL.deep, 0, 1.72, 0, 0); P(r, ico(.08), COL.pink, 0, 1.94, 0, 0);
+      for (const s of [-1, 1]) { P(r, box(.14, .55, .16), COL.sage, s * .4, .75, 0, 0); P(r, box(.2, .3, .24), COL.mid, s * .17, .15, 0, 0); }
     },
     teraton: g => {
       P(g, box(2.2, 1.9, 1.5), COL.tan, 0, 1.15, 0); P(g, box(1.5, 1.3, 1), COL.tan, 0, 1.1, -1.1, .06); B(g, box(1.75, 1.45, .05), COL.dark, 0, 1.25, .78);
@@ -51,10 +57,12 @@ export async function renderIcons(channels, folders = []) {
       for (const [x, y, w] of [[0, 1.25, 1.95], [0, 2.18, 1.95]]) P(g, box(w, .1, 1.62), COL.tan, x, y + (y > 2 ? 0 : -1.2), 0, 0);
     },
     gym: g => {
-      P(g, box(2.4, .14, 1.6), COL.mid, 0, .08, 0); for (const [x, z] of [[-.7, -.3], [.1, .3], [.7, -.3]]) P(g, box(.5, .12, .5), COL.dark, x, .22, z, 0); P(g, box(1.4, .1, .12), 0xe0b64a, -.2, .2, .62, 0);
-      const d = new THREE.Group(); d.position.y = 1.5; d.rotation.set(0, .5, .12); g.add(d);
-      P(d, cyl(.1, .1, 2.4, 6), COL.cream, 0, 0, 0, 0).rotation.z = Math.PI / 2;
-      for (const x of [-1.05, 1.05]) for (const o of [0, .22]) { const p = P(d, cyl(.55 - o * .6, .55 - o * .6, .2, 8), o ? COL.pink : COL.matcha, x + Math.sign(x) * o * .5, 0, 0, .04); p.rotation.z = Math.PI / 2; }
+      P(g, box(3.0, .12, 1.8), COL.mid, 0, .06, 0); P(g, box(2.8, .04, .08), 0xe0b64a, 0, .13, .75, 0);
+      for (const x of [-.7, .7]) { P(g, box(.12, .75, .16), COL.dark, x, .5, -.35, 0); const c = P(g, box(.3, .08, .2), COL.dark, x, .92, -.35, 0); }
+      const d = new THREE.Group(); d.position.set(0, 1.1, -.35); g.add(d);
+      P(d, cyl(.09, .09, 2.0, 8), COL.cream, 0, 0, 0, 0).rotation.z = Math.PI / 2;
+      for (const s of [-1, 1]) { P(d, cyl(.46, .46, .46, 6), COL.deep, s * .95, 0, 0, 0).rotation.z = Math.PI / 2; P(d, cyl(.34, .34, .14, 6), COL.matcha, s * 1.24, 0, 0, 0).rotation.z = Math.PI / 2; P(d, cyl(.47, .47, .06, 6), COL.pink, s * .66, 0, 0, 0).rotation.z = Math.PI / 2; }
+      P(g, ico(.42, 1), COL.pink, .9, .5, .5, .03); P(g, new THREE.TorusGeometry(.22, .06, 5, 8), COL.pink, .9, 1.0, .5, 0);
     },
     paws: g => {
       P(g, ico(.95, 1), COL.pink, 0, .9, 0, .05).scale.set(1, .8, .9);
@@ -74,15 +82,22 @@ export async function renderIcons(channels, folders = []) {
       P(g, cyl(.9, 1, .14, 8), COL.mid, 0, .07, 0);
     },
     vinyl: g => {
-      [[0, .12, COL.mid], [.0, .32, COL.deep], [0, .52, COL.dark]].forEach(([x, y, c], i) => P(g, cyl(1.25, 1.25, .16, 12), c, x + i * .12, y + .1, i * .15, .03));
-      P(g, cyl(.42, .42, .06, 8), COL.pink, .24, .68, .3, 0); B(g, cyl(.06, .06, .08, 6), COL.dark, .24, .72, .3);
-      P(g, box(.1, 1.1, .1), COL.cream, 1.2, 1.1, .1, 0).rotation.z = -.5; P(g, ico(.2), COL.matcha, -1.0, 1.6, .3, 0); P(g, ico(.16), COL.pink, -.4, 2.0, .1, 0);
+      P(g, box(2.8, .3, 2.3), COL.deep, 0, .15, 0); P(g, cyl(1.05, 1.05, .08, 16), COL.mid, -.1, .34, .05, 0); P(g, cyl(.98, .98, .05, 16), COL.dark, -.1, .4, .05, 0);
+      for (const r of [.78, .58]) B(g, new THREE.TorusGeometry(r, .012, 3, 20), COL.deep, -.1, .43, .05).rotation.x = Math.PI / 2;
+      P(g, cyl(.33, .33, .05, 12), COL.pink, -.1, .44, .05, 0); B(g, cyl(.05, .05, .1, 6), COL.cream, -.1, .5, .05);
+      const arm = new THREE.Group(); arm.position.set(1.05, .3, -.8); arm.rotation.y = .75; g.add(arm);
+      P(arm, cyl(.16, .2, .2, 8), COL.cream, 0, .1, 0, 0); P(arm, box(.06, .06, 1.35), COL.cream, 0, .3, .62, 0); P(arm, box(.16, .05, .22), COL.pink, 0, .28, 1.35, 0);
+      const sl = P(g, box(1.35, 1.35, .06), COL.cream, -.75, 1.0, -1.0, 0); sl.rotation.set(-.12, .3, 0); B(sl, cyl(.5, .5, .02, 14), COL.dark, 0, 0, .04).rotation.x = Math.PI / 2; B(sl, cyl(.17, .17, .03, 10), COL.pink, 0, 0, .05).rotation.x = Math.PI / 2;
     },
     ship: g => {
-      P(g, box(2.6, .5, .9), COL.sage, 0, .45, 0, .05); const bow = P(g, new THREE.ConeGeometry(.55, .9, 4), COL.sage, 1.7, .45, 0, .05); bow.rotation.set(0, Math.PI / 4, -Math.PI / 2); bow.scale.set(1, 1, .8);
-      P(g, box(1.0, .5, .7), COL.cream, -.2, .95, 0); P(g, box(.5, .4, .5), COL.cream, -.2, 1.4, 0); P(g, box(.1, .5, .1), COL.deep, -.2, 1.85, 0, 0); B(g, box(.3, .18, .02), COL.pink, -.05, 1.95, 0);
-      for (const x of [.9, -1.1]) P(g, cyl(.09, .09, .6, 5), COL.deep, x, .95, 0, 0).rotation.z = Math.PI / 2 - .3;
-      P(g, box(3.4, .06, 1.6), COL.mid, 0, .03, 0); for (let i = -1; i <= 1; i++) B(g, box(.02, .02, 1.6), COL.matcha, i * 1.1, .07, 0);
+      const hs = new THREE.Shape(); hs.moveTo(-1.7, -.4); hs.lineTo(1.0, -.42); hs.lineTo(1.9, 0); hs.lineTo(1.0, .42); hs.lineTo(-1.7, .4); hs.closePath();
+      const hull = new THREE.ExtrudeGeometry(hs, { depth: .5, bevelEnabled: false }); hull.rotateX(-Math.PI / 2);
+      P(g, hull, COL.sage, 0, .12, 0, .04, COL.mid); P(g, box(3.4, .1, .7), COL.pink, 0, .2, 0, 0); P(g, box(3.0, .05, .6), COL.tan, -.1, .64, 0, 0);
+      for (const [x, d] of [[1.0, 1], [-1.15, -1]]) { P(g, cyl(.3, .34, .2, 8), COL.mid, x, .76, 0, 0); for (const z of [-.1, .1]) P(g, box(.75, .07, .07), COL.deep, x + d * .45, .84, z, 0); }
+      P(g, box(.8, .5, .55), COL.cream, -.15, .92, 0); P(g, box(.6, .4, .45), COL.cream, -.15, 1.37, 0); P(g, box(.4, .3, .5), COL.mint, -.15, 1.7, 0);
+      B(g, box(.5, .08, .02), COL.dark, -.15, 1.4, .24); P(g, cyl(.03, .03, .6, 4), COL.deep, -.15, 2.1, 0, 0); P(g, box(.3, .05, .05), COL.deep, -.15, 1.95, 0, 0); B(g, box(.3, .18, .02), COL.pink, 0, 2.3, 0);
+      P(g, cyl(.15, .19, .5, 6), COL.deep, -.75, .95, 0, 0);
+      P(g, box(4.0, .06, 1.7), COL.mid, 0, .03, 0); for (let i = -1; i <= 1; i++) B(g, box(.02, .02, 1.6), COL.matcha, i * 1.2, .07, 0);
     },
     clip: g => {
       P(g, box(1.7, 2.3, .14), COL.tan, 0, 1.4, 0); P(g, box(1.45, 2.0, .08), COL.cream, 0, 1.4, .1, .03); P(g, box(.7, .3, .16), COL.deep, 0, 2.5, .08, 0);
@@ -91,15 +106,20 @@ export async function renderIcons(channels, folders = []) {
       P(g, cyl(1, 1.1, .12, 8), COL.mid, 0, .06, 0);
     },
     cup: g => {
-      P(g, cyl(1.15, .7, 1.0, 9), COL.cream, 0, .6, 0, .04); P(g, cyl(.8, .8, .2, 9), COL.mid, 0, .12, 0, 0); B(g, cyl(1.0, 1.0, .05, 9), COL.matcha, 0, 1.08, 0);
-      P(g, cyl(.14, .1, .9, 6), COL.tan, 1.45, .55, .2, .04); P(g, new THREE.ConeGeometry(.3, .6, 6), COL.tan, 1.45, 1.2, .2, .04).rotation.x = Math.PI; B(g, cyl(.04, .04, .06, 4), COL.pink, 0, 1.12, 0);
-      P(g, ico(.12), COL.pink, -1.0, 1.8, .3, 0);
+      const prof = [[0, 0], [.5, 0], [.58, .1], [1.0, .32], [1.2, .72], [1.22, 1.0], [1.14, 1.0], [0, 1.0]].map(([x, y]) => new THREE.Vector2(x, y));
+      P(g, new THREE.LatheGeometry(prof, 10), COL.cream, 0, .1, 0, .04, COL.sage); P(g, cyl(1.12, 1.12, .04, 10), 0x93b45f, 0, 1.0, 0, 0);
+      B(g, new THREE.TorusGeometry(1.17, .04, 3, 10), COL.mint, 0, 1.1, 0).rotation.x = Math.PI / 2; B(g, cyl(.35, .35, .02, 8), 0xb7d484, -.2, 1.13, .1);
+      P(g, cyl(.1, .12, .7, 8), COL.tan, 1.65, .45, .3, .03); P(g, cyl(.38, .13, .6, 10), COL.tan, 1.65, 1.05, .3, .03); P(g, ico(.3, 1), COL.tan, 1.65, 1.35, .3, 0).scale.y = .5;
+      P(g, cyl(.3, .32, .05, 8), COL.mid, 1.65, .02, .3, 0); P(g, ico(.12), COL.pink, -1.2, 1.7, .3, 0);
     },
     lab: g => {
-      P(g, ico(.7, 1), COL.cream, -.5, 1.5, 0, .04); P(g, cyl(.22, .3, .4, 5), COL.cream, -.5, .85, 0, .04); P(g, cyl(.9, 1, .14, 8), COL.mid, -.5, .07, 0);
-      for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, e = P(g, new THREE.ConeGeometry(.08, .34, 4), COL.pink, -.5 + Math.cos(a) * .72, 1.85 + (i % 2) * .1, Math.sin(a) * .72, 0); e.rotation.set(Math.sin(a) * .9, 0, -Math.cos(a) * .9); }
-      P(g, new THREE.SphereGeometry(.6, 7, 5), COL.cream, 1.1, 1.3, .2, .04); B(g, cyl(.32, .32, .1, 8), COL.matcha, 1.1, 1.3, .76).rotation.x = Math.PI / 2; B(g, cyl(.16, .16, .12, 8), COL.dark, 1.1, 1.3, .78).rotation.x = Math.PI / 2;
-      P(g, cyl(.9, 1, .14, 8), COL.mid, 1.1, .07, .2);
+      P(g, cyl(1.3, 1.4, .14, 8), COL.mid, 0, .07, 0);
+      const h = P(g, ico(.8, 1), COL.cream, -.5, 1.0, 0, .04); h.scale.y = 1.1; P(g, cyl(.3, .4, .4, 6), COL.cream, -.5, .35, 0, .03);
+      const cap = new THREE.Mesh(lowpoly(new THREE.SphereGeometry(.84, 9, 5, 0, 6.283, 0, 1.25), COL.sage, .03), M); cap.position.set(-.5, 1.0, 0); cap.scale.y = 1.1; g.add(cap);
+      B(g, box(.14, .18, .04), COL.dark, -.78, 1.05, .78); B(g, box(.14, .18, .04), COL.dark, -.22, 1.05, .78); B(g, box(.26, .05, .04), COL.pink, -.5, .8, .78);
+      for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, r = i ? .66 : 0; const e = P(g, ico(.07), COL.pink, -.5 + Math.cos(a) * r * .8, 1.0 + Math.sqrt(Math.max(.01, .71 - r * r)) * 1.1 * (i ? .85 : 1) + .04, Math.sin(a) * r * .8, 0); }
+      P(g, box(1.2, .9, .12), COL.deep, 1.2, 1.15, -.2); B(g, box(1.05, .75, .02), COL.dark, 1.2, 1.15, -.13); P(g, box(.2, .35, .15), COL.mid, 1.2, .5, -.2); P(g, box(.7, .08, .4), COL.mid, 1.2, .3, -.2);
+      [.15, .35, .2, .5, .3, .12, .4].forEach((h, i) => B(g, box(.07, h, .02), i % 3 ? COL.matcha : COL.pink, .82 + i * .12, 1.15 - .1, -.12));
     },
     mail: g => {
       P(g, box(.22, 1.7, .22), COL.tan, 0, .85, 0); P(g, box(1.5, .9, 1.0), COL.pink, 0, 2.0, 0, .05); P(g, box(1.4, .15, .9), COL.pink, 0, 2.52, 0, .05); B(g, box(1.0, .1, .05), COL.dark, 0, 2.1, .52);
