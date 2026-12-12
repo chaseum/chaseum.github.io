@@ -20,7 +20,7 @@ export async function renderIcons(channels, folders = []) {
     for (let i = 0; i < n; i += 3) { c.copy(sideColor !== undefined && Math.abs(nrm.getZ(i)) < 0.8 ? b : a).offsetHSL(0, 0, 0); for (let k = 0; k < 3; k++) { col[(i + k) * 3] = c.r; col[(i + k) * 3 + 1] = c.g; col[(i + k) * 3 + 2] = c.b; } }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
   }
-  const P = (g, geo, color, x = 0, y = 0, z = 0, amt, side) => { const m = new THREE.Mesh(lowpoly(geo, color, amt, side), M); m.position.set(x, y, z); m.add(new THREE.Mesh(m.geometry, OUT)); g.add(m); return m; };
+  const P = (g, geo, color, x = 0, y = 0, z = 0, amt, side) => { const m = new THREE.Mesh(lowpoly(geo, color, amt, side), M); m.position.set(x, y, z); g.add(m); return m; };
   const B = (g, geo, color, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color })); m.position.set(x, y, z); g.add(m); return m; };
   const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, s = 8) => new THREE.CylinderGeometry(a, b, h, s), ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d);
 
@@ -171,20 +171,24 @@ export async function renderIcons(channels, folders = []) {
   }
   /* ---------- open folder: the folder's projects rise out of it and sink back ---------- */
   const openFolder = (name, kidIds) => g => {
-    // back panel + tab + rim, dark inside face so depth reads
-    P(g, box(3.1, 1.9, .14), COL.sage, 0, .95, -.6); P(g, box(1.2, .26, .14), COL.sage, -.95, 2.03, -.6); P(g, box(3.1, .1, .15), COL.mint, 0, 1.9, -.6); P(g, box(2.86, 1.62, .05), COL.deep, 0, .9, -.5);
-    const sheets = [0, 1, 2].map(k => P(g, box(2.3, 1.4, .03), k % 2 ? COL.cream : COL.mint, (k - 1) * .12, .85 + k * .06, -.42 + k * .12));
-    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.6); m.position.set((k - (arr.length - 1) / 2) * .95, .5, -.15 + (k % 2) * .1); g.add(m); return { m, x: m.position.x, z: m.position.z, ph: k * 1.7 }; });
-    // front panel: shorter than the back, leaning back so the mouth stays open, folder icon on its outside
-    const pivot = new THREE.Group(); pivot.position.set(0, .05, .55); g.add(pivot);
-    P(pivot, box(3.1, .85, .12), COL.mint, 0, .425, 0); P(pivot, box(3.1, .1, .14), COL.sage, 0, .83, 0);
-    const ic = new THREE.Group(); ic.position.set(0, -.28, .08); ic.scale.setScalar(.8); pivot.add(ic); (FOLDERS[name] || FOLDERS.Tools)(ic);
-    const sparks = [0, 1, 2, 3].map(k => ({ m: P(g, ico(.07), k % 2 ? COL.pink : COL.cream, 0, 0, .3), ph: k * 1.6 }));
+    // a manila-style folder seen 3/4 from the front-left: back panel with two tab bumps, paper stack with clips, notched front flap, projects jumping out
+    const root = new THREE.Group(); root.rotation.y = .5; g.add(root);
+    const BACK = 0x8fb07a;
+    P(root, box(3.1, 1.75, .1), BACK, 0, .88, -.35); P(root, box(.9, .2, .1), BACK, -.9, 1.85, -.35); P(root, box(.8, .22, .1), BACK, .7, 1.87, -.35);
+    const sheets = [0, 1, 2, 3].map(k => P(root, box(2.9, 1.55, .035), k % 2 ? COL.mint : COL.cream, -.02 * k, .88 + k * .02, -.28 + k * .09));
+    P(root, box(.12, 1.5, .4), 0xd9d7c3, -1.5, .85, -.12);
+    P(root, box(.3, .13, .11), 0x9fd1c7, -.25, 1.62, .06); P(root, box(.3, .13, .11), COL.tan, .75, 1.6, .06);
+    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.55); m.position.set((k - (arr.length - 1) / 2) * .9, .9, .12); root.add(m); return { m, x: m.position.x, ph: k * 1.7 }; });
+    const fs = new THREE.Shape(); fs.moveTo(-1.55, 0); fs.lineTo(-1.55, 1.0); fs.lineTo(-.45, 1.0); fs.lineTo(-.2, 1.22); fs.lineTo(1.55, 1.22); fs.lineTo(1.55, 0); fs.closePath();
+    const flap = new THREE.Group(); flap.position.set(0, .02, .3); root.add(flap);
+    P(flap, new THREE.ExtrudeGeometry(fs, { depth: .08, bevelEnabled: false }), COL.matcha, 0, 0, 0);
+    const ic = new THREE.Group(); ic.position.set(0, -.28, .1); ic.scale.setScalar(.85); flap.add(ic); (FOLDERS[name] || FOLDERS.Tools)(ic);
+    const sparks = [0, 1, 2, 3].map(k => ({ m: P(root, ico(.07), k % 2 ? COL.pink : COL.cream, 0, 0, .3), ph: k * 1.6 }));
     g.userData.tick = t => {
-      pivot.rotation.x = -.3 + Math.sin(2 * t) * .04;
-      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, .55 + r * 1.5, o.z); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; o.m.rotation.y = Math.sin(t + o.ph) * .4; }
-      sheets.forEach((q, k) => { q.rotation.z = Math.sin(2 * t + k) * .03; });
-      for (const o of sparks) { const a = 3 * t + o.ph; o.m.position.set(Math.cos(a) * 1.6, 3.5 + Math.sin(2 * a) * .3, .3); o.m.scale.setScalar(.7 + .5 * Math.sin(a)); }
+      flap.rotation.x = -.04 + Math.sin(2 * t) * .03;
+      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, .75 + r * 1.4, .12); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; o.m.rotation.y = Math.sin(t + o.ph) * .4; }
+      sheets.forEach((q, k) => { q.rotation.z = Math.sin(2 * t + k) * .02; });
+      for (const o of sparks) { const a = 3 * t + o.ph; o.m.position.set(Math.cos(a) * 1.7, 3.6 + Math.sin(2 * a) * .3, .3); o.m.scale.setScalar(.7 + .5 * Math.sin(a)); }
     };
   };
 
@@ -252,7 +256,7 @@ export async function renderIcons(channels, folders = []) {
   // folder tiles: the open 3D folder with its projects hopping out, 16 looping frames each
   const fstrip = {};
   for (const fo of folders) {
-    const m = make(0, openFolder(fo.title, fo.kids.map(k => k.i)), true); m.rotation.y = -.3; scene.add(m); renderer.setSize(S, S, false);
+    const m = make(0, openFolder(fo.title, fo.kids.map(k => k.i)), true); scene.add(m); renderer.setSize(S, S, false);
     const sv = document.createElement('canvas'); sv.width = S * F; sv.height = S; const sg = sv.getContext('2d', { willReadFrequently: true });
     for (let f = 0; f < F; f++) { m.userData.tick?.((f / F) * Math.PI * 2); renderer.render(scene, cam); sg.drawImage(renderer.domElement, f * S, 0); pixelate(sg, f * S, S, S); }
     fstrip[fo.title] = sv.toDataURL('image/png'); scene.remove(m);
