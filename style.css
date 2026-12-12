@@ -436,3 +436,7 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { .mframe, .manual { left: 0; width: auto; right: 0; } }
 @media (prefers-reduced-motion: reduce) { .mframe, .mframe::after, .mframe i, .manual h2, .manual section, .manual .meta span { animation: none; } }
 .manual dd, .manual dl { margin: 0; } .manual h2 { box-shadow: 0 calc(var(--u) * 2) 0 rgba(33,51,39,.28), inset 0 0 0 calc(var(--u) * 1.4) rgba(33,51,39,.55); }
+
+/* v30: keyboard vs mouse never fight (after a key press the pointer is inert until it moves); softer top fade inside the blob */
+body.kbd #dash, body.kbd #dash * { cursor: none !important; } body.kbd .tile, body.kbd .applet, body.kbd .tocrow, body.kbd .edge, body.kbd .vbtn, body.kbd .openbar, body.kbd .backbtn, body.kbd #more { pointer-events: none; }
+.manual { top: calc(var(--u) * 34); bottom: calc(var(--u) * 34); padding-top: calc(var(--u) * 12); padding-bottom: calc(var(--u) * 12); -webkit-mask-image: linear-gradient(transparent, #000 calc(var(--u) * 16), #000 calc(100% - var(--u) * 16), transparent); mask-image: linear-gradient(transparent, #000 calc(var(--u) * 16), #000 calc(100% - var(--u) * 16), transparent); }
