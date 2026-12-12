@@ -447,9 +447,6 @@ body.kbd #dash, body.kbd #dash * { cursor: none !important; } body.kbd .tile, bo
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translateX(-50%); }
 .applet:first-child::after { left: 0; transform: translateY(calc(var(--u) * -2)); } .applet:first-child:hover::after, .applet:first-child:focus-visible::after { transform: none; }
 .vbtn:last-child::after { left: auto; right: 0; transform: translateY(calc(var(--u) * -2)); } .vbtn:last-child:hover::after, .vbtn:last-child:focus-visible::after { transform: none; }
-.reach { position: absolute !important; z-index: 3; left: calc(var(--u) * 62); bottom: calc(var(--u) * 7); display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); max-width: calc(var(--pl, 60vw) - var(--u) * 62); }
-.reach a { padding: calc(var(--u) * 2.5) calc(var(--u) * 9); border-radius: 999px; background: #f4f1dc; color: #213327; font: 800 max(11px, calc(var(--u) * 6.4)) var(--sans); text-decoration: none; box-shadow: 0 calc(var(--u) * 1.5) 0 rgba(0,0,0,.28); transition: transform .15s, background .15s; }
-.reach .r1 { background: #e6afc2; } .reach a:hover, .reach a:focus-visible { transform: translateY(calc(var(--u) * -1.5)) rotate(-1.5deg); background: #cfe1a8; outline: none; } .reach a:focus-visible { box-shadow: 0 0 0 calc(var(--u) * 1.4) #213327, 0 0 0 calc(var(--u) * 2.8) #f4f1dc; }
 .top.reading .reach { display: none; }
 body.kbd .reach a { pointer-events: none; }
 .manual h2, #banner .logo p .tag { background: color-mix(in srgb, var(--c, #e6afc2) 55%, #355241); color: #f4f1dc; }
@@ -459,10 +456,16 @@ body.kbd .reach a { pointer-events: none; }
   #banner .logo { width: calc(100vw - var(--u) * 20); max-width: calc(var(--u) * 250); }
   #banner .logo p { max-width: 100%; }
   #banner .logo .tag { white-space: normal; max-width: 100%; }
-  .reach { left: calc(var(--u) * 8); bottom: calc(var(--u) * 6); max-width: calc(100vw - var(--u) * 16); gap: calc(var(--u) * 2); }
-  .reach a { padding: calc(var(--u) * 2) calc(var(--u) * 6); font-size: max(11px, calc(var(--u) * 5.6)); }
 }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) {
   #banner .stage, #banner.isfolder .stage { left: 2vw; right: auto; width: 96vw; height: 34vh; bottom: 7vh; aspect-ratio: auto; }
   .bubble span { white-space: normal; }
 }
+
+/* v33 contact row anchored under the description */
+.reach { position: relative; display: flex; flex-wrap: nowrap; gap: calc(var(--u) * 3); margin: calc(var(--u) * 8) 0 0 calc(var(--u) * 4); }
+.reach a { flex: none; padding: calc(var(--u) * 2.6) calc(var(--u) * 8); border-radius: 999px; background: #f4f1dc; color: #213327; font: 800 max(11px, calc(var(--u) * 6)) var(--sans); text-decoration: none; white-space: nowrap; box-shadow: 0 calc(var(--u) * 1.5) 0 rgba(0,0,0,.28); transition: transform .15s, background .15s; }
+.reach .r1 { background: #f4f1dc; box-shadow: inset calc(var(--u) * 3) 0 0 #e6afc2, 0 calc(var(--u) * 1.5) 0 rgba(0,0,0,.28); padding-left: calc(var(--u) * 11); }
+.reach a:hover, .reach a:focus-visible { transform: translateY(calc(var(--u) * -1.5)) rotate(-1.5deg); background: #cfe1a8; outline: none; } .reach a:focus-visible { box-shadow: 0 0 0 calc(var(--u) * 1.4) #213327, 0 0 0 calc(var(--u) * 2.8) #f4f1dc; }
+.reach .r1:hover, .reach .r1:focus-visible { box-shadow: inset calc(var(--u) * 3) 0 0 #e6afc2, 0 calc(var(--u) * 1.5) 0 rgba(0,0,0,.28); }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .reach { margin-left: calc(var(--u) * 2); gap: calc(var(--u) * 2); } .reach a { padding: calc(var(--u) * 2) calc(var(--u) * 4.5); font-size: max(10px, calc(var(--u) * 4.6)); } .reach .r1 { padding-left: calc(var(--u) * 8); min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; } }
