@@ -49,7 +49,7 @@ function firstGesture() { if (booted) return; booted = true; if (!muted) { audio
 addEventListener('pointerdown', firstGesture, { once: true }); addEventListener('keydown', firstGesture, { once: true });
 
 /* ---------- the two screens ---------- */
-const dash = $('#dash'), topScr = $('#topscr'), bannerEl = $('#banner'), manualEl = $('#manual'), listEl = $('#list'), bodyEl = $('#body'), tocEl = $('#toc'), bubble = $('#bubble');
+const dash = $('#dash'), topScr = $('#topscr'), bannerEl = $('#banner'), manualEl = $('#manual'), mframe = $('#mframe'), listEl = $('#list'), bodyEl = $('#body'), tocEl = $('#toc'), bubble = $('#bubble');
 const G = (p, f = 'currentColor') => `<svg viewBox="0 0 24 24" fill="${f}" aria-hidden="true">${p}</svg>`;
 let art = [], icons = [], strips = [], fstrips = {}, stage = null, view = 'grid', path = null, sel = 0, mode = 'home', cur = top;
 const gcols = () => 5;
@@ -136,18 +136,24 @@ function sectionsOf(c) {
   }
   return out.filter(s => s.n.length);
 }
-function showManual(title, meta, secs) {
+function showManual(title, meta, secs, color) {
   mode = 'manual'; topScr.classList.add('reading'); dash.classList.add('reading');
-  manualEl.replaceChildren(); manualEl.hidden = false; bannerEl.hidden = true;
-  const h = make('h2', '', title); manualEl.append(h); if (meta) manualEl.append(make('p', 'meta', meta));
+  manualEl.replaceChildren(); manualEl.hidden = false; mframe.hidden = false; bannerEl.hidden = true; manualEl.style.setProperty('--c', color || '#e6afc2'); mframe.style.setProperty('--c', color || '#e6afc2');
+  manualEl.append(make('h2', '', title));
+  if (meta) { const mp = make('p', 'meta'); meta.split(' · ').forEach(t => mp.append(make('span', '', t))); manualEl.append(mp); }
   tocEl.replaceChildren(make('p', 'tochead', 'Table of contents'));
-  secs.forEach((s, k) => { const sec = make('section'); sec.id = 'sec' + k; if (s.t !== 'Overview' || secs.length > 1) sec.append(make('h3', '', s.t)); s.n.forEach(n => sec.append(n.cloneNode ? n.cloneNode(true) : n)); manualEl.append(sec);
-    const b = make('button', 'tocrow', s.t); b.type = 'button'; b.addEventListener('click', () => { play('tick'); manualEl.scrollTo({ top: sec.offsetTop - manualEl.offsetTop - 6, behavior: 'smooth' }); }); tocEl.append(b); });
+  secs.forEach((s, k) => {
+    const sec = make('section'); sec.id = 'sec' + k; sec.style.setProperty('--k', k);
+    if (s.t !== 'Overview' || secs.length > 1) sec.append(make('h3', '', s.t));
+    const bub = make('div', 'bub'); s.n.forEach(n => bub.append(n.cloneNode ? n.cloneNode(true) : n)); sec.append(bub); manualEl.append(sec);
+    const b = make('button', 'tocrow', s.t); b.type = 'button'; b.addEventListener('click', () => { play('tick'); manualEl.scrollTo({ top: sec.offsetTop - manualEl.offsetTop - 6, behavior: 'smooth' }); bub.classList.remove('pulse'); void bub.offsetWidth; bub.classList.add('pulse'); }); tocEl.append(b);
+  });
+  const more = () => mframe.classList.toggle('more', manualEl.scrollHeight - manualEl.scrollTop - manualEl.clientHeight > 8); manualEl.onscroll = more; setTimeout(more, 60);
   manualEl.scrollTop = 0; bodyEl.hidden = true; tocEl.hidden = false; $('#open').hidden = true; $('#back').hidden = false; play('select');
 }
-function openManual(c = cur[sel]) { if (c.folder || mode !== 'home') return; showManual(c.title, c.meta, sectionsOf(c)); }
+function openManual(c = cur[sel]) { if (c.folder || mode !== 'home') return; showManual(c.title, c.meta, sectionsOf(c), c.color); }
 function closeManual() {
-  mode = 'home'; topScr.classList.remove('reading'); dash.classList.remove('reading'); manualEl.hidden = true; bannerEl.hidden = false; bodyEl.hidden = false; tocEl.hidden = true; $('#open').hidden = false;
+  mode = 'home'; topScr.classList.remove('reading'); dash.classList.remove('reading'); manualEl.hidden = true; mframe.hidden = true; bannerEl.hidden = false; bodyEl.hidden = false; tocEl.hidden = true; $('#open').hidden = false;
   $('#back').hidden = !path; play('back'); tilesEl()[sel]?.focus({ preventScroll: true });
 }
 function openHelp() {

@@ -285,17 +285,28 @@ export async function renderIcons(channels, folders = []) {
     wrap.scale.setScalar(Math.min(2.8 / Math.max(sz.x, sz.z), 3.0 / sz.y)); wrap.position.set(0, .2, 0); root.add(wrap);
   }
   /* ---------- open folder: the folder's projects rise out of it and sink back ---------- */
+  const colorOf = Object.fromEntries(channels.map(c => [c.i, parseInt(c.color.slice(1), 16)]));
   const openFolder = (name, kidIds) => g => {
-    // a matcha file folder: back panel and front cover share one hinge at the bottom edge and open in a V, paper between them, projects jumping out
+    // a matcha file folder: back panel and front cover share one hinge at the bottom edge and open in a V, packed with file cards (each carries its project's cartridge art), projects jumping out
     const root = new THREE.Group(); root.rotation.set(.02, .45, 0); g.add(root);
     const BACK = COL.sage, FRONT = COL.matcha, TAB = 0xa3b985, W = 3.2;
     const hinge = new THREE.Group(); root.add(hinge);
     const back = new THREE.Group(); back.rotation.x = -.32; hinge.add(back);
     P(back, box(W, 2.1, .06), BACK, 0, 1.05, 0, .02); P(back, box(1.1, .26, .06), TAB, .85, 2.23, 0, .02);
-    const sheets = [0, 1, 2, 3, 4].map(k => P(back, box(2.9, 1.9, .02), k % 2 ? COL.mint : COL.cream, -.03 * k + .06, .98 + k * .01, .06 + k * .07, 0));
-    P(back, box(.34, .16, .1), 0x9fd1c7, -.7, 1.92, .42, 0); P(back, box(.34, .16, .1), COL.pink, .1, 1.92, .42, 0);
     P(hinge, box(W, .12, .16), TAB, 0, .04, 0, 0);
-    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.42); m.position.set((k - (arr.length - 1) / 2) * .85, .9, .2); root.add(m); return { m, x: m.position.x, ph: k * 1.7 }; });
+    // six file cards: front ones are shorter so every card's tab and artwork shows; project cards carry the cartridge art, the rest are plain dividers
+    const n = Math.min(kidIds.length, 6), slotOf = {}; kidIds.slice(0, n).forEach((id, i) => { slotOf[Math.floor((i + .5) * 6 / n)] = id; });
+    const DIV = [COL.mint, COL.pink, COL.tan, COL.cream, COL.sage, COL.mint];
+    const cards = [0, 1, 2, 3, 4, 5].map(k => {
+      const d = k % 3, H = 1.75 - d * .38, id = slotOf[k], card = new THREE.Group(); card.position.set(-1.12 + k * .45, .08, .1 + d * .12); card.rotation.z = (k % 2 ? 1 : -1) * .03; back.add(card);
+      const col = id !== undefined ? colorOf[id] : DIV[k];
+      P(card, box(.88, H, .04), id !== undefined ? COL.cream : col, 0, H / 2, 0, 0); P(card, box(.4, .16, .04), col, ((k * 37) % 5 - 2) * .1, H + .06, 0, 0);
+      if (id !== undefined && artCv[id]) { const tx = new THREE.CanvasTexture(artCv[id]); tx.colorSpace = THREE.SRGBColorSpace; tx.magFilter = THREE.NearestFilter; const pl = new THREE.Mesh(new THREE.PlaneGeometry(.78, .61), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); pl.position.set(0, H - .4, .03); card.add(pl); B(card, box(.7, .05, .02), COL.deep, 0, H - .85, .03); B(card, box(.5, .05, .02), COL.mid, -.08, H - .98, .03); }
+      else { for (let r = 0; r < 4; r++) B(card, box(.62 - (r % 2) * .14, .05, .02), COL.mid, -.05, H - .4 - r * .2, .03); P(card, ico(.09), COL.pink, .25, H - .22, .04, 0); }
+      return { card, y0: card.position.y, k, kid: id !== undefined };
+    });
+    P(back, box(.34, .16, .1), 0x9fd1c7, -1.0, 1.9, .5, 0); P(back, box(.34, .16, .1), COL.pink, .55, 1.9, .5, 0);
+    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.36); m.position.set((k - (arr.length - 1) / 2) * .85, 1.9, .3); root.add(m); return { m, x: m.position.x, ph: k * 1.7 }; });
     const fs = new THREE.Shape(); fs.moveTo(-W / 2, 0); fs.lineTo(-W / 2, 1.15); fs.lineTo(-.7, 1.15); fs.lineTo(-.55, 1.32); fs.lineTo(.2, 1.32); fs.lineTo(.35, 1.15); fs.lineTo(W / 2, 1.15); fs.lineTo(W / 2, 0); fs.closePath();
     const front = new THREE.Group(); hinge.add(front);
     P(front, new THREE.ExtrudeGeometry(fs, { depth: .06, bevelEnabled: false }), FRONT, 0, 0, 0, .02);
@@ -303,9 +314,9 @@ export async function renderIcons(channels, folders = []) {
     const sparks = [0, 1, 2, 3].map(k => ({ m: P(root, ico(.07), k % 2 ? COL.pink : COL.cream, 0, 0, .3), ph: k * 1.6 }));
     g.userData.tick = t => {
       front.rotation.x = .72 + Math.sin(2 * t) * .03;
-      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, 1.15 + r * 1.9, .2); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; o.m.rotation.y = Math.sin(t + o.ph) * .4; }
-      sheets.forEach((q, k) => { q.rotation.z = Math.sin(2 * t + k) * .02; });
-      for (const o of sparks) { const a = 3 * t + o.ph; o.m.position.set(Math.cos(a) * 1.7, 3.9 + Math.sin(2 * a) * .3, .3); o.m.scale.setScalar(.7 + .5 * Math.sin(a)); }
+      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, 1.9 + r * 1.2, .3); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; o.m.rotation.y = Math.sin(t + o.ph) * .4; }
+      for (const o of cards) { const r = .5 + .5 * Math.sin(t + o.k * 1.1); o.card.position.y = o.y0 + (o.kid ? r * .22 : r * .08); o.card.rotation.z = (o.k % 2 ? 1 : -1) * .03 + Math.sin(2 * t + o.k) * .015; }
+      for (const o of sparks) { const a = 3 * t + o.ph; o.m.position.set(Math.cos(a) * 1.7, 3.6 + Math.sin(2 * a) * .3, .3); o.m.scale.setScalar(.7 + .5 * Math.sin(a)); }
     };
   };
 
@@ -336,7 +347,7 @@ export async function renderIcons(channels, folders = []) {
     }
     g.putImageData(im, ox, 0);
   }
-  const S = 128, F = 16, T = 128, TH = 100, icon = [], art = [], strip = [];
+  const S = 128, F = 16, T = 128, TH = 100, icon = [], art = [], strip = [], artCv = [];
   // game key art for the tile label: sunburst, hills, sparkles, the project's hero object, and a chunky title logo
   const FONT = '"M PLUS Rounded 1c", Nunito, sans-serif', CATWORD = { work: 'WORK', hacks: 'HACKATHON', tools: 'TOOLS', featured: 'PROJECT', me: 'ABOUT' };
   const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
@@ -438,7 +449,7 @@ export async function renderIcons(channels, folders = []) {
       renderer.render(scene, cam); tg.drawImage(renderer.domElement, 0, 0); pixelate(tg, 0, T, TH); sg.drawImage(tc, f * T, 0); sg.save(); sg.translate(f * T, 0); logo(sg, T, TH, c); sg.restore();
     }
     strip.push(sv.toDataURL('image/png')); scene.remove(m);
-    const cv = document.createElement('canvas'); cv.width = T; cv.height = TH; cv.getContext('2d').drawImage(sv, 0, 0); const url = cv.toDataURL('image/png'); art.push(url); icon.push(url);
+    const cv = document.createElement('canvas'); cv.width = T; cv.height = TH; cv.getContext('2d').drawImage(sv, 0, 0); const url = cv.toDataURL('image/png'); art.push(url); icon.push(url); artCv[c.i] = cv;
   }
   cam.aspect = 1; cam.updateProjectionMatrix(); cam.position.set(1.4, 2.5, 5.2); cam.lookAt(0, 1.15, 0);
   // folder tiles: the open 3D folder with its projects hopping out, 16 looping frames each

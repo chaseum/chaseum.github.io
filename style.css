@@ -406,3 +406,33 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 #banner .logo p::before { opacity: .78; }
 #banner .logo p::after { opacity: .6; }
 #banner.isfolder .stage { left: 0; width: var(--pl); height: 96vh; bottom: 0; }
+
+/* v29: the write-up panel uses the description blob theme: flat matcha blob, pink back plate, name tag, bubbles, satellites, motion */
+.mframe, .manual { left: 1.5vw; width: 56vw; top: calc(var(--u) * 16); bottom: calc(var(--u) * 16); }
+.mframe { position: absolute !important; z-index: 1; pointer-events: none; animation: mpop .55s cubic-bezier(.3,1.5,.5,1) both; } .mframe[hidden] { display: none; }
+@keyframes mpop { from { opacity: 0; transform: translateY(calc(var(--u) * -12)) scale(.94) rotate(-1.2deg); } }
+.mframe::before, .mframe::after { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='30 80 362 186' preserveAspectRatio='none'%3E%3Cpath d='M70 100C120 84 200 98 270 88C330 80 376 92 384 130C392 170 372 182 382 214C390 246 340 262 290 258C220 252 160 266 100 258C52 254 40 232 46 200C50 170 30 150 40 128C46 108 56 104 70 100Z' fill='%23cfe1a8'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; opacity: .9; }
+.mframe::after { z-index: -1; filter: hue-rotate(95deg) saturate(1.6) brightness(1.08); opacity: .75; transform: translate(1.4%, 2.6%) rotate(-.8deg); animation: blobdrift 6s ease-in-out infinite alternate; }
+.manual { z-index: 2; background: none !important; color: #213327; padding: calc(var(--u) * 30) calc(var(--u) * 34) calc(var(--u) * 26); font-weight: 800; -webkit-mask-image: linear-gradient(transparent, #000 calc(var(--u) * 14), #000 calc(100% - var(--u) * 14), transparent); mask-image: linear-gradient(transparent, #000 calc(var(--u) * 14), #000 calc(100% - var(--u) * 14), transparent); scrollbar-width: none; }
+.manual h2 { display: inline-block; margin: 0 0 calc(var(--u) * 4); padding: calc(var(--u) * 3.5) calc(var(--u) * 14); border-radius: 999px; background: var(--c); color: #213327; font: 900 max(18px, calc(var(--u) * 14))/1.1 var(--sans); transform: rotate(-3deg); animation: tagwob .7s .15s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes tagwob { from { opacity: 0; transform: translateX(calc(var(--u) * -20)) rotate(-12deg); } }
+.manual .meta { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2.5); margin: calc(var(--u) * 3) 0 calc(var(--u) * 6); } .manual .meta span { padding: calc(var(--u) * 1.5) calc(var(--u) * 6); border-radius: 999px; background: rgba(255,255,255,.7); font-size: .8em; color: #355241; animation: bubpop .4s calc(.2s + var(--i, 0) * 50ms) both; }
+.manual section { animation: bubpop .5s calc(.25s + var(--k, 0) * 90ms) cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes bubpop { from { opacity: 0; transform: translateY(calc(var(--u) * 8)) scale(.92); } }
+.manual h3 { display: inline-block; margin: calc(var(--u) * 8) 0 calc(var(--u) * 2); padding: calc(var(--u) * 2) calc(var(--u) * 9); border-radius: 999px; background: #e6afc2; color: #213327; font: 900 max(13px, calc(var(--u) * 9)) var(--sans); transform: rotate(-2deg); } .manual section:nth-of-type(even) h3 { background: #b5c99a; transform: rotate(1.5deg); }
+.manual .bub { position: relative; margin-top: calc(var(--u) * 2); padding: calc(var(--u) * 7) calc(var(--u) * 10); border-radius: calc(var(--u) * 9) calc(var(--u) * 14) calc(var(--u) * 10) calc(var(--u) * 8); background: #f4f1dc; box-shadow: 0 calc(var(--u) * 2) 0 rgba(53,82,65,.22); }
+.manual .bub::before { content: ""; position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * -4); width: calc(var(--u) * 7); height: calc(var(--u) * 5); background: #f4f1dc; clip-path: polygon(0 100%, 100% 100%, 30% 0); }
+.manual .bub.pulse { animation: bubpulse .6s ease-out; } @keyframes bubpulse { 40% { transform: scale(1.03) rotate(-.6deg); background: #fff; } }
+.manual .bub p { margin: calc(var(--u) * 2) 0; } .manual .bub > :first-child { margin-top: 0; } .manual .bub > :last-child { margin-bottom: 0; }
+.manual .chips span { background: #cfe1a8; color: #213327; padding: calc(var(--u) * 1.5) calc(var(--u) * 7); } .manual .chips span:nth-child(4n+2) { background: #e6afc2; } .manual .chips span:nth-child(4n+3) { background: #d9c9a0; } .manual .chips span:nth-child(4n) { background: #9fd1c7; }
+.manual .btn { background: #e6afc2; color: #213327; transition: transform .15s; } .manual .btn:hover { background: #cfe1a8; transform: translateY(calc(var(--u) * -1.5)) rotate(-2deg); }
+.manual .keys b { color: #355241; }
+.mframe i { position: absolute; animation: sfloat 4s ease-in-out infinite alternate; }
+.mframe .m1 { top: calc(var(--u) * 2); right: calc(var(--u) * 6); width: calc(var(--u) * 16); aspect-ratio: 1; background: #b5c99a; border-radius: 0 100% 0 100%; }
+.mframe .m2 { bottom: calc(var(--u) * -3); left: calc(var(--u) * 4); width: calc(var(--u) * 15); aspect-ratio: 1; background: #e9f5db; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation-delay: -1.3s; }
+.mframe .m3 { bottom: calc(var(--u) * 2); right: calc(var(--u) * -3); width: calc(var(--u) * 9); aspect-ratio: 1; border-radius: 50%; background: #e6afc2; animation-delay: -2.1s; }
+.mframe .mv { bottom: calc(var(--u) * 12); right: calc(var(--u) * 24); width: calc(var(--u) * 8); height: calc(var(--u) * 7); background: #213327; opacity: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); animation: arrowbob 1s ease-in-out infinite alternate; transition: opacity .2s; } .mframe.more .mv { opacity: .75; }
+.tocrow { border-radius: 999px !important; background: #f4f1dc !important; border-color: #b5c99a !important; transition: transform .15s; } .tocrow:hover { transform: translateX(calc(var(--u) * 3)) rotate(-1deg); background: #e6afc2 !important; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .mframe, .manual { left: 0; width: auto; right: 0; } }
+@media (prefers-reduced-motion: reduce) { .mframe, .mframe::after, .mframe i, .manual h2, .manual section, .manual .meta span { animation: none; } }
+.manual dd, .manual dl { margin: 0; } .manual h2 { box-shadow: 0 calc(var(--u) * 2) 0 rgba(33,51,39,.28), inset 0 0 0 calc(var(--u) * 1.4) rgba(33,51,39,.55); }
