@@ -191,24 +191,23 @@ export async function renderIcons(channels, folders = []) {
   }
   /* ---------- open folder: the folder's projects rise out of it and sink back ---------- */
   const openFolder = (name, kidIds) => g => {
-    // a manila-style folder seen 3/4 from the front-left: back panel with two tab bumps, paper stack with clips, notched front flap, projects jumping out
-    const root = new THREE.Group(); root.rotation.y = .5; g.add(root);
-    const BACK = 0x8fb07a;
-    P(root, box(3.1, 1.75, .1), BACK, 0, .88, -.35); P(root, box(.9, .2, .1), BACK, -.9, 1.85, -.35); P(root, box(.8, .22, .1), BACK, .7, 1.87, -.35);
-    const sheets = [0, 1, 2, 3].map(k => P(root, box(2.9, 1.55, .035), k % 2 ? COL.mint : COL.cream, -.02 * k, .88 + k * .02, -.28 + k * .09));
-    P(root, box(.12, 1.5, .4), 0xd9d7c3, -1.5, .85, -.12);
-    P(root, box(.3, .13, .11), 0x9fd1c7, -.25, 1.62, .06); P(root, box(.3, .13, .11), COL.tan, .75, 1.6, .06);
-    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.55); m.position.set((k - (arr.length - 1) / 2) * .9, .9, .12); root.add(m); return { m, x: m.position.x, ph: k * 1.7 }; });
-    const fs = new THREE.Shape(); fs.moveTo(-1.55, 0); fs.lineTo(-1.55, .82); fs.lineTo(-.45, .82); fs.lineTo(-.2, 1.02); fs.lineTo(1.55, 1.02); fs.lineTo(1.55, 0); fs.closePath();
-    const flap = new THREE.Group(); flap.position.set(0, .02, .3); root.add(flap);
-    P(flap, new THREE.ExtrudeGeometry(fs, { depth: .08, bevelEnabled: false }), COL.matcha, 0, 0, 0);
-    const ic = new THREE.Group(); ic.position.set(0, -.28, .1); ic.scale.setScalar(.85); flap.add(ic); (FOLDERS[name] || FOLDERS.Tools)(ic);
+    // a manila file folder seen from above-front: tabbed back panel, white paper stack with a clip, a lower front cover tipped toward you, projects jumping out
+    const root = new THREE.Group(); root.rotation.set(.02, .45, 0); g.add(root);
+    const MAN = 0xe3c97e, MAN2 = 0xcdb064, W = 3.2;
+    P(root, box(W, 2.1, .06), MAN, 0, 1.1, -.5, .02); P(root, box(1.1, .26, .06), MAN, .85, 2.35, -.5, .02);
+    const sheets = [0, 1, 2, 3, 4].map(k => P(root, box(2.9, 1.9, .02), k % 2 ? COL.mint : 0xf4f1dc, -.03 * k + .06, .98 + k * .012, -.44 + k * .075, 0));
+    P(root, box(.34, .16, .1), 0x9fd1c7, -.7, 1.95, -.2, 0); P(root, box(.34, .16, .1), COL.pink, .1, 1.95, -.2, 0);
+    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.42); m.position.set((k - (arr.length - 1) / 2) * .85, .9, -.05); root.add(m); return { m, x: m.position.x, ph: k * 1.7 }; });
+    const fs = new THREE.Shape(); fs.moveTo(-W / 2, 0); fs.lineTo(-W / 2, 1.15); fs.lineTo(-.7, 1.15); fs.lineTo(-.55, 1.32); fs.lineTo(.2, 1.32); fs.lineTo(.35, 1.15); fs.lineTo(W / 2, 1.15); fs.lineTo(W / 2, 0); fs.closePath();
+    const flap = new THREE.Group(); flap.position.set(0, .02, .5); root.add(flap);
+    P(flap, new THREE.ExtrudeGeometry(fs, { depth: .06, bevelEnabled: false }), MAN2, 0, 0, 0, .02);
+    const ic = new THREE.Group(); ic.position.set(0, -.12, .07); ic.scale.setScalar(1.0); flap.add(ic); (FOLDERS[name] || FOLDERS.Tools)(ic);
     const sparks = [0, 1, 2, 3].map(k => ({ m: P(root, ico(.07), k % 2 ? COL.pink : COL.cream, 0, 0, .3), ph: k * 1.6 }));
     g.userData.tick = t => {
-      flap.rotation.x = -.04 + Math.sin(2 * t) * .03;
-      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, .75 + r * 1.4, .12); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; o.m.rotation.y = Math.sin(t + o.ph) * .4; }
+      flap.rotation.x = .38 + Math.sin(2 * t) * .03;
+      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, 1.15 + r * 1.9, .0); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; o.m.rotation.y = Math.sin(t + o.ph) * .4; }
       sheets.forEach((q, k) => { q.rotation.z = Math.sin(2 * t + k) * .02; });
-      for (const o of sparks) { const a = 3 * t + o.ph; o.m.position.set(Math.cos(a) * 1.7, 3.6 + Math.sin(2 * a) * .3, .3); o.m.scale.setScalar(.7 + .5 * Math.sin(a)); }
+      for (const o of sparks) { const a = 3 * t + o.ph; o.m.position.set(Math.cos(a) * 1.7, 3.9 + Math.sin(2 * a) * .3, .3); o.m.scale.setScalar(.7 + .5 * Math.sin(a)); }
     };
   };
 
