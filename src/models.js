@@ -284,8 +284,8 @@ export async function renderIcons(channels, folders = []) {
       size,
       show(ids, folderName) { // one model id, or a folder name plus its project ids
         if (obj) sc.remove(obj); obj = new THREE.Group(); ticks = [];
-        const m = folderName ? make(0, openFolder(folderName, ids), true) : make(ids[0], null, false, 2.1 * cm.aspect); obj.add(m); if (m.userData.tick) ticks.push(m.userData.tick);
-        obj.position.x = .3; sc.add(obj); t0 = performance.now(); size(); if (still) draw(t0); else if (!raf) raf = requestAnimationFrame(loop);
+        const m = folderName ? make(0, openFolder(folderName, ids), true) : make(ids[0], null, false, 2.35 * cm.aspect); obj.add(m); if (m.userData.tick) ticks.push(m.userData.tick);
+        obj.position.x = .1; sc.add(obj); t0 = performance.now(); size(); if (still) draw(t0); else if (!raf) raf = requestAnimationFrame(loop);
       },
       point(x, y) { px = x; py = y; },
     };

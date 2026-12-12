@@ -399,3 +399,10 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 #banner .logo p .d4 { bottom: calc(var(--u) * 10); right: calc(var(--u) * 14); left: auto; top: auto; width: calc(var(--u) * 7); height: calc(var(--u) * 6); border-radius: 0; background: #213327; opacity: .7; box-shadow: none; clip-path: polygon(0 0, 100% 0, 50% 100%); animation: arrowbob 1s ease-in-out infinite alternate; }
 @keyframes arrowbob { to { translate: 0 calc(var(--u) * 2); } }
 #banner .logo p { font-size: max(12px, calc(var(--u) * 7.4)); line-height: 1.3; max-width: calc(var(--col) - var(--u) * 20); }
+
+/* v28: one even type size, translucent blob, bigger island behind it */
+#banner .logo p, #banner .logo p .tag { font-family: var(--sans); font-weight: 800; font-size: max(12px, calc(var(--u) * 7.4)); letter-spacing: 0; }
+#banner .logo p .tag { line-height: 1; }
+#banner .logo p::before { opacity: .78; }
+#banner .logo p::after { opacity: .6; }
+#banner.isfolder .stage { left: 0; width: var(--pl); height: 96vh; bottom: 0; }
