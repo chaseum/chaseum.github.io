@@ -121,6 +121,42 @@ export async function renderIcons(channels, folders = []) {
       P(g, box(1.2, .9, .12), COL.deep, 1.2, 1.15, -.2); B(g, box(1.05, .75, .02), COL.dark, 1.2, 1.15, -.13); P(g, box(.2, .35, .15), COL.mid, 1.2, .5, -.2); P(g, box(.7, .08, .4), COL.mid, 1.2, .3, -.2);
       [.15, .35, .2, .5, .3, .12, .4].forEach((h, i) => B(g, box(.07, h, .02), i % 3 ? COL.matcha : COL.pink, .82 + i * .12, 1.15 - .1, -.12));
     },
+    thesis: g => {
+      viola(g, 1); P(g, box(1.3, .95, .1), COL.deep, 1.45, 1.1, -.1); B(g, box(1.15, .8, .02), COL.dark, 1.45, 1.1, -.04); P(g, box(.2, .35, .15), COL.mid, 1.45, .45, -.1); P(g, box(.7, .08, .4), COL.mid, 1.45, .25, -.1);
+      [.15, .35, .2, .5, .3, .12, .4].forEach((h, i) => B(g, box(.07, h, .02), i % 3 ? COL.matcha : COL.pink, 1.1 + i * .12, 1.1, -.03));
+    },
+    chase: g => {
+      const v = viola(g, .92); v.position.x = -.6; const cap = new THREE.Group(); cap.position.set(-.6, 2.65, 0); cap.rotation.z = .12; g.add(cap);
+      P(cap, box(.7, .06, .7), COL.dark, 0, .12, 0, 0); P(cap, cyl(.22, .26, .16, 6), COL.dark, 0, 0, 0, 0); B(cap, cyl(.03, .03, .35, 4), COL.pink, .3, .0, .3);
+      P(g, box(1.3, .08, .9), COL.cream, 1.1, .12, .3, 0); const sc = P(g, box(1.3, .85, .06), COL.deep, 1.1, .6, -.15, 0); sc.rotation.x = -.2; B(sc, box(1.15, .7, .02), COL.dark, 0, 0, .04); B(sc, box(.5, .06, .02), COL.matcha, -.2, .15, .05); B(sc, box(.7, .06, .02), COL.pink, -.1, -.05, .05);
+    },
+    emotion: g => {
+      P(g, cyl(1.0, 1.1, .14, 8), COL.mid, 0, .07, 0); P(g, cyl(.08, .1, .7, 6), COL.deep, 0, .5, -.1);
+      const f = P(g, ico(1.0, 1), COL.tan, 0, 1.6, 0, .04); f.scale.y = 1.05;
+      B(g, box(.2, .26, .06), COL.dark, -.38, 1.72, .94); B(g, box(.2, .26, .06), COL.dark, .38, 1.72, .94);
+      for (const s of [-1, 1]) B(g, box(.34, .06, .06), COL.dark, s * .38, 2.02, .9).rotation.z = s * -.35;
+      for (const [x, y] of [[-.45, 1.2], [-.25, 1.08], [0, 1.04], [.25, 1.08], [.45, 1.2]]) B(g, box(.2, .1, .06), COL.dark, x, y, .96);
+      P(g, box(.55, .22, .3), COL.deep, 0, 2.9, 0); B(g, cyl(.08, .08, .1, 8), COL.matcha, 0, 2.9, .17).rotation.x = Math.PI / 2;
+      [[-1.4, 2.0, COL.pink], [1.4, 2.2, COL.matcha], [-1.2, .9, 0x9fd1c7], [1.3, 1.0, 0xe0b64a]].forEach(([x, y, c]) => P(g, ico(.14), c, x, y, .2, 0));
+    },
+    profcheck: g => {
+      P(g, box(2.4, 1.8, .14), COL.cream, 0, 1.25, 0); P(g, box(2.4, .3, .16), COL.mid, 0, 2.0, 0); for (const [x, c] of [[-1.0, COL.pink], [-.8, COL.matcha], [-.6, COL.mint]]) B(g, cyl(.06, .06, .02, 8), c, x, 2.0, .09).rotation.x = Math.PI / 2;
+      B(g, box(1.2, .12, .02), COL.dark, .3, 2.0, .09);
+      for (let r = 0; r < 3; r++) { B(g, box(.9 - r * .15, .09, .02), COL.deep, -.55, 1.55 - r * .35, .09); for (let k = 0; k < 5; k++) B(g, box(.1, .1, .02), k < 4 - r % 2 ? 0xe0b64a : 0xcfcfb8, .35 + k * .17, 1.55 - r * .35, .09); }
+      P(g, box(.5, .5, .14), COL.pink, 1.3, 2.4, 0); P(g, ico(.13), COL.pink, 1.3, 2.75, 0, 0); P(g, ico(.13), COL.pink, 1.6, 2.4, 0, 0);
+      P(g, cyl(1.2, 1.3, .14, 8), COL.mid, 0, .07, 0); P(g, box(.2, .4, .1), COL.deep, 0, .35, -.1);
+    },
+    tips: g => {
+      P(g, box(2.7, .14, 1.7), COL.mid, 0, .15, 0); for (const s of [-1, 1]) { const pg = P(g, box(1.2, .1, 1.5), COL.cream, s * .62, .26, 0, 0); pg.rotation.z = s * -.08; for (let r = 0; r < 4; r++) B(pg, box(.8 - r * .1, .04, .02), r === 3 ? COL.pink : COL.deep, 0, .06, -.4 + r * .25).rotation.x = Math.PI / 2; }
+      for (const [x, sx] of [[-.9, 1], [.9, -1]]) for (const d of [1, -1]) { const c = B(g, box(.1, .5, .1), COL.matcha, x + sx * .06, 1.65 + d * .2, 0); c.rotation.z = sx * d * -.6; }
+      B(g, box(.1, .9, .1), COL.pink, 0, 1.65, 0).rotation.z = .35; P(g, box(.18, .6, .04), COL.pink, 1.2, .2, .85, 0);
+    },
+    intern: g => {
+      P(g, cyl(1.5, 1.6, .14, 8), COL.mid, 0, .07, 0); P(g, box(1.5, 2.6, 1.2), COL.cream, 0, 1.45, 0); P(g, box(1.6, .15, 1.3), COL.deep, 0, 2.8, 0, 0); P(g, cyl(.03, .03, .5, 4), COL.deep, .4, 3.1, 0, 0); P(g, ico(.08), COL.pink, .4, 3.4, 0, 0);
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) B(g, box(.3, .26, .02), (r + c) % 3 ? COL.dark : COL.matcha, -.45 + c * .45, .95 + r * .42, .62);
+      P(g, box(.7, .1, .35), COL.pink, 0, .6, .75, 0); B(g, box(.4, .5, .02), COL.dark, 0, .38, .62);
+      P(g, box(.3, .4, .04), COL.pink, 1.1, .6, .55, 0); B(g, box(.02, .5, .02), COL.deep, 1.1, 1.0, .55);
+    },
     mail: g => {
       P(g, box(.22, 1.7, .22), COL.tan, 0, .85, 0); P(g, box(1.5, .9, 1.0), COL.pink, 0, 2.0, 0, .05); P(g, box(1.4, .15, .9), COL.pink, 0, 2.52, 0, .05); B(g, box(1.0, .1, .05), COL.dark, 0, 2.1, .52);
       const f = P(g, box(.08, .7, .3), COL.matcha, .85, 2.35, 0, 0); f.rotation.z = -.2; P(g, cyl(.9, 1, .14, 8), COL.mid, 0, .07, 0);
@@ -138,27 +174,81 @@ export async function renderIcons(channels, folders = []) {
   /* ---------- game-scene base: a floating mini world with moving parts (windmill, cart on a track, flag, birds, clouds, memory orb) ---------- */
   const KX = 1.5; // the island is wider than deep, so the title and text can sit on it
   const ph = t => ((t / 6.2832) % 1 + 1) % 1; // 0..1 loop of the tick clock
-  function island(root, v) {
-    const isl = new THREE.Group(); root.add(isl);
-    P(isl, cyl(2.3, 2.1, .4, 10), [COL.sage, COL.matcha, 0xc9b98a, COL.sage][v % 4], 0, 0, 0, 0).scale.x = KX;
-    P(isl, cyl(2.1, .5, 1.5, 10), 0x8a6a43, 0, -.95, 0, 0).scale.x = KX;
+  // each project's island: ground colour, scatter props, a landmark with its own motion, and a cart / boat / nothing on the loop
+  const BIOME = {
+    mail: { ground: 0xe6d3c2, scatter: 'cherry', land: 'windmill', cart: 'cart' },
+    intern: { ground: 0xb9c98a, scatter: 'hedge', land: 'tower', cart: 'cart' },
+    lab: { ground: COL.mint, scatter: 'dish', land: 'globe', cart: 'none' },
+    thesis: { ground: COL.sage, scatter: 'stand', land: 'lantern', cart: 'none' },
+    chase: { ground: 0xc4d6a0, scatter: 'stand', land: 'speakers', cart: 'cart' },
+    profcheck: { ground: COL.matcha, scatter: 'shelf', land: 'lantern', cart: 'cart' },
+    tips: { ground: 0xa9c58f, scatter: 'shelf', land: 'mast', cart: 'none' },
+    face: { ground: 0x8fae86, scatter: 'pine', land: 'camera', cart: 'none', under: 0x6a5a45 },
+    emotion: { ground: 0xd9d6a0, scatter: 'crystal', land: 'camera', cart: 'none' },
+    successor: { ground: 0x7fa08a, scatter: 'block', land: 'mast', cart: 'none', under: 0x4b5a52 },
+    teraton: { ground: 0xd9c9a0, scatter: 'cactus', land: 'globe', cart: 'cart', under: 0xa88a5a },
+    gym: { ground: COL.mint, scatter: 'plate', land: 'pullup', cart: 'cart' },
+    paws: { ground: 0xf0dccb, scatter: 'cherry', land: 'fountain', cart: 'cart' },
+    shield: { ground: 0xa5b88f, scatter: 'crystal', land: 'arch', cart: 'none', under: 0x5f6f66 },
+    vinyl: { ground: 0x8aa08f, scatter: 'speaker', land: 'speakers', cart: 'none', under: 0x4b5a52 },
+    ship: { ground: 0xd9c9a0, scatter: 'container', land: 'lighthouse', cart: 'boat', under: 0x6f7f8a },
+    cup: { ground: 0xb8d48a, scatter: 'bamboo', land: 'torii', cart: 'none' },
+    clip: { ground: COL.matcha, scatter: 'shelf', land: 'windmill', cart: 'cart' },
+    viola: { ground: COL.sage, scatter: 'stand', land: 'lantern', cart: 'none' },
+  };
+  const SCATTER = {
+    pine: (t, k) => { P(t, box(.14 * k, .4 * k, .14 * k), COL.tan, 0, .2 * k, 0, 0); return P(t, new THREE.ConeGeometry(.4 * k, .85 * k, 6), COL.mid, 0, .75 * k, 0, 0); },
+    cherry: (t, k) => { P(t, box(.12 * k, .5 * k, .12 * k), COL.tan, 0, .25 * k, 0, 0); return P(t, ico(.42 * k), COL.pink, 0, .78 * k, 0, 0); },
+    bamboo: (t, k) => { const f = new THREE.Group(); t.add(f); for (let j = 0; j < 3; j++) P(f, cyl(.05 * k, .05 * k, (1 + j * .25) * k, 5), 0x9cc47a, (j - 1) * .14, (.5 + j * .12) * k, (j % 2) * .1, 0); return f; },
+    crystal: (t, k) => { const f = new THREE.Group(); t.add(f); P(f, new THREE.ConeGeometry(.2 * k, .9 * k, 5), COL.mint, 0, .45 * k, 0, 0); P(f, new THREE.ConeGeometry(.14 * k, .6 * k, 5), COL.pink, .25 * k, .3 * k, .1, 0).rotation.z = -.3; return f; },
+    block: (t, k) => { const f = new THREE.Group(); t.add(f); P(f, box(.5 * k, (.9 + k * .3) * k, .5 * k), COL.mid, 0, .5 * k, 0, 0); for (let j = 0; j < 3; j++) B(f, box(.3 * k, .07, .02), COL.matcha, 0, (.35 + j * .3) * k, .26 * k); return f; },
+    stand: (t, k) => { P(t, cyl(.025, .025, .7 * k, 4), COL.deep, 0, .35 * k, 0, 0); const s = P(t, box(.45 * k, .3 * k, .03), COL.cream, 0, .8 * k, 0, 0); s.rotation.x = -.3; return s; },
+    dish: (t, k) => { P(t, cyl(.04, .04, .6 * k, 5), COL.deep, 0, .3 * k, 0, 0); const d = P(t, new THREE.ConeGeometry(.3 * k, .2 * k, 8), COL.cream, 0, .68 * k, 0, 0); d.rotation.x = Math.PI * .75; return d; },
+    shelf: (t, k) => { const f = new THREE.Group(); t.add(f); P(f, box(.6 * k, .8 * k, .2 * k), COL.tan, 0, .4 * k, 0, 0); [COL.pink, COL.matcha, COL.mint].forEach((c, j) => B(f, box(.5 * k, .1 * k, .02), c, 0, (.2 + j * .25) * k, .11 * k)); return f; },
+    speaker: (t, k) => { const f = new THREE.Group(); t.add(f); P(f, box(.45 * k, .7 * k, .35 * k), COL.dark, 0, .35 * k, 0, 0); B(f, cyl(.14 * k, .14 * k, .02, 8), COL.pink, 0, .2 * k, .18 * k).rotation.x = Math.PI / 2; B(f, cyl(.09 * k, .09 * k, .02, 8), COL.mid, 0, .5 * k, .18 * k).rotation.x = Math.PI / 2; return f; },
+    container: (t, k) => { const f = new THREE.Group(); t.add(f); P(f, box(.7 * k, .35 * k, .35 * k), [COL.pink, COL.matcha, COL.tan][Math.floor(k * 10) % 3], 0, .18 * k, 0, 0); P(f, box(.6 * k, .3 * k, .3 * k), COL.mid, 0, .5 * k, 0, 0); return f; },
+    plate: (t, k) => { const f = new THREE.Group(); t.add(f); for (let j = 0; j < 3; j++) P(f, cyl((.4 - j * .08) * k, (.4 - j * .08) * k, .1 * k, 8), j % 2 ? COL.pink : COL.deep, 0, (.06 + j * .11) * k, 0, 0); return f; },
+    cactus: (t, k) => { const f = new THREE.Group(); t.add(f); P(f, cyl(.1 * k, .12 * k, .8 * k, 6), 0x7da66a, 0, .4 * k, 0, 0); P(f, box(.3 * k, .08 * k, .08 * k), 0x7da66a, -.2 * k, .5 * k, 0, 0); P(f, box(.08 * k, .25 * k, .08 * k), 0x7da66a, -.33 * k, .62 * k, 0, 0); return f; },
+    hedge: (t, k) => { P(t, box(.5 * k, .2 * k, .5 * k), COL.tan, 0, .1 * k, 0, 0); return P(t, ico(.38 * k, 1), 0x86ae6f, 0, .5 * k, 0, 0); },
+  };
+  const LAND = {
+    windmill: wm => { P(wm, cyl(.16, .26, .8, 6), COL.cream, 0, .4, 0, 0); P(wm, new THREE.ConeGeometry(.26, .3, 6), COL.mid, 0, .95, 0, 0); const bl = new THREE.Group(); bl.position.set(0, .75, .22); wm.add(bl); P(bl, box(.08, .95, .03), COL.mint, 0, 0, 0, 0); P(bl, box(.95, .08, .03), COL.mint, 0, 0, 0, 0); return t => { bl.rotation.z = t * 2; }; },
+    lighthouse: wm => { P(wm, cyl(.2, .32, 1.3, 8), COL.cream, 0, .65, 0, 0); for (const y of [.35, .85]) P(wm, cyl(.24 - y * .08, .27 - y * .08, .18, 8), COL.pink, 0, y, 0, 0); P(wm, cyl(.3, .3, .1, 8), COL.deep, 0, 1.35, 0, 0); B(wm, cyl(.15, .15, .25, 6), COL.matcha, 0, 1.5, 0); P(wm, new THREE.ConeGeometry(.28, .3, 8), COL.deep, 0, 1.78, 0, 0); const bm = new THREE.Group(); bm.position.y = 1.5; wm.add(bm); B(bm, box(.9, .06, .12), COL.matcha, .55, 0, 0); return t => { bm.rotation.y = t * 2; }; },
+    mast: wm => { P(wm, cyl(.04, .1, 1.6, 5), COL.deep, 0, .8, 0, 0); for (const y of [.6, 1.0, 1.3]) P(wm, box(.5 - y * .2, .04, .04), COL.cream, 0, y, 0, 0); const o = P(wm, ico(.1), COL.pink, 0, 1.7, 0, 0); return t => o.scale.setScalar(.8 + .5 * Math.abs(Math.sin(2 * t))); },
+    fountain: wm => { P(wm, cyl(.55, .6, .16, 10), COL.cream, 0, .08, 0, 0); P(wm, cyl(.1, .14, .5, 6), COL.cream, 0, .4, 0, 0); P(wm, cyl(.3, .1, .1, 8), COL.cream, 0, .68, 0, 0); const dr = [0, 1, 2].map(() => P(wm, ico(.05), COL.mint, 0, .8, 0, 0)); return t => dr.forEach((d, k) => { const r = .18 + .1 * Math.sin(2 * t + k * 2.1); d.position.set(Math.cos(t + k * 2.1) * r, .8 + .35 * Math.abs(Math.sin(2 * t + k * 2.1)), Math.sin(t + k * 2.1) * r); }); },
+    lantern: wm => { P(wm, cyl(.04, .05, 1.2, 5), COL.deep, 0, .6, 0, 0); P(wm, box(.25, .04, .04), COL.deep, .1, 1.25, 0, 0); const l = new THREE.Group(); l.position.set(.2, 1.15, 0); wm.add(l); P(l, box(.2, .26, .2), COL.cream, 0, 0, 0, 0); B(l, box(.12, .18, .12), COL.matcha, 0, 0, 0); return t => { l.rotation.z = Math.sin(2 * t) * .15; }; },
+    tower: wm => { P(wm, box(.8, 1.4, .7), COL.mid, 0, .7, 0, 0); P(wm, box(.6, .8, .55), COL.deep, 0, 1.8, 0, 0); for (let j = 0; j < 4; j++) B(wm, box(.5, .07, .02), j % 2 ? COL.matcha : COL.pink, 0, .3 + j * .3, .36); P(wm, cyl(.02, .02, .5, 4), COL.cream, 0, 2.4, 0, 0); const o = P(wm, ico(.07), COL.pink, 0, 2.7, 0, 0); return t => o.scale.setScalar(.8 + .5 * Math.abs(Math.sin(3 * t))); },
+    torii: wm => { for (const x of [-.5, .5]) P(wm, cyl(.07, .09, 1.2, 6), COL.pink, x, .6, 0, 0); P(wm, box(1.5, .12, .14), COL.pink, 0, 1.25, 0, 0); P(wm, box(1.2, .08, .1), COL.pink, 0, 1.0, 0, 0); const l = P(wm, ico(.1), COL.matcha, 0, .7, 0, 0); return t => { l.position.y = .7 + .1 * Math.sin(2 * t); }; },
+    arch: wm => { for (const x of [-.55, .55]) P(wm, box(.25, 1.3, .25), COL.cream, x, .65, 0, 0); P(wm, box(1.4, .25, .3), COL.cream, 0, 1.4, 0, 0); B(wm, cyl(.1, .1, .05, 6), COL.dark, 0, 1.45, .17).rotation.x = Math.PI / 2; const o = P(wm, ico(.12), COL.matcha, 0, .9, 0, 0); return t => { o.position.y = .9 + .15 * Math.sin(2 * t); o.rotation.y = t; }; },
+    pullup: wm => { for (const x of [-.6, .6]) P(wm, cyl(.05, .06, 1.5, 5), COL.deep, x, .75, 0, 0); P(wm, cyl(.04, .04, 1.3, 5), COL.cream, 0, 1.45, 0, 0).rotation.z = Math.PI / 2; const w = new THREE.Group(); w.position.set(0, .9, 0); wm.add(w); P(w, box(.14, .5, .1), COL.pink, 0, 0, 0, 0); P(w, ico(.1), COL.pink, 0, .32, 0, 0); return t => { w.position.y = .8 + .15 * Math.sin(2 * t); }; },
+    camera: wm => { P(wm, cyl(.03, .05, 1.0, 5), COL.deep, 0, .5, 0, 0); const c = new THREE.Group(); c.position.y = 1.1; wm.add(c); P(c, box(.5, .3, .3), COL.deep, 0, 0, 0, 0); B(c, cyl(.1, .1, .12, 8), COL.matcha, 0, 0, .2).rotation.x = Math.PI / 2; return t => { c.rotation.y = Math.sin(t) * .7; }; },
+    speakers: wm => { for (const [x, h] of [[-.3, 1.0], [.3, .8]]) { P(wm, box(.5, h, .4), COL.dark, x, h / 2, 0, 0); B(wm, cyl(.15, .15, .02, 8), COL.pink, x, h * .3, .21).rotation.x = Math.PI / 2; B(wm, cyl(.09, .09, .02, 8), COL.mid, x, h * .75, .21).rotation.x = Math.PI / 2; } const d = P(wm, ico(.2, 1), COL.cream, 0, 1.4, 0, 0); return t => { d.rotation.y = t * 2; d.position.y = 1.4 + .05 * Math.sin(2 * t); }; },
+    globe: wm => { P(wm, cyl(.08, .14, .8, 6), COL.deep, 0, .4, 0, 0); const dd = new THREE.Group(); dd.position.y = .95; wm.add(dd); P(dd, new THREE.ConeGeometry(.5, .25, 10), COL.cream, 0, 0, 0, 0).rotation.x = Math.PI * .7; return t => { dd.rotation.y = t * 2; }; },
+  };
+  function island(root, key) {
+    const b = BIOME[key] || BIOME.mail, isl = new THREE.Group(); root.add(isl);
+    P(isl, cyl(2.3, 2.1, .4, 10), b.ground, 0, 0, 0, 0).scale.x = KX;
+    P(isl, cyl(2.1, .5, 1.5, 10), b.under || 0x8a6a43, 0, -.95, 0, 0).scale.x = KX;
     P(isl, ico(.4), 0x6e5234, 1.1 * KX, -.9, .35, 0); P(isl, ico(.32), 0x6e5234, -.8 * KX, -1.0, -.7, 0);
-    const ring = P(isl, new THREE.TorusGeometry(1.6, .04, 4, 28), COL.tan, 0, .2, 0, 0); ring.rotation.x = Math.PI / 2; ring.scale.x = KX;
-    const cart = new THREE.Group(); isl.add(cart); P(cart, box(.3, .14, .2), COL.mid, 0, .3, 0, 0); P(cart, ico(.09), COL.pink, 0, .43, 0, 0);
-    const wm = new THREE.Group(); wm.position.set(-1.5 * KX, .2, -1.2); isl.add(wm); P(wm, cyl(.16, .26, .8, 6), COL.cream, 0, .4, 0, 0); P(wm, new THREE.ConeGeometry(.26, .3, 6), COL.mid, 0, .95, 0, 0);
-    const blades = new THREE.Group(); blades.position.set(0, .75, .22); wm.add(blades); P(blades, box(.08, .95, .03), COL.mint, 0, 0, 0, 0); P(blades, box(.95, .08, .03), COL.mint, 0, 0, 0, 0);
+    let cart = null;
+    if (b.cart !== 'none') {
+      const ring = P(isl, new THREE.TorusGeometry(1.6, b.cart === 'boat' ? .12 : .04, 4, 28), b.cart === 'boat' ? 0x7fb0b8 : COL.tan, 0, .2, 0, 0); ring.rotation.x = Math.PI / 2; ring.scale.x = KX;
+      cart = new THREE.Group(); isl.add(cart);
+      if (b.cart === 'boat') { P(cart, box(.5, .14, .22), COL.cream, 0, .3, 0, 0); P(cart, box(.03, .4, .03), COL.deep, 0, .55, 0, 0); P(cart, box(.02, .3, .22), COL.pink, 0, .55, 0, 0); } else { P(cart, box(.3, .14, .2), COL.mid, 0, .3, 0, 0); P(cart, ico(.09), COL.pink, 0, .43, 0, 0); }
+    }
+    const wm = new THREE.Group(); wm.position.set(-1.5 * KX, .2, -1.2); isl.add(wm); const landTick = LAND[b.land](wm);
     const fp = new THREE.Group(); fp.position.set(1.4 * KX, .2, 1.1); isl.add(fp); P(fp, cyl(.025, .025, .95, 4), COL.deep, 0, .47, 0, 0);
     const flagG = new THREE.Group(); flagG.position.set(0, .8, 0); fp.add(flagG); P(flagG, box(.42, .22, .02), COL.pink, .21, 0, 0, 0);
-    const trees = [[-1.9, .5, 1], [1.85, -.6, .9], [-.8, -1.85, .8], [.9, -1.75, 1], [-3.2, -.2, .9], [3.1, .6, 1]].map(([x, z, k]) => { const t = new THREE.Group(); t.position.set(x, .2, z); isl.add(t); P(t, box(.14 * k, .4 * k, .14 * k), COL.tan, 0, .2 * k, 0, 0); const f = P(t, new THREE.ConeGeometry(.4 * k, .85 * k, 6), COL.mid, 0, .75 * k, 0, 0); return { f, ph: rand() * 6.28 }; });
+    const trees = [[-1.9, .5, 1], [1.85, -.6, .9], [-.8, -1.85, .8], [.9, -1.75, 1], [-3.2, -.2, .9], [3.1, .6, 1]].map(([x, z, k]) => { const t = new THREE.Group(); t.position.set(x, .2, z); isl.add(t); return { f: SCATTER[b.scatter](t, k), ph: rand() * 6.28 }; });
     for (let k = 0; k < 9; k++) { const a = rand() * 6.28, r = 1.05 + rand() * .35; P(isl, ico(.07), k % 2 ? COL.pink : COL.cream, Math.cos(a) * r * KX, .22, Math.sin(a) * r, 0); }
     const orb = new THREE.Group(); isl.add(orb); P(orb, ico(.2, 1), COL.pink, 0, 0, 0, 0);
-    const birds = [0, 1].map(k => { const b = new THREE.Group(); isl.add(b); const w = [-1, 1].map(s => { const q = new THREE.Group(); b.add(q); P(q, box(.22, .02, .09), COL.cream, s * .11, 0, 0, 0); return q; }); return { b, w, ph: k * 3.1 }; });
+    const birds = [0, 1].map(k => { const bd = new THREE.Group(); isl.add(bd); const w = [-1, 1].map(s => { const q = new THREE.Group(); bd.add(q); P(q, box(.22, .02, .09), COL.cream, s * .11, 0, 0, 0); return q; }); return { b: bd, w, ph: k * 3.1 }; });
     const clouds = [0, 1, 2].map(k => { const c = new THREE.Group(); isl.add(c); P(c, ico(.26), COL.cream, 0, 0, 0, 0); P(c, ico(.19), COL.cream, .26, -.04, 0, 0); P(c, ico(.17), COL.cream, -.24, -.05, 0, 0); return { c, ph: k * 2.09, y: 1.4 + k * .6 }; });
     isl.userData.extra = [];
     isl.userData.tick = t => {
       isl.position.y = Math.sin(t) * .08;
-      cart.position.set(Math.cos(t) * 1.6 * KX, 0, Math.sin(t) * 1.6); cart.rotation.y = -t;
-      blades.rotation.z = t * 2; flagG.rotation.y = Math.sin(2 * t) * .4;
+      if (cart) { cart.position.set(Math.cos(t) * 1.6 * KX, 0, Math.sin(t) * 1.6); cart.rotation.y = -t; }
+      landTick?.(t); flagG.rotation.y = Math.sin(2 * t) * .4;
       orb.position.y = 3.5 + Math.sin(2 * t) * .12; orb.rotation.y = t;
       for (const k of trees) k.f.rotation.z = Math.sin(2 * t + k.ph) * .07;
       for (const k of birds) { const a = t + k.ph; k.b.position.set(Math.cos(a) * 2.3 * KX, 2.6 + Math.sin(2 * a) * .15, Math.sin(a) * 1.8); k.b.rotation.y = -a; k.w[0].rotation.z = Math.sin(8 * t) * .6; k.w[1].rotation.z = -Math.sin(8 * t) * .6; }
@@ -183,6 +273,11 @@ export async function renderIcons(channels, folders = []) {
     lab: (g, a, b) => { P(g, cyl(.12, .12, .3, 8), COL.mint, a[0], .36, a[1]); P(g, cyl(.05, .1, .4, 6), COL.mint, b[0], .4, b[1]); const s = P(g, ico(.06), COL.pink, b[0], .6, b[1]); return t => { const k = ph(t); s.position.y = .5 + k * .6; s.scale.setScalar(1 - k * .6); }; },
     mail: (g, a, b) => { P(g, box(.3, .03, .2), COL.cream, a[0], .22, a[1]); const l = P(g, box(.24, .03, .16), COL.pink, b[0], .6, b[1]); return t => { l.position.y = .7 + Math.sin(2 * t) * .2; l.rotation.y = t; l.rotation.z = Math.sin(t) * .3; }; },
   };
+  Object.assign(PROPS, {
+    thesis: PROPS.viola, chase: PROPS.viola, emotion: PROPS.lab, intern: PROPS.successor,
+    profcheck: (g, a, b) => { const st = [0, 1, 2].map(k => P(g, ico(.1), 0xe0b64a, a[0] + k * .28 - .28, .9, a[1], 0)); P(g, cyl(.03, .03, .7, 5), COL.deep, b[0], .4, b[1], 0); P(g, box(.5, .3, .04), COL.cream, b[0], .8, b[1], 0); return t => st.forEach((q, k) => { q.position.y = .9 + .12 * Math.sin(2 * t + k * 1.4); q.rotation.y = t; }); },
+    tips: (g, a, b) => { for (let k = 0; k < 3; k++) P(g, box(.5 - k * .06, .12, .36), [COL.pink, COL.matcha, COL.cream][k], a[0], .2 + k * .12, a[1], 0); const n = P(g, box(.16, .16, .04), COL.mint, b[0], .8, b[1], 0); return t => { n.position.y = .8 + .15 * Math.sin(2 * t); n.rotation.z = t; }; },
+  });
   function stand(root, key) { // the project model, scaled to fit at the middle of the island
     const pg = new THREE.Group(); key(pg);
     const bb = new THREE.Box3().setFromObject(pg), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
@@ -191,21 +286,24 @@ export async function renderIcons(channels, folders = []) {
   }
   /* ---------- open folder: the folder's projects rise out of it and sink back ---------- */
   const openFolder = (name, kidIds) => g => {
-    // a manila file folder seen from above-front: tabbed back panel, white paper stack with a clip, a lower front cover tipped toward you, projects jumping out
+    // a matcha file folder: back panel and front cover share one hinge at the bottom edge and open in a V, paper between them, projects jumping out
     const root = new THREE.Group(); root.rotation.set(.02, .45, 0); g.add(root);
-    const MAN = 0xe3c97e, MAN2 = 0xcdb064, W = 3.2;
-    P(root, box(W, 2.1, .06), MAN, 0, 1.1, -.5, .02); P(root, box(1.1, .26, .06), MAN, .85, 2.35, -.5, .02);
-    const sheets = [0, 1, 2, 3, 4].map(k => P(root, box(2.9, 1.9, .02), k % 2 ? COL.mint : 0xf4f1dc, -.03 * k + .06, .98 + k * .012, -.44 + k * .075, 0));
-    P(root, box(.34, .16, .1), 0x9fd1c7, -.7, 1.95, -.2, 0); P(root, box(.34, .16, .1), COL.pink, .1, 1.95, -.2, 0);
-    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.42); m.position.set((k - (arr.length - 1) / 2) * .85, .9, -.05); root.add(m); return { m, x: m.position.x, ph: k * 1.7 }; });
+    const BACK = COL.sage, FRONT = COL.matcha, TAB = 0xa3b985, W = 3.2;
+    const hinge = new THREE.Group(); root.add(hinge);
+    const back = new THREE.Group(); back.rotation.x = -.32; hinge.add(back);
+    P(back, box(W, 2.1, .06), BACK, 0, 1.05, 0, .02); P(back, box(1.1, .26, .06), TAB, .85, 2.23, 0, .02);
+    const sheets = [0, 1, 2, 3, 4].map(k => P(back, box(2.9, 1.9, .02), k % 2 ? COL.mint : COL.cream, -.03 * k + .06, .98 + k * .01, .06 + k * .07, 0));
+    P(back, box(.34, .16, .1), 0x9fd1c7, -.7, 1.92, .42, 0); P(back, box(.34, .16, .1), COL.pink, .1, 1.92, .42, 0);
+    P(hinge, box(W, .12, .16), TAB, 0, .04, 0, 0);
+    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.42); m.position.set((k - (arr.length - 1) / 2) * .85, .9, .2); root.add(m); return { m, x: m.position.x, ph: k * 1.7 }; });
     const fs = new THREE.Shape(); fs.moveTo(-W / 2, 0); fs.lineTo(-W / 2, 1.15); fs.lineTo(-.7, 1.15); fs.lineTo(-.55, 1.32); fs.lineTo(.2, 1.32); fs.lineTo(.35, 1.15); fs.lineTo(W / 2, 1.15); fs.lineTo(W / 2, 0); fs.closePath();
-    const flap = new THREE.Group(); flap.position.set(0, .02, .5); root.add(flap);
-    P(flap, new THREE.ExtrudeGeometry(fs, { depth: .06, bevelEnabled: false }), MAN2, 0, 0, 0, .02);
-    const ic = new THREE.Group(); ic.position.set(0, -.12, .07); ic.scale.setScalar(1.0); flap.add(ic); (FOLDERS[name] || FOLDERS.Tools)(ic);
+    const front = new THREE.Group(); hinge.add(front);
+    P(front, new THREE.ExtrudeGeometry(fs, { depth: .06, bevelEnabled: false }), FRONT, 0, 0, 0, .02);
+    const ic = new THREE.Group(); ic.position.set(0, -.12, .07); front.add(ic); (FOLDERS[name] || FOLDERS.Tools)(ic);
     const sparks = [0, 1, 2, 3].map(k => ({ m: P(root, ico(.07), k % 2 ? COL.pink : COL.cream, 0, 0, .3), ph: k * 1.6 }));
     g.userData.tick = t => {
-      flap.rotation.x = .38 + Math.sin(2 * t) * .03;
-      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, 1.15 + r * 1.9, .0); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; o.m.rotation.y = Math.sin(t + o.ph) * .4; }
+      front.rotation.x = .72 + Math.sin(2 * t) * .03;
+      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, 1.15 + r * 1.9, .2); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; o.m.rotation.y = Math.sin(t + o.ph) * .4; }
       sheets.forEach((q, k) => { q.rotation.z = Math.sin(2 * t + k) * .02; });
       for (const o of sparks) { const a = 3 * t + o.ph; o.m.position.set(Math.cos(a) * 1.7, 3.9 + Math.sin(2 * a) * .3, .3); o.m.scale.setScalar(.7 + .5 * Math.sin(a)); }
     };
@@ -213,7 +311,7 @@ export async function renderIcons(channels, folders = []) {
 
   function make(i, key, raw, fitW = 2.5) { // raw: just the model, no island (used for folder contents and the folder itself)
     seed = 100 + i * 17; const g = new THREE.Group(), build = key || MODEL_BY[i];
-    if (raw) build(g); else { const isl = island(g, i); stand(g, build); const px = PROPS[modelOf[i]]?.(isl, [.9 * KX, .75], [-1.0 * KX, .65]); if (px) isl.userData.extra.push(px); g.userData.tick = isl.userData.tick; }
+    if (raw) build(g); else { const isl = island(g, modelOf[i]); stand(g, build); const px = PROPS[modelOf[i]]?.(isl, [.9 * KX, .75], [-1.0 * KX, .65]); if (px) isl.userData.extra.push(px); g.userData.tick = isl.userData.tick; }
     const tk = g.userData.tick, bb = new THREE.Box3(); // bounds over the whole animation loop, so nothing clips at any phase
     for (let k = 0; k < 8; k++) { tk?.(k * .785); g.updateMatrixWorld(true); bb.expandByObject(g); } tk?.(0);
     const sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
@@ -242,21 +340,92 @@ export async function renderIcons(channels, folders = []) {
   // game key art for the tile label: sunburst, hills, sparkles, the project's hero object, and a chunky title logo
   const FONT = '"M PLUS Rounded 1c", Nunito, sans-serif', CATWORD = { work: 'WORK', hacks: 'HACKATHON', tools: 'TOOLS', featured: 'PROJECT', me: 'ABOUT' };
   const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
-  function keyart(g, w, h, c, f) {
-    const k = f / F * Math.PI * 2, cx = w * .5, cy = h * .66;
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, rgba(c.color, 1)); gr.addColorStop(1, '#f4f1dc'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(255,255,255,.35)'; // sunburst: 7 pairs, shifted one pair per loop so it repeats
-    for (let r = 0; r < 14; r += 2) { const a0 = k / 7 + r * Math.PI / 7, a1 = a0 + Math.PI / 14; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0) * w, cy + Math.sin(a0) * w); g.lineTo(cx + Math.cos(a1) * w, cy + Math.sin(a1) * w); g.fill(); }
-    g.fillStyle = '#6f9a5c'; g.beginPath(); g.moveTo(0, h * .82); for (let x = 0; x <= w; x += 4) g.lineTo(x, h * .78 + 3 * Math.sin(x / 14 + c.i)); g.lineTo(w, h); g.lineTo(0, h); g.fill();
-    g.fillStyle = '#355241'; g.fillRect(0, h * .93, w, h); g.fillStyle = 'rgba(11,18,14,.28)'; g.beginPath(); g.ellipse(cx, h * .87, w * .22, h * .045, 0, 0, 7); g.fill();
-    g.fillStyle = '#fff'; for (let j = 0; j < 5; j++) { const s = 1.5 + 1.5 * Math.abs(Math.sin(k + j * 1.3)), x = (j * 29 + c.i * 11) % (w - 16) + 8, y = h * (.3 + ((j * 37) % 40) / 100); g.fillRect(x - s, y - .5, s * 2 + 1, 1.5); g.fillRect(x - .5, y - s, 1.5, s * 2 + 1); }
-  }
+  // one backdrop per project; every scene loops in exactly F frames (k runs 0..2pi once)
+  const vgrad = (g, w, h, a, b) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, w, h); };
+  const floor = (g, w, h, top, bot) => { g.fillStyle = top; g.fillRect(0, h * .82, w, h); g.fillStyle = bot; g.fillRect(0, h * .93, w, h); g.fillStyle = 'rgba(11,18,14,.28)'; g.beginPath(); g.ellipse(w / 2, h * .87, w * .22, h * .045, 0, 0, 7); g.fill(); };
+  const spark = (g, w, h, c, k, col = '#fff') => { g.fillStyle = col; for (let j = 0; j < 5; j++) { const s = 1.5 + 1.5 * Math.abs(Math.sin(k + j * 1.3)), x = (j * 29 + c.i * 11) % (w - 16) + 8, y = h * (.3 + ((j * 37) % 40) / 100); g.fillRect(x - s, y - .5, s * 2 + 1, 1.5); g.fillRect(x - .5, y - s, 1.5, s * 2 + 1); } };
+  const hills = (g, w, h, col, y0, amp, ph) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 4) g.lineTo(x, h * y0 + amp * Math.sin(x / 14 + ph)); g.lineTo(w, h); g.fill(); };
+  const cloud = (g, x, y, s, col = '#fff') => { g.fillStyle = col; g.beginPath(); g.arc(x, y, 5 * s, 0, 7); g.arc(x + 6 * s, y + 1, 4 * s, 0, 7); g.arc(x - 6 * s, y + 1, 4 * s, 0, 7); g.fill(); };
+  const SCENES = {
+    sun: (g, w, h, c, f, k) => {
+      const cx = w * .5, cy = h * .66; vgrad(g, w, h, rgba(c.color, 1), '#f4f1dc'); g.fillStyle = 'rgba(255,255,255,.35)';
+      for (let r = 0; r < 14; r += 2) { const a0 = k / 7 + r * Math.PI / 7, a1 = a0 + Math.PI / 14; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0) * w, cy + Math.sin(a0) * w); g.lineTo(cx + Math.cos(a1) * w, cy + Math.sin(a1) * w); g.fill(); }
+      hills(g, w, h, '#6f9a5c', .78, 3, c.i); floor(g, w, h, '#6f9a5c', '#355241'); spark(g, w, h, c, k);
+    },
+    city: (g, w, h, c, f, k) => {
+      const night = c.model === 'successor'; vgrad(g, w, h, night ? '#213327' : '#cfe1a8', night ? '#e6afc2' : '#f4f1dc');
+      g.fillStyle = night ? '#f4f1dc' : '#fff'; g.beginPath(); g.arc(w * .78, h * .3, 9, 0, 7); g.fill(); if (!night) { cloud(g, ((f / F) * (w + 40) + 20) % (w + 40) - 20, h * .22, 1.2); }
+      for (let j = 0; j < 9; j++) { const bw = 14 + (j * 7) % 9, bx = j * 15 - 4, bh = h * (.3 + ((j * 37) % 30) / 100); g.fillStyle = night ? '#142018' : '#7da38a'; g.fillRect(bx, h * .85 - bh, bw, bh); g.fillStyle = night ? '#e8e7d3' : '#e9f5db'; for (let y = h * .85 - bh + 4; y < h * .8; y += 7) for (let x = bx + 3; x < bx + bw - 3; x += 5) if ((x * 7 + y * 3) % 3 && !(night && (x + y) % 5 === 0 && Math.sin(k + x) > .4)) g.fillRect(x, y, 2, 3); }
+      floor(g, w, h, night ? '#213327' : '#5d8a63', '#142018');
+    },
+    crt: (g, w, h, c, f, k) => {
+      vgrad(g, w, h, '#0b120e', '#213327'); g.fillStyle = '#cfe1a8'; g.beginPath(); g.arc(w / 2, h * .55, 22, Math.PI, 0); g.fill(); g.fillStyle = '#0b120e';
+      for (let y = h * .36; y < h * .55; y += 4) g.fillRect(w / 2 - 24, y + (f / F) * 4, 48, 1.6 + (y - h * .36) / 14);
+      g.fillStyle = '#142018'; g.fillRect(0, h * .55, w, h); g.strokeStyle = 'rgba(207,225,168,.7)'; g.lineWidth = 1;
+      for (let j = -6; j <= 6; j++) { g.beginPath(); g.moveTo(w / 2, h * .55); g.lineTo(w / 2 + j * w * .22, h); g.stroke(); }
+      for (let j = 0; j < 6; j++) { const t = ((j + f / F) % 6) / 6, y = h * .55 + t * t * h * .45; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+      g.fillStyle = 'rgba(11,18,14,.25)'; for (let y = 0; y < h; y += 3) g.fillRect(0, y, w, 1);
+    },
+    night: (g, w, h, c, f, k) => {
+      vgrad(g, w, h, '#142018', '#355241'); g.fillStyle = '#f4f1dc'; g.beginPath(); g.arc(w * .74, h * .3, 13, 0, 7); g.fill(); g.fillStyle = '#d9d6b8'; g.beginPath(); g.arc(w * .7, h * .27, 3, 0, 7); g.arc(w * .78, h * .36, 2, 0, 7); g.fill();
+      spark(g, w, h, c, k, '#e9f5db'); hills(g, w, h, '#213327', .74, 4, c.i); hills(g, w, h, '#142018', .84, 3, c.i + 2); floor(g, w, h, '#142018', '#0b120e');
+    },
+    mood: (g, w, h, c, f, k) => {
+      const cols = ['#e6afc2', '#cfe1a8', '#9fd1c7', '#e0b64a'], cx = w / 2, cy = h * .6;
+      for (let j = 0; j < 8; j++) { const a0 = j * Math.PI / 4 + (f / F) * Math.PI / 2, a1 = a0 + Math.PI / 4; g.fillStyle = cols[j % 4]; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0) * w, cy + Math.sin(a0) * w); g.lineTo(cx + Math.cos(a1) * w, cy + Math.sin(a1) * w); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(cx, cy, 30 + 3 * Math.sin(k), 0, 7); g.fill(); floor(g, w, h, '#a8c97f', '#355241'); spark(g, w, h, c, k);
+    },
+    track: (g, w, h, c, f, k) => {
+      vgrad(g, w, h, '#e9f5db', '#cfe1a8'); g.fillStyle = 'rgba(255,255,255,.85)'; for (const x of [.15, .4, .65, .88]) { g.beginPath(); g.arc(w * x, h * .13, 4 + Math.sin(k + x * 9) * .8, 0, 7); g.fill(); }
+      hills(g, w, h, '#6f9a5c', .5, 2, 1); g.fillStyle = '#e6afc2'; g.beginPath(); g.moveTo(w * .42, h * .52); g.lineTo(w * .58, h * .52); g.lineTo(w * 1.1, h); g.lineTo(-w * .1, h); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.2;
+      for (let j = -2; j <= 2; j++) { g.beginPath(); g.moveTo(w / 2 + j * w * .035, h * .52); g.lineTo(w / 2 + j * w * .3, h); g.stroke(); } floor(g, w, h, 'rgba(0,0,0,0)', 'rgba(0,0,0,0)');
+    },
+    meadow: (g, w, h, c, f, k) => {
+      vgrad(g, w, h, '#f2c9d7', '#fdf3e0'); for (let j = 0; j < 3; j++) cloud(g, ((j * 50 + (f / F) * (w + 60)) % (w + 60)) - 30, h * (.18 + j * .09), 1.1);
+      hills(g, w, h, '#b8d48a', .66, 4, 1); hills(g, w, h, '#8fb872', .78, 3, 3); for (let j = 0; j < 16; j++) { g.fillStyle = j % 2 ? '#fff' : '#e6afc2'; g.fillRect((j * 37) % w, h * (.84 + ((j * 13) % 10) / 100), 2, 2); } floor(g, w, h, '#6f9a5c', '#355241'); spark(g, w, h, c, k);
+    },
+    sky: (g, w, h, c, f, k) => {
+      vgrad(g, w, h, '#cfe1a8', '#fdf3e0'); for (let j = 0; j < 3; j++) cloud(g, ((j * 55 + (f / F) * (w + 70)) % (w + 70)) - 35, h * (.2 + j * .15), 1.6);
+      for (let j = 0; j < 3; j++) { const x = 18 + j * 42, y = h * (.3 + j * .08) + 3 * Math.sin(k + j * 2); g.fillStyle = '#fff'; g.fillRect(x, y, 14, 9); g.fillStyle = '#e6afc2'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 7, y + 5); g.lineTo(x + 14, y); g.fill(); }
+      hills(g, w, h, '#8fb872', .8, 3, 2); floor(g, w, h, '#6f9a5c', '#355241');
+    },
+    tiles: (g, w, h, c, f, k) => {
+      g.fillStyle = '#213327'; g.fillRect(0, 0, w, h); const o = (f / F) * 16;
+      for (let r = -1; r < 9; r++) for (let q = -1; q < 10; q++) { g.fillStyle = (r + q) & 1 ? '#355241' : '#2c4636'; const x = q * 16 + o + (r & 1) * 8 - 8, y = r * 12; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8, y + 6); g.lineTo(x, y + 12); g.lineTo(x - 8, y + 6); g.fill(); }
+      const rg = g.createRadialGradient(w / 2, h * .5, 5, w / 2, h * .5, w * .6); rg.addColorStop(0, 'rgba(233,245,219,.35)'); rg.addColorStop(1, 'rgba(233,245,219,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h); floor(g, w, h, '#142018', '#0b120e');
+    },
+    stage: (g, w, h, c, f, k) => {
+      vgrad(g, w, h, '#0b120e', '#355241'); for (let j = 0; j < 3; j++) { const x = w * (.2 + j * .3), bx = x + Math.sin(k + j * 2.1) * 34; g.fillStyle = 'rgba(233,245,219,.17)'; g.beginPath(); g.moveTo(x - 2, 0); g.lineTo(x + 2, 0); g.lineTo(bx + 16, h * .85); g.lineTo(bx - 16, h * .85); g.fill(); g.fillStyle = '#e6afc2'; g.fillRect(x - 3, 0, 6, 3); }
+      g.fillStyle = '#e8e7d3'; for (let j = 0; j < 6; j++) g.fillRect((j * 23 + 9) % w, h * (.5 + (j % 3) * .06), 2, 2); floor(g, w, h, '#213327', '#0b120e');
+    },
+    sea: (g, w, h, c, f, k) => {
+      vgrad(g, w, h, '#f2c9d7', '#f4f1dc'); g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(w * .7, h * .42, 11, 0, 7); g.fill();
+      ['#7fb0b8', '#5d8f9c', '#3d6f7c'].forEach((col, j) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 4) g.lineTo(x, h * (.62 + j * .1) + 3 * Math.sin(x / 10 - k + j)); g.lineTo(w, h); g.fill(); });
+    },
+    bamboo: (g, w, h, c, f, k) => {
+      vgrad(g, w, h, '#f4f1dc', '#cfe1a8'); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(w / 2, h * .55, 24, 0, 7); g.fill();
+      for (let j = 0; j < 9; j++) { const x = j * 16 + 4 + (j % 2) * 3; g.fillStyle = j % 2 ? '#7da66a' : '#9cc47a'; g.fillRect(x, 0, 5, h); g.fillStyle = '#4b7a4f'; for (let y = 6 + (j * 11) % 18; y < h; y += 22) g.fillRect(x - 1, y, 7, 2); }
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, h * .5 + 3 * Math.sin(k), w, 10); floor(g, w, h, '#6f9a5c', '#355241');
+    },
+    shelves: (g, w, h, c, f, k) => {
+      const tips = c.model === 'tips'; g.fillStyle = tips ? '#213327' : '#355241'; g.fillRect(0, 0, w, h); const cols = tips ? ['#cfe1a8', '#9fd1c7', '#e9f5db', '#b5c99a'] : ['#e6afc2', '#cfe1a8', '#d9c9a0', '#e0b64a'];
+      for (let r = 0; r < 3; r++) { const y = h * (.3 + r * .24); g.fillStyle = '#8a6a43'; g.fillRect(0, y, w, 3); for (let x = 2, j = 0; x < w; j++) { const bw = 5 + ((j * 7 + r * 3) % 4), bh = 12 + ((j * 5 + r * 7) % 9); g.fillStyle = cols[(j + r) % 4]; g.fillRect(x, y - bh, bw, bh); x += bw + 1; } }
+      const rg = g.createRadialGradient(w * .85, h * .1, 2, w * .85, h * .1, 50); rg.addColorStop(0, `rgba(255,240,200,${.45 + .08 * Math.sin(k)})`); rg.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h); floor(g, w, h, '#213327', '#142018');
+    },
+    lab: (g, w, h, c, f, k) => {
+      vgrad(g, w, h, '#142018', '#213327'); g.strokeStyle = '#355241'; g.lineWidth = 1; for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+      [['#cfe1a8', .3, 0], ['#e6afc2', .45, 2]].forEach(([col, y, ph]) => { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); for (let x = 0; x <= w; x += 2) { const v = Math.sin(x / 7 - k + ph) * 6 * Math.sin(x / 31 + ph); x ? g.lineTo(x, h * y + v) : g.moveTo(x, h * y + v); } g.stroke(); });
+      g.strokeStyle = 'rgba(233,245,219,.3)'; for (let j = 1; j < 4; j++) { g.beginPath(); g.arc(w * .85, h * .75, j * 9 + 2 * Math.sin(k), 0, 7); g.stroke(); } floor(g, w, h, '#213327', '#0b120e');
+    },
+  };
+  Object.assign(SCENES, { successor: SCENES.city, intern: SCENES.city, teraton: SCENES.crt, face: SCENES.night, emotion: SCENES.mood, gym: SCENES.track, paws: SCENES.meadow, mail: SCENES.sky, shield: SCENES.tiles, vinyl: SCENES.stage, chase: SCENES.stage, ship: SCENES.sea, cup: SCENES.bamboo, profcheck: SCENES.shelves, tips: SCENES.shelves, clip: SCENES.shelves, lab: SCENES.lab });
+  const keyart = (g, w, h, c, f) => { g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); (SCENES[c.model] || SCENES.sun)(g, w, h, c, f, f / F * Math.PI * 2); g.restore(); };
   function logo(g, w, h, c) {
     const same = c.title.toLowerCase() === c.short.toLowerCase(), words = (same ? (CATWORD[c.cat] || 'CB') : c.title).split(' '), lines = [];
-    for (const wd of words) { const l = lines[lines.length - 1]; if (l && (l + ' ' + wd).length <= 10) lines[lines.length - 1] = l + ' ' + wd; else lines.push(wd); }
+    for (let lim = 10; lim <= 18; lim += 2) { lines.length = 0; for (const wd of words) { const l = lines[lines.length - 1]; if (l && (l + ' ' + wd).length <= lim) lines[lines.length - 1] = l + ' ' + wd; else lines.push(wd); } if (lines.length <= 2) break; }
     let fs = 19; g.font = `900 ${fs}px ${FONT}`; while (fs > 9 && Math.max(...lines.map(l => g.measureText(l).width)) > w * .86) g.font = `900 ${--fs}px ${FONT}`;
-    g.save(); g.translate(w / 2, h * .18); g.rotate(-.05); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    lines.forEach((l, j) => { const y = (j - (lines.length - 1) / 2) * fs * 1.0; g.lineWidth = fs * .3; g.strokeStyle = '#0b120e'; g.strokeText(l, 1, y + 2); g.strokeText(l, 0, y); const gg = g.createLinearGradient(0, y - fs / 2, 0, y + fs / 2); gg.addColorStop(0, '#fff'); gg.addColorStop(1, '#e9f5db'); g.fillStyle = gg; g.fillText(l, 0, y); });
+    g.save(); g.translate(w / 2, h * (.1 + lines.length * .075)); g.rotate(-.05); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    lines.forEach((l, j) => { const y = (j - (lines.length - 1) / 2) * fs * 1.0; g.lineWidth = fs * .3; g.strokeStyle = '#0b120e'; g.strokeText(l, 1, y + 2); g.strokeText(l, 0, y); const gg = g.createLinearGradient(0, y - fs / 2, 0, y + fs / 2); gg.addColorStop(0, '#fff'); gg.addColorStop(1, c.color); g.fillStyle = gg; g.fillText(l, 0, y); });
     g.restore();
   }
   for (const c of channels) {

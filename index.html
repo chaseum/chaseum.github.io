@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261213h" />
+  <link rel="stylesheet" href="style.css?v=20261213j" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -58,7 +58,7 @@
     <section id="s-works" data-title="PROJECTS">
       <h2>Projects</h2>
 
-      <article class="proj" data-model="mail" data-cat="work" data-short="CED Intern" data-name="SDE Intern" data-color="#CFE1A8" data-blurb="Software Development Engineering Intern at Consolidated Electrical Distributors. A distributed messaging proof of concept the team adopted." data-meta="May – Aug 2026 · Irving, TX · C# · .NET · AWS">
+      <article class="proj" data-model="intern" data-cat="work" data-short="CED Intern" data-name="SDE Intern" data-color="#CFE1A8" data-blurb="Software Development Engineering Intern at Consolidated Electrical Distributors. A distributed messaging proof of concept the team adopted." data-meta="May – Aug 2026 · Irving, TX · C# · .NET · AWS">
         <h3>Software Development Engineering Intern</h3>
         <p class="meta">Consolidated Electrical Distributors · May – Aug 2026 · Irving, TX</p>
         <p>Built a C#/.NET distributed messaging proof of concept for the software engineering team, using SQL Server, AWS SNS/SQS FIFO and S3 claim-check storage.</p>
@@ -81,7 +81,7 @@
         </dl></details>
       </article>
 
-      <article class="proj" data-model="viola" data-cat="work" data-short="Thesis" data-name="Honors Thesis" data-color="#D9C9A0" data-blurb="Senior honors thesis: a multimodal pipeline aligning EEG, audio and motion to study leadership in chamber music." data-meta="Apr 2026 – present · UH Honors College · Python">
+      <article class="proj" data-model="thesis" data-cat="work" data-short="Thesis" data-name="Honors Thesis" data-color="#D9C9A0" data-blurb="Senior honors thesis: a multimodal pipeline aligning EEG, audio and motion to study leadership in chamber music." data-meta="Apr 2026 – present · UH Honors College · Python">
         <h3>Senior Honors Thesis</h3>
         <p class="meta">University of Houston Honors College · Apr 2026 – present</p>
         <p>An ongoing study of leadership in chamber music. I implemented a Python multimodal pipeline that aligns EEG, audio and motion data.</p>
@@ -92,7 +92,7 @@
         </dl></details>
       </article>
 
-      <article class="proj" data-model="clip" data-cat="featured" data-short="ProfCheck" data-color="#BDEA9B" data-blurb="A Chrome extension used by 600+ people that adds instructor ratings and grade data to UH course enrollment." data-meta="JavaScript · Chrome extension APIs · 600+ users">
+      <article class="proj" data-model="profcheck" data-cat="featured" data-short="ProfCheck" data-color="#BDEA9B" data-blurb="A Chrome extension used by 600+ people that adds instructor ratings and grade data to UH course enrollment." data-meta="JavaScript · Chrome extension APIs · 600+ users">
         <h3>UH ProfCheck</h3>
         <p class="meta">JavaScript · Chrome Extension APIs · Mar 2026 – present</p>
         <p>A Chrome extension I co-developed that brings instructor ratings and grade data into UH course enrollment. 600+ people use it.</p>
@@ -158,7 +158,7 @@
         <p class="links"><a class="btn" href="https://github.com/chaseum/sekeyity-hackMISSO-26">VIEW CODE</a></p>
       </article>
 
-      <article class="proj" data-model="face" data-cat="tools" data-short="Emotion" data-color="#D9C9A0" data-blurb="Reads facial emotions from a webcam in real time. Labels are smoothed so they don't flicker.">
+      <article class="proj" data-model="emotion" data-cat="tools" data-short="Emotion" data-color="#D9C9A0" data-blurb="Reads facial emotions from a webcam in real time. Labels are smoothed so they don't flicker.">
         <h3>Emotion Detector</h3>
         <p class="meta">TensorFlow · OpenCV · MobileNetV2</p>
         <p>A full training pipeline with two models, a custom CNN and a MobileNetV2 grayscale backbone, plus evaluation scripts. OpenCV's DNN finds the face, and live inference smooths the predictions with hysteresis so the label doesn't jump between emotions every frame.</p>
@@ -183,7 +183,7 @@
         <p class="links"><a class="btn" href="https://github.com/chaseum/Neo-Retro-Battleship">VIEW CODE</a></p>
       </article>
 
-      <article class="proj" data-model="clip" data-cat="tools" data-short="Code Tips" data-color="#E9F5DB" data-blurb="Clean Code rules packaged as an agent skill, each with a before and after example.">
+      <article class="proj" data-model="tips" data-cat="tools" data-short="Code Tips" data-color="#E9F5DB" data-blurb="Clean Code rules packaged as an agent skill, each with a before and after example.">
         <h3>code-tips-skill</h3>
         <p class="meta">Agent skill</p>
         <p>Clean Code principles as a skill an AI coding agent can follow. Every rule comes with an anti-pattern and a fixed version of the same code.</p>
@@ -198,7 +198,7 @@
       </article>
     </section>
 
-    <section id="s-about" data-title="ABOUT ME" data-name="Chase Beeler" data-model="viola" data-cat="me" data-short="Chase" data-color="#CFE1A8" data-meta="University of Houston · CS · May 2027" data-blurb="CS student at the University of Houston, graduating May 2027. I build backend services, ML pipelines and games.">
+    <section id="s-about" data-title="ABOUT ME" data-name="Chase Beeler" data-model="chase" data-cat="me" data-short="Chase" data-color="#CFE1A8" data-meta="University of Houston · CS · May 2027" data-blurb="CS student at the University of Houston, graduating May 2027. I build backend services, ML pipelines and games.">
       <h2>About</h2>
       <p>Computer science major at the University of Houston, graduating May 2027. I build backend services, multimodal ML pipelines and small games, and I do computer vision and EEG research in two labs.</p>
       <p>I also play viola in orchestra, which is why the monster in The Successor is a viola.</p>
@@ -221,6 +221,6 @@
     </section>
   </main>
 
-  <script type="module" src="app.js?v=20261213h" onerror="document.documentElement.classList.add('plain-view')"></script>
+  <script type="module" src="app.js?v=20261213j" onerror="document.documentElement.classList.add('plain-view')"></script>
 </body>
 </html>
