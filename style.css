@@ -383,3 +383,7 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 #banner .logo p .d4 { top: calc(var(--u) * -5); left: calc(var(--u) * 16); width: calc(var(--u) * 5.5); aspect-ratio: 1; border-radius: 50%; background: var(--pink, #e6afc2); box-shadow: calc(var(--u) * 9) calc(var(--u) * 2) 0 #e9f5db, calc(var(--u) * 18) calc(var(--u) * -1) 0 #e8e7d3; animation-duration: 3.4s; animation-delay: -.5s; }
 @keyframes sfloat { to { translate: 0 calc(var(--u) * -3); rotate: 14deg; } }
 @media (prefers-reduced-motion: reduce) { #banner .logo p i, #banner .logo p::after { animation: none; } }
+
+/* v26: folder tiles are the animated 3D open folder; blurb gets a nested inner ring like the reference's stacked plates */
+.tile.folder > .spr { inset: 0 !important; left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; border-radius: 0; image-rendering: auto; background-size: 1600% 100%; }
+#banner .logo p::before { box-shadow: 0 0 0 1px rgba(233,245,219,.2), inset 0 0 0 calc(var(--u) * 3.2) rgba(11,18,14,0), inset 0 0 0 calc(var(--u) * 3.6) rgba(233,245,219,.16); }

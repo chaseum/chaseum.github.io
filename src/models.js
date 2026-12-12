@@ -1,7 +1,7 @@
 // Renders each project's low-poly model once, returns one PNG data URL per channel (null if WebGL is unavailable).
 import * as THREE from 'three';
 
-export async function renderIcons(channels) {
+export async function renderIcons(channels, folders = []) {
   try { await Promise.all([document.fonts.load('900 40px Nunito'), document.fonts.load('900 40px "M PLUS Rounded 1c"')]); } catch {}
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false, alpha: true }); if (!renderer.getContext()) return null; } catch { return null; }
@@ -171,13 +171,20 @@ export async function renderIcons(channels) {
   }
   /* ---------- open folder: the folder's projects rise out of it and sink back ---------- */
   const openFolder = (name, kidIds) => g => {
-    P(g, box(3.1, 1.7, .16), COL.sage, 0, .85, -.55); P(g, box(1.1, .22, .16), COL.sage, -.95, 1.8, -.55); P(g, box(3.1, .08, 1.0), COL.sage, 0, .04, -.1);
-    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.5); m.position.set((k - (arr.length - 1) / 2) * .85, 1.5, -.2 + (k % 2) * .12); g.add(m); return { m, k, x: m.position.x, z: m.position.z, ph: k * 1.7 }; });
-    const pivot = new THREE.Group(); pivot.position.set(0, .08, .4); g.add(pivot);
-    P(pivot, box(3.1, 1.5, .12), COL.mint, 0, .75, 0); const ic = new THREE.Group(); ic.rotation.y = Math.PI; ic.position.y = .1; pivot.add(ic); (FOLDERS[name] || FOLDERS.Tools)(ic);
+    // back panel + tab + rim, dark inside face so depth reads
+    P(g, box(3.1, 1.9, .14), COL.sage, 0, .95, -.6); P(g, box(1.2, .26, .14), COL.sage, -.95, 2.03, -.6); P(g, box(3.1, .1, .15), COL.mint, 0, 1.9, -.6); P(g, box(2.86, 1.62, .05), COL.deep, 0, .9, -.5);
+    const sheets = [0, 1, 2].map(k => P(g, box(2.3, 1.4, .03), k % 2 ? COL.cream : COL.mint, (k - 1) * .12, .85 + k * .06, -.42 + k * .12));
+    const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.6); m.position.set((k - (arr.length - 1) / 2) * .95, .5, -.15 + (k % 2) * .1); g.add(m); return { m, x: m.position.x, z: m.position.z, ph: k * 1.7 }; });
+    // front panel: shorter than the back, leaning back so the mouth stays open, folder icon on its outside
+    const pivot = new THREE.Group(); pivot.position.set(0, .05, .55); g.add(pivot);
+    P(pivot, box(3.1, .85, .12), COL.mint, 0, .425, 0); P(pivot, box(3.1, .1, .14), COL.sage, 0, .83, 0);
+    const ic = new THREE.Group(); ic.position.set(0, -.28, .08); ic.scale.setScalar(.8); pivot.add(ic); (FOLDERS[name] || FOLDERS.Tools)(ic);
+    const sparks = [0, 1, 2, 3].map(k => ({ m: P(g, ico(.07), k % 2 ? COL.pink : COL.cream, 0, 0, .3), ph: k * 1.6 }));
     g.userData.tick = t => {
-      pivot.rotation.x = 1.25 + Math.sin(2 * t) * .05;
-      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, .2 + r * 1.3, o.z); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; }
+      pivot.rotation.x = -.3 + Math.sin(2 * t) * .04;
+      for (const o of kids) { const r = .5 + .5 * Math.sin(t + o.ph); o.m.position.set(o.x, .55 + r * 1.5, o.z); o.m.rotation.z = Math.sin(2 * t + o.ph) * .12; o.m.rotation.y = Math.sin(t + o.ph) * .4; }
+      sheets.forEach((q, k) => { q.rotation.z = Math.sin(2 * t + k) * .03; });
+      for (const o of sparks) { const a = 3 * t + o.ph; o.m.position.set(Math.cos(a) * 1.6, 3.5 + Math.sin(2 * a) * .3, .3); o.m.scale.setScalar(.7 + .5 * Math.sin(a)); }
     };
   };
 
@@ -242,6 +249,14 @@ export async function renderIcons(channels) {
     const cv = document.createElement('canvas'); cv.width = T; cv.height = TH; cv.getContext('2d').drawImage(sv, 0, 0); const url = cv.toDataURL('image/png'); art.push(url); icon.push(url);
   }
   cam.aspect = 1; cam.updateProjectionMatrix(); cam.position.set(1.4, 2.5, 5.2); cam.lookAt(0, 1.15, 0);
+  // folder tiles: the open 3D folder with its projects hopping out, 16 looping frames each
+  const fstrip = {};
+  for (const fo of folders) {
+    const m = make(0, openFolder(fo.title, fo.kids.map(k => k.i)), true); m.rotation.y = -.3; scene.add(m); renderer.setSize(S, S, false);
+    const sv = document.createElement('canvas'); sv.width = S * F; sv.height = S; const sg = sv.getContext('2d', { willReadFrequently: true });
+    for (let f = 0; f < F; f++) { m.userData.tick?.((f / F) * Math.PI * 2); renderer.render(scene, cam); sg.drawImage(renderer.domElement, f * S, 0); pixelate(sg, f * S, S, S); }
+    fstrip[fo.title] = sv.toDataURL('image/png'); scene.remove(m);
+  }
   renderer.dispose();
 
   // the live top-screen stage: the selected model turns, bobs and pops in, and follows the pointer
@@ -271,5 +286,5 @@ export async function renderIcons(channels) {
       point(x, y) { px = x; py = y; },
     };
   }
-  return { icon, art, strip, makeStage };
+  return { icon, art, strip, fstrip, makeStage };
 }

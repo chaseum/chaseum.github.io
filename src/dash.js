@@ -51,7 +51,7 @@ addEventListener('pointerdown', firstGesture, { once: true }); addEventListener(
 /* ---------- the two screens ---------- */
 const dash = $('#dash'), topScr = $('#topscr'), bannerEl = $('#banner'), manualEl = $('#manual'), listEl = $('#list'), bodyEl = $('#body'), tocEl = $('#toc'), bubble = $('#bubble');
 const G = (p, f = 'currentColor') => `<svg viewBox="0 0 24 24" fill="${f}" aria-hidden="true">${p}</svg>`;
-let art = [], icons = [], strips = [], stage = null, view = 'grid', path = null, sel = 0, mode = 'home', cur = top;
+let art = [], icons = [], strips = [], fstrips = {}, stage = null, view = 'grid', path = null, sel = 0, mode = 'home', cur = top;
 const gcols = () => 5;
 const img = (src, cls) => { const e = new Image(); e.alt = ''; e.src = src; if (cls) e.className = cls; return e; };
 const iconOf = c => icons[c.i], artOf = c => art[c.i];
@@ -76,7 +76,7 @@ function build() {
     const li = make('li');
     if (k < cur.length) {
       const c = cur[k], b = make('button', 'tile' + (c.folder ? ' folder' : '')); b.type = 'button'; b.style.setProperty('--c', c.color); b.style.setProperty('--i', k); b.setAttribute('aria-label', c.title);
-      if (c.folder) { b.insertAdjacentHTML('beforeend', FSHAPE); const g = make('span', 'ficon'); g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon}</svg>`; b.append(g); } else { if (strips.length) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${strips[c.i]})`; b.append(s); b.append(make('span', 'rib', c.short), make('span', 'badge', (c.cat || 'me')[0].toUpperCase()), make('span', 'seal'), make('span', 'code', `CB-${c.short.replace(/[^A-Za-z0-9]/g, '').toUpperCase()}-USA`)); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
+      if (c.folder && fstrips[c.title]) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${fstrips[c.title]})`; b.append(s); } else if (c.folder) { b.insertAdjacentHTML('beforeend', FSHAPE); const g = make('span', 'ficon'); g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon}</svg>`; b.append(g); } else { if (strips.length) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${strips[c.i]})`; b.append(s); b.append(make('span', 'rib', c.short), make('span', 'badge', (c.cat || 'me')[0].toUpperCase()), make('span', 'seal'), make('span', 'code', `CB-${c.short.replace(/[^A-Za-z0-9]/g, '').toUpperCase()}-USA`)); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
       b.addEventListener('click', () => (k === sel ? openItem(c) : select(k)));
       b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && k !== sel) select(k, false); });
       li.append(b);
@@ -190,7 +190,7 @@ $('#coins').textContent = items.length;
 
 /* ---------- go ---------- */
 (async () => {
-  const [r] = await Promise.all([renderIcons(items), new Promise(res => setTimeout(res, 3000))]); if (r) { icons = r.icon; art = r.art; strips = r.strip; stage = r.makeStage(stageCv); }
+  const [r] = await Promise.all([renderIcons(items, top.filter(c => c.folder)), new Promise(res => setTimeout(res, 3000))]); if (r) { icons = r.icon; art = r.art; strips = r.strip; fstrips = r.fstrip; stage = r.makeStage(stageCv); }
   // folders borrow their kids' icons, so give them a slot in the arrays
   build(); dash.hidden = false; document.documentElement.classList.add('dash-on');
   requestAnimationFrame(() => dash.classList.add('in'));
