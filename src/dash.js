@@ -165,7 +165,7 @@ function closeManual() {
 }
 function openHelp() {
   if (mode !== 'home') return; const keys = make('ul', 'keys');
-  [['Arrows or WASD', 'Move'], ['Enter', 'Open'], ['M', 'Manual'], ['Esc / B', 'Back'], ['V', 'Row or grid view'], ['N', 'Sound on/off']].forEach(([k, t]) => { const li = make('li'); li.append(make('b', '', k), t); keys.append(li); });
+  [['Arrows or WASD', 'Move'], ['Enter', 'Open'], ['M', 'Details'], ['Esc / B', 'Back'], ['V', 'Row or grid view'], ['N', 'Sound on/off']].forEach(([k, t]) => { const li = make('li'); li.append(make('b', '', k), t); keys.append(li); });
   const snd = make('button', 'btn', ''); snd.type = 'button'; const paint = () => { snd.textContent = muted ? 'Sound: off' : 'Sound: on'; }; paint(); snd.addEventListener('click', () => { toggleMute(); paint(); });
   const w = make('div'); w.append(snd);
   showManual('Settings and help', '', [{ t: 'Controls', n: [keys] }, { t: 'Sound', n: [w] }]);
