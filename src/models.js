@@ -179,7 +179,7 @@ export async function renderIcons(channels, folders = []) {
     P(root, box(.12, 1.5, .4), 0xd9d7c3, -1.5, .85, -.12);
     P(root, box(.3, .13, .11), 0x9fd1c7, -.25, 1.62, .06); P(root, box(.3, .13, .11), COL.tan, .75, 1.6, .06);
     const kids = kidIds.slice(0, 4).map((id, k, arr) => { const m = make(id, null, true); m.scale.multiplyScalar(.55); m.position.set((k - (arr.length - 1) / 2) * .9, .9, .12); root.add(m); return { m, x: m.position.x, ph: k * 1.7 }; });
-    const fs = new THREE.Shape(); fs.moveTo(-1.55, 0); fs.lineTo(-1.55, 1.0); fs.lineTo(-.45, 1.0); fs.lineTo(-.2, 1.22); fs.lineTo(1.55, 1.22); fs.lineTo(1.55, 0); fs.closePath();
+    const fs = new THREE.Shape(); fs.moveTo(-1.55, 0); fs.lineTo(-1.55, .82); fs.lineTo(-.45, .82); fs.lineTo(-.2, 1.02); fs.lineTo(1.55, 1.02); fs.lineTo(1.55, 0); fs.closePath();
     const flap = new THREE.Group(); flap.position.set(0, .02, .3); root.add(flap);
     P(flap, new THREE.ExtrudeGeometry(fs, { depth: .08, bevelEnabled: false }), COL.matcha, 0, 0, 0);
     const ic = new THREE.Group(); ic.position.set(0, -.28, .1); ic.scale.setScalar(.85); flap.add(ic); (FOLDERS[name] || FOLDERS.Tools)(ic);
