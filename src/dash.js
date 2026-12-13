@@ -77,6 +77,8 @@ $('#vRow').addEventListener('click', () => setView('row')); $('#vGrid').addEvent
 
 /* ---------- list (row view or grid view) ---------- */
 function build() {
+  // rebuilding drops the focused tile or Back button; put keyboard focus back on the selection
+  const refocus = listEl.contains(document.activeElement) || document.activeElement === $('#back');
   listEl.replaceChildren(); listEl.className = 'list ' + view;
   const n = gcols(), slots = view === 'grid' ? Math.max(n * 3, Math.ceil(cur.length / n) * n) : cur.length;
   for (let k = 0; k < slots; k++) {
@@ -92,7 +94,7 @@ function build() {
   }
   listEl.style.setProperty('--cols', n); 
   $('#back').hidden = !path; $('#vRow').classList.toggle('on', view === 'row'); $('#vGrid').classList.toggle('on', view === 'grid');
-  select(Math.min(sel, cur.length - 1), false, true);
+  select(Math.min(sel, cur.length - 1), refocus, true);
 }
 const tilesEl = () => [...listEl.querySelectorAll('.tile')];
 function select(k, focus = true, quiet = false) {
@@ -100,7 +102,7 @@ function select(k, focus = true, quiet = false) {
   tilesEl().forEach((t, i) => { t.classList.toggle('on', i === k); t.tabIndex = i === k ? 0 : -1; });
   bodyEl.style.setProperty('--sel', k); listEl.style.setProperty('--sel', k);
   if (!quiet) { bubble.classList.remove('swing'); void bubble.offsetWidth; bubble.classList.add('swing'); }
-  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta; bubble.hidden = false; bodyEl.classList.toggle('gridv', view === 'grid');
+  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta; $('#more').hidden = !!c.folder; bubble.hidden = false; bodyEl.classList.toggle('gridv', view === 'grid');
   $('#edgeL').classList.toggle('off', k === 0); $('#edgeR').classList.toggle('off', k === cur.length - 1);
   banner(c); if (focus) tilesEl()[k]?.focus({ preventScroll: true });
 }

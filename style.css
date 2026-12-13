@@ -79,7 +79,7 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 .views { display: flex; gap: calc(var(--u) * 5); }
 .vbtn { all: unset; cursor: pointer; width: calc(var(--u) * 17); height: calc(var(--u) * 17); border-radius: calc(var(--u) * 4); border: calc(var(--u) * 1.5) solid var(--mid); background: rgba(5,10,7,.5); display: grid; place-content: center; grid-template-columns: repeat(2, calc(var(--u) * 4.5)); gap: calc(var(--u) * 1.5); } .vbtn i { display: block; background: var(--sage); border-radius: 1px; } .vbtn:first-child { grid-template-columns: calc(var(--u) * 8); } .vbtn:first-child i { height: calc(var(--u) * 8); }
 .vbtn:last-child i { width: calc(var(--u) * 4.5); height: calc(var(--u) * 4.5); } .vbtn.on { border-color: var(--cream); background: var(--mid); }
-.body { position: relative; flex: 1; min-height: 0; --cx: calc(var(--u) * (56 + min(var(--sel, 0), 2) * 77)); --bl: clamp(calc(var(--u) * 6), calc(var(--cx) - var(--u) * 100), calc(var(--u) * 114)); } .body[hidden] { display: none; }
+.body { position: relative; flex: 1; min-height: 0; --cx: calc(var(--u) * (56 + min(var(--sel, 0), 2) * 77)); --bl: clamp(calc(var(--u) * 6), calc(var(--cx) - var(--u) * 113), calc(var(--u) * 88)); } .body[hidden] { display: none; }
 .bubble { position: absolute !important; left: var(--bl); top: calc(var(--u) * 12); width: calc(var(--u) * 200); text-align: center; padding: calc(var(--u) * 5) calc(var(--u) * 10); border-radius: calc(var(--u) * 7); background: var(--cream); color: var(--ink); box-shadow: 0 calc(var(--u) * 2) 0 rgba(0,0,0,.45); line-height: 1.25; z-index: 2; }
 .bubble::after { content: ""; position: absolute; left: calc(var(--cx) - var(--bl)); bottom: calc(var(--u) * -7); transform: translateX(-50%); border: calc(var(--u) * 4) solid transparent; border-top-color: var(--cream); border-bottom: 0; border-width: calc(var(--u) * 7) calc(var(--u) * 5) 0; }
 .bubble b { display: block; font-size: max(13px, calc(var(--u) * 11)); } .bubble span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: max(11px, calc(var(--u) * 8)); color: #4c6050; font-weight: 700; min-height: 1.2em; } .bubble[hidden] { display: none; }
@@ -460,6 +460,9 @@ body.kbd .reach a { pointer-events: none; }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) {
   #banner .stage, #banner.isfolder .stage { left: 2vw; right: auto; width: 96vw; height: 34vh; bottom: 7vh; aspect-ratio: auto; }
   .bubble span { white-space: normal; }
+  /* "Details" has an 11px font floor, so reserve its real width or it covers the subtitle */
+  .bubble { padding-left: max(calc(var(--u) * 38), calc(var(--u) * 4 + 42px)); padding-right: max(calc(var(--u) * 38), calc(var(--u) * 4 + 42px)); }
+  .bubble button { right: calc(var(--u) * 4); }
 }
 
 /* v33 contact row anchored under the description */
@@ -470,3 +473,4 @@ body.kbd .reach a { pointer-events: none; }
 .reach .r1:hover, .reach .r1:focus-visible { box-shadow: inset calc(var(--u) * 3) 0 0 #e6afc2, 0 calc(var(--u) * 1.5) 0 rgba(0,0,0,.28); }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { .reach { margin-left: calc(var(--u) * 2); gap: calc(var(--u) * 2); } .reach a { padding: calc(var(--u) * 2) calc(var(--u) * 4.5); font-size: max(10px, calc(var(--u) * 4.6)); } .reach .r1 { padding-left: calc(var(--u) * 8); min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; } }
 .applet.muted { opacity: .75; } .applet.muted svg { color: #e6afc2; }
+.bubble button[hidden] { display: none; } /* folders have no write-up; all:unset had overridden [hidden] */
