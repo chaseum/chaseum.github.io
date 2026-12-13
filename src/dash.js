@@ -159,6 +159,7 @@ function showManual(title, meta, secs, color) {
   });
   const more = () => mframe.classList.toggle('more', manualEl.scrollHeight - manualEl.scrollTop - manualEl.clientHeight > 8); manualEl.onscroll = more; setTimeout(more, 60);
   manualEl.scrollTop = 0; bodyEl.hidden = true; tocEl.hidden = false; $('#open').hidden = true; $('#back').hidden = false; play('select');
+  manualEl.focus({ preventScroll: true }); // the tile or button that opened this is now hidden
 }
 function openManual(c = cur[sel]) { if (c.folder || mode !== 'home') return; showManual(c.title, c.meta, sectionsOf(c), c.color); }
 function closeManual() {

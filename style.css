@@ -346,6 +346,9 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 /* back button lives in the bottom bar, left of Open, like the real HOME */
 .backbtn { left: 0 !important; bottom: 0 !important; height: calc(var(--u) * 30); padding: 0 calc(var(--u) * 14) !important; border-radius: 0 !important; background: transparent !important; color: #fff !important; border: 0 !important; border-right: 1px solid rgba(255,255,255,.22) !important; display: flex; align-items: center; z-index: 4; box-shadow: none !important; }
 .backbtn:hover { background: rgba(255,255,255,.12) !important; }
+/* write-up: Open is hidden, so Back brings its own dark bar and the contents list stops above it */
+#dash.reading .backbtn { right: 0; background: linear-gradient(#4a4a48, #1d1e1c) !important; border-right: 0 !important; }
+#dash.reading .toc { margin-bottom: calc(var(--u) * 30); }
 
 /* v22: tiles are game labels with full-bleed scene art; top screen shows the island on the sky (no card) */
 .tile > img, .tile > .mini, .tile .spr { inset: 24% 21% 14% 6% !important; left: 6% !important; right: 21% !important; top: 24% !important; bottom: 14% !important; border-radius: 4%; background-size: 1600% 100%; }
