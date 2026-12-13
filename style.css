@@ -463,6 +463,9 @@ body.kbd .reach a { pointer-events: none; }
   /* "Details" has an 11px font floor, so reserve its real width or it covers the subtitle */
   .bubble { padding-left: max(calc(var(--u) * 38), calc(var(--u) * 4 + 42px)); padding-right: max(calc(var(--u) * 38), calc(var(--u) * 4 + 42px)); }
   .bubble button { right: calc(var(--u) * 4); }
+  /* grid view: a long subtitle wraps over the top row of icons, so widen the bubble and start the grid lower */
+  .gridv .bubble { width: calc(var(--u) * 300); }
+  .list.grid { margin-top: max(calc(var(--u) * 40), calc(var(--u) * 6 + 58px)); }
 }
 
 /* v33 contact row anchored under the description */
