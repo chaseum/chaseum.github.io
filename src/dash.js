@@ -202,7 +202,7 @@ addEventListener('keydown', e => {
   }
   const n = gcols(), key = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' }[k.toLowerCase()] || k, dir = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: view === 'grid' ? n : 0, ArrowUp: view === 'grid' ? -n : 0 }[key];
   if (dir !== undefined) { e.preventDefault(); if (dir) select(sel + dir); }
-  else if (k === 'Enter' || k === ' ') { if (e.target.closest?.('button') && !e.target.classList.contains('tile')) return; e.preventDefault(); openItem(); }
+  else if (k === 'Enter' || k === ' ') { if (e.target.closest?.('button, a') && !e.target.classList.contains('tile')) return; e.preventDefault(); openItem(); }
   else if (k === 'm' || k === 'M') openManual();
   else if (k === 'v' || k === 'V') setView(view === 'row' ? 'grid' : 'row');
   else if (k === 'Escape' || k === 'Backspace' || k === 'b' || k === 'B') { e.preventDefault(); goBack(); }
