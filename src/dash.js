@@ -154,7 +154,7 @@ function showManual(title, meta, secs, color) {
   secs.forEach((s, k) => {
     const sec = make('section'); sec.id = 'sec' + k; sec.style.setProperty('--k', k);
     if (s.t !== 'Overview' || secs.length > 1) sec.append(make('h3', '', s.t));
-    const bub = make('div', 'bub'); s.n.forEach(n => bub.append(n.cloneNode ? n.cloneNode(true) : n)); sec.append(bub); manualEl.append(sec);
+    const bub = make('div', 'bub'); s.n.forEach(n => bub.append(n.isConnected ? n.cloneNode(true) : n)); sec.append(bub); manualEl.append(sec);
     const b = make('button', 'tocrow', s.t); b.type = 'button'; b.addEventListener('click', () => { play('tick'); manualEl.scrollTo({ top: sec.offsetTop - manualEl.offsetTop - 6, behavior: 'smooth' }); bub.classList.remove('pulse'); void bub.offsetWidth; bub.classList.add('pulse'); }); tocEl.append(b);
   });
   const more = () => mframe.classList.toggle('more', manualEl.scrollHeight - manualEl.scrollTop - manualEl.clientHeight > 8); manualEl.onscroll = more; setTimeout(more, 60);
@@ -169,11 +169,11 @@ function closeManual() {
 function openHelp() {
   if (mode !== 'home') return; const keys = make('ul', 'keys');
   [['Arrows or WASD', 'Move'], ['Enter', 'Open'], ['M', 'Details'], ['Esc / B', 'Back'], ['V', 'Row or grid view'], ['N', 'Sound on/off']].forEach(([k, t]) => { const li = make('li'); li.append(make('b', '', k), t); keys.append(li); });
-  const snd = make('button', 'btn', ''); snd.type = 'button'; const paint = () => { snd.textContent = muted ? 'Sound: off' : 'Sound: on'; }; paint(); snd.addEventListener('click', () => { toggleMute(); paint(); });
+  const snd = make('button', 'btn'); snd.type = 'button'; snd.id = 'sndh'; snd.addEventListener('click', toggleMute); // N also toggles, so paintSound keeps the label
   const w = make('div'); w.append(snd);
-  showManual('Settings and help', '', [{ t: 'Controls', n: [keys] }, { t: 'Sound', n: [w] }]);
+  showManual('Settings and help', '', [{ t: 'Controls', n: [keys] }, { t: 'Sound', n: [w] }]); paintSound();
 }
-function paintSound() { if (!sndBtn) return; const t = muted ? 'Sound off' : 'Sound on'; sndBtn.ariaLabel = t; sndBtn.dataset.tip = t; sndBtn.setAttribute('aria-pressed', String(!muted)); sndBtn.classList.toggle('muted', muted); sndBtn.innerHTML = G(muted ? SND_OFF : SND_ONP); }
+function paintSound() { const h = $('#sndh'); if (h) h.textContent = muted ? 'Sound: off' : 'Sound: on'; if (!sndBtn) return; const t = muted ? 'Sound off' : 'Sound on'; sndBtn.ariaLabel = t; sndBtn.dataset.tip = t; sndBtn.setAttribute('aria-pressed', String(!muted)); sndBtn.classList.toggle('muted', muted); sndBtn.innerHTML = G(muted ? SND_OFF : SND_ONP); }
 function toggleMute() {
   muted = !muted; localStorage.setItem('mute', muted ? '1' : '0');
   if (master) master.gain.value = muted ? 0 : 1;
