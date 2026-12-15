@@ -93,7 +93,7 @@ function build() {
     listEl.append(li);
   }
   listEl.style.setProperty('--cols', n); 
-  $('#back').hidden = !path; $('#vRow').classList.toggle('on', view === 'row'); $('#vGrid').classList.toggle('on', view === 'grid');
+  $('#back').hidden = !path; for (const [b, v] of [[$('#vRow'), 'row'], [$('#vGrid'), 'grid']]) { b.classList.toggle('on', view === v); b.setAttribute('aria-pressed', String(view === v)); }
   select(Math.min(sel, cur.length - 1), refocus, true);
 }
 const tilesEl = () => [...listEl.querySelectorAll('.tile')];
@@ -115,7 +115,7 @@ function banner(c) {
   else if (c.folder) { const g = make('div', 'collage'); c.kids.forEach(k => g.append(img(artOf(k)))); bannerEl.append(g); } else if (art.length) bannerEl.append(img(artOf(c), 'art'));
   bannerEl.classList.remove('pop'); void bannerEl.offsetWidth; bannerEl.classList.add('pop');
 }
-function setView(v) { if (v === view) return; view = v; play('tick'); build(); }
+function setView(v) { if (mode === 'manual') closeManual(); if (v === view) return; view = v; play('tick'); build(); }
 function enterFolder(c) { path = c; cur = c.kids; sel = 0; play('select'); build(); }
 function goBack() { if (mode === 'manual') return closeManual(); if (!path) return; const f = path; path = null; cur = top; sel = top.indexOf(f); play('back'); build(); }
 function goHome(k) { if (mode === 'manual') closeManual(); path = null; cur = top; sel = k; build(); }
@@ -167,7 +167,7 @@ function closeManual() {
   $('#back').hidden = !path; play('back'); tilesEl()[sel]?.focus({ preventScroll: true });
 }
 function openHelp() {
-  if (mode !== 'home') return; const keys = make('ul', 'keys');
+  const keys = make('ul', 'keys');
   [['Arrows or WASD', 'Move'], ['Enter', 'Open'], ['M', 'Details'], ['Esc / B', 'Back'], ['V', 'Row or grid view'], ['N', 'Sound on/off']].forEach(([k, t]) => { const li = make('li'); li.append(make('b', '', k), t); keys.append(li); });
   const snd = make('button', 'btn'); snd.type = 'button'; snd.id = 'sndh'; snd.addEventListener('click', toggleMute); // N also toggles, so paintSound keeps the label
   const w = make('div'); w.append(snd);
