@@ -24,7 +24,8 @@ const top = [byId('s-about'), folder('Experience', items.filter(c => c.cat === '
   folder('Hackathons', items.filter(c => c.cat === 'hacks'), '#E6AFC2'), folder('Tools', items.filter(c => c.cat === 'tools'), '#CFE1A8'), byId('s-contact')];
 
 /* ---------- audio (short UI sounds, unlocked by the first click or key) ---------- */
-let actx = null, master = null, muted = localStorage.getItem('mute') === '1';
+let actx = null, master = null, muted = false;
+try { muted = localStorage.getItem('mute') === '1'; } catch {} // storage can be blocked; the page must still start
 function audio() {
   if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(actx.destination); }
   if (actx.state === 'suspended') actx.resume(); return actx;
@@ -175,7 +176,7 @@ function openHelp() {
 }
 function paintSound() { const h = $('#sndh'); if (h) h.textContent = muted ? 'Sound: off' : 'Sound: on'; if (!sndBtn) return; const t = muted ? 'Sound off' : 'Sound on'; sndBtn.ariaLabel = t; sndBtn.dataset.tip = t; sndBtn.setAttribute('aria-pressed', String(!muted)); sndBtn.classList.toggle('muted', muted); sndBtn.innerHTML = G(muted ? SND_OFF : SND_ONP); }
 function toggleMute() {
-  muted = !muted; localStorage.setItem('mute', muted ? '1' : '0');
+  muted = !muted; try { localStorage.setItem('mute', muted ? '1' : '0'); } catch {}
   if (master) master.gain.value = muted ? 0 : 1;
   if (!muted) { audio(); sfx.select(); }
   paintSound(); toast.textContent = muted ? 'Sound off' : 'Sound on'; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 900);
@@ -224,4 +225,4 @@ $('#coins').textContent = items.length;
   build(); dash.hidden = false; document.documentElement.classList.add('dash-on');
   requestAnimationFrame(() => dash.classList.add('in'));
   const boot = $('#boot'); boot && (boot.classList.add('done'), setTimeout(() => boot.remove(), 600));
-})();
+})().catch(e => { console.error(e); document.documentElement.classList.add('plain-view'); }); // never leave visitors on the splash

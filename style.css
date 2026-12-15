@@ -14,7 +14,7 @@ html.js:not(.plain-view) #plain { display: none; }
 html.plain-view #dash, html.plain-view #boot { display: none; }
 #plain section { background: rgba(255,255,255,.06); border-radius: 14px; padding: 1rem 1.4rem; margin: 1.6rem 0; }
 #plain h1 { font-size: 3rem; margin: 0; } #plain h2 { margin: 0 0 .4rem; font-size: 1.8rem; } #plain h3 { margin: .8rem 0 .2rem; font-size: 1.35rem; }
-#plain a { color: var(--matcha); }
+#plain a:not(.btn) { color: var(--matcha); }
 
 /* shared by #plain and the detail sheet */
 .meta { color: var(--pink); font-weight: 800; font-size: .95rem; margin: .15rem 0 .5rem; }
