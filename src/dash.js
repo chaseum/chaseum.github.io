@@ -129,10 +129,12 @@ function openItem(c = cur[sel]) {
   launch(c);
 }
 function launch(c) {
+  if (topScr.classList.contains('flash')) return; // already launching: a double click would open two tabs
   const nav = tab(), t = tilesEl()[cur.indexOf(c)]; play('select'); t?.classList.add('launch'); topScr.classList.add('flash');
   setTimeout(() => { topScr.classList.remove('flash'); t?.classList.remove('launch'); nav(c.link); }, 420);
 }
 
+const glide = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 /* ---------- Manual: the write-up on the top screen, table of contents on the bottom ---------- */
 function sectionsOf(c) {
   const el = c.el, out = [];
@@ -156,7 +158,7 @@ function showManual(title, meta, secs, color) {
     const sec = make('section'); sec.id = 'sec' + k; sec.style.setProperty('--k', k);
     if (s.t !== 'Overview' || secs.length > 1) sec.append(make('h3', '', s.t));
     const bub = make('div', 'bub'); s.n.forEach(n => bub.append(n.isConnected ? n.cloneNode(true) : n)); sec.append(bub); manualEl.append(sec);
-    const b = make('button', 'tocrow', s.t); b.type = 'button'; b.addEventListener('click', () => { play('tick'); manualEl.scrollTo({ top: sec.offsetTop - manualEl.offsetTop - 6, behavior: 'smooth' }); bub.classList.remove('pulse'); void bub.offsetWidth; bub.classList.add('pulse'); }); tocEl.append(b);
+    const b = make('button', 'tocrow', s.t); b.type = 'button'; b.addEventListener('click', () => { play('tick'); manualEl.scrollTo({ top: sec.offsetTop - manualEl.offsetTop - 6, behavior: glide() }); bub.classList.remove('pulse'); void bub.offsetWidth; bub.classList.add('pulse'); }); tocEl.append(b);
   });
   const more = () => mframe.classList.toggle('more', manualEl.scrollHeight - manualEl.scrollTop - manualEl.clientHeight > 8); manualEl.onscroll = more; setTimeout(more, 60);
   manualEl.scrollTop = 0; bodyEl.hidden = true; tocEl.hidden = false; $('#open').hidden = true; $('#back').hidden = false; play('select');
@@ -195,10 +197,12 @@ addEventListener('keydown', e => {
   if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.length > 0 && e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') setKbd(true);
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
+  // a held key only repeats movement; a held Enter would go through a folder and launch its first project
+  if (e.repeat && !/^(Arrow|[wasd]$)/i.test(k)) { if ((k === 'Enter' || k === ' ') && e.target.closest?.('.tile')) e.preventDefault(); return; }
   if (k === 'n' || k === 'N') { toggleMute(); return; }
   if (mode === 'manual') {
     if (k === 'Escape' || k === 'Backspace' || k === 'b' || k === 'B') { e.preventDefault(); closeManual(); }
-    else if (k === 'ArrowDown' || k === 's' || k === 'S') { e.preventDefault(); manualEl.scrollBy({ top: 60, behavior: 'smooth' }); } else if (k === 'ArrowUp' || k === 'w' || k === 'W') { e.preventDefault(); manualEl.scrollBy({ top: -60, behavior: 'smooth' }); }
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') { e.preventDefault(); manualEl.scrollBy({ top: 60, behavior: glide() }); } else if (k === 'ArrowUp' || k === 'w' || k === 'W') { e.preventDefault(); manualEl.scrollBy({ top: -60, behavior: glide() }); }
     return;
   }
   const n = gcols(), key = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' }[k.toLowerCase()] || k, dir = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: view === 'grid' ? n : 0, ArrowUp: view === 'grid' ? -n : 0 }[key];
