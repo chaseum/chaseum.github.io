@@ -195,7 +195,7 @@ let kbd = false; const setKbd = v => { if (kbd !== v) { kbd = v; document.body.c
 addEventListener('pointerdown', () => setKbd(false), true);
 addEventListener('keydown', e => {
   if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.length > 0 && e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') setKbd(true);
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (dash.hidden || e.metaKey || e.ctrlKey || e.altKey) return; // hidden: the splash (a key only skips it) or the plain page (keys scroll it)
   const k = e.key;
   // a held key only repeats movement; a held Enter would go through a folder and launch its first project
   if (e.repeat && !/^(Arrow|[wasd]$)/i.test(k)) { if ((k === 'Enter' || k === ' ') && e.target.closest?.('.tile')) e.preventDefault(); return; }
