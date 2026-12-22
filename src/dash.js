@@ -62,18 +62,21 @@ const iconOf = c => icons[c.i], artOf = c => art[c.i];
 const toast = make('div', 'toast'); toast.setAttribute('role', 'status'); $('#applets').closest('.screen').append(toast);
 // open the tab inside the click itself (blockers refuse delayed window.open), then point it at the URL once the toast has shown
 const tab = () => { const w = window.open('', '_blank'); if (w) w.opener = null; return url => { if (!w) { location.href = url; return; } w.location.href = url; if (url.startsWith('mailto')) setTimeout(() => w.close(), 900); }; };
-let toastT; const go = (msg, fn) => { toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => { toast.classList.remove('on'); fn(); }, 450); };
+// one tab at a time, on its own timer: a second click or a sound toggle would otherwise strand a blank tab
+let toastT, going = false;
+const go = (msg, url) => { if (going) return; going = true; const nav = tab(); toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); setTimeout(() => { going = false; toast.classList.remove('on'); nav(url); }, 450); };
 const APPLETS = [
   ['Settings and help', '#cfe1a8', G('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), () => openHelp()],
   ['Chase Beeler', '#e6afc2', G('<circle cx="12" cy="12" r="10"/><circle cx="8.6" cy="10" r="1.5" fill="#142018"/><circle cx="15.4" cy="10" r="1.5" fill="#142018"/><path d="M7.5 14.5c1.2 2.4 7.8 2.4 9 0" stroke="#142018" stroke-width="1.8" fill="none" stroke-linecap="round"/>'), () => goHome(0)],
-  ['Email', '#9fd7e6', G('<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 2.2 7.5 5.6 7.5-5.6" fill-rule="evenodd"/>'), () => { const nav = tab(); go('Opening your mail app…', () => nav(byId('s-contact').el.querySelector('a[href^="mailto:"]').href)); }],
-  ['GitHub', '#b5c99a', G('<path d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'), () => { const nav = tab(); go('Opening GitHub…', () => nav('https://github.com/chaseum')); }],
+  ['Email', '#9fd7e6', G('<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 2.2 7.5 5.6 7.5-5.6" fill-rule="evenodd"/>'), () => go('Opening your mail app…', byId('s-contact').el.querySelector('a[href^="mailto:"]').href)],
+  ['GitHub', '#b5c99a', G('<path d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'), () => go('Opening GitHub…', 'https://github.com/chaseum')],
   ['Sound on', '#f4f1dc', G('<path d="M3 9v6h4l5 4V5L7 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), () => toggleMute()],
 ];
 const SND_OFF = '<path d="M3 9v6h4l5 4V5L7 9zM16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
 const SND_ONP = '<path d="M3 9v6h4l5 4V5L7 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
 let sndBtn;
-APPLETS.forEach(([label, col, svg, fn]) => { const b = make('button', 'applet'); b.type = 'button'; b.ariaLabel = label; b.dataset.tip = label; b.style.setProperty('--c', col); b.innerHTML = svg; if (label === 'Email' || label === 'GitHub') { b.classList.add('wide'); b.append(make('span', 'lbl', label)); } b.addEventListener('click', () => { if (label.startsWith('Sound')) { fn(); return; } play('select'); fn(); }); if (label.startsWith('Sound')) sndBtn = b; $('#applets').append(b); });
+// e.detail > 1 is the rest of a double click
+APPLETS.forEach(([label, col, svg, fn]) => { const b = make('button', 'applet'); b.type = 'button'; b.ariaLabel = label; b.dataset.tip = label; b.style.setProperty('--c', col); b.innerHTML = svg; if (label === 'Email' || label === 'GitHub') { b.classList.add('wide'); b.append(make('span', 'lbl', label)); } b.addEventListener('click', e => { if (label.startsWith('Sound')) { fn(); return; } if (e.detail > 1) return; play('select'); fn(); }); if (label.startsWith('Sound')) sndBtn = b; $('#applets').append(b); });
 $('#vRow').addEventListener('click', () => setView('row')); $('#vGrid').addEventListener('click', () => setView('grid'));
 
 /* ---------- list (row view or grid view) ---------- */
@@ -198,7 +201,7 @@ addEventListener('keydown', e => {
   if (dash.hidden || e.metaKey || e.ctrlKey || e.altKey) return; // hidden: the splash (a key only skips it) or the plain page (keys scroll it)
   const k = e.key;
   // a held key only repeats movement; a held Enter would go through a folder and launch its first project
-  if (e.repeat && !/^(Arrow|[wasd]$)/i.test(k)) { if ((k === 'Enter' || k === ' ') && e.target.closest?.('.tile')) e.preventDefault(); return; }
+  if (e.repeat && !/^(Arrow|[wasd]$)/i.test(k)) { if ((k === 'Enter' || k === ' ') && e.target.closest?.('button, a')) e.preventDefault(); return; }
   if (k === 'n' || k === 'N') { toggleMute(); return; }
   if (mode === 'manual') {
     if (k === 'Escape' || k === 'Backspace' || k === 'b' || k === 'B') { e.preventDefault(); closeManual(); }
