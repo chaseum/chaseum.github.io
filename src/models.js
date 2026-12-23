@@ -432,7 +432,7 @@ export async function renderIcons(channels, folders = []) {
   Object.assign(SCENES, { successor: SCENES.city, intern: SCENES.city, teraton: SCENES.crt, face: SCENES.night, emotion: SCENES.mood, gym: SCENES.track, paws: SCENES.meadow, mail: SCENES.sky, shield: SCENES.tiles, vinyl: SCENES.stage, chase: SCENES.stage, ship: SCENES.sea, cup: SCENES.bamboo, profcheck: SCENES.shelves, tips: SCENES.shelves, clip: SCENES.shelves, lab: SCENES.lab });
   const keyart = (g, w, h, c, f) => { g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); (SCENES[c.model] || SCENES.sun)(g, w, h, c, f, f / F * Math.PI * 2); g.restore(); };
   function logo(g, w, h, c) {
-    const same = c.title.toLowerCase() === c.short.toLowerCase(), words = (same ? (CATWORD[c.cat] || 'CB') : c.title).split(' '), lines = [];
+    const same = c.title.toLowerCase() === c.short.toLowerCase(), words = (same ? (c.cat === 'me' ? c.short.toUpperCase() : CATWORD[c.cat] || 'CB') : c.title).split(' '), lines = [];
     for (let lim = 10; lim <= 18; lim += 2) { lines.length = 0; for (const wd of words) { const l = lines[lines.length - 1]; if (l && (l + ' ' + wd).length <= lim) lines[lines.length - 1] = l + ' ' + wd; else lines.push(wd); } if (lines.length <= 2) break; }
     let fs = 19; g.font = `900 ${fs}px ${FONT}`; while (fs > 9 && Math.max(...lines.map(l => g.measureText(l).width)) > w * .86) g.font = `900 ${--fs}px ${FONT}`;
     g.save(); g.translate(w / 2, h * (.1 + lines.length * .075)); g.rotate(-.05); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';

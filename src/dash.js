@@ -1,5 +1,6 @@
 // 3DS HOME-style dashboard. Content lives in index.html (#plain); this turns it into categories, a row of icon cards, and a detail sheet.
 import { renderIcons } from './models.js';
+import { skillsView } from './skills.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reachEl = document.getElementById('reach');
@@ -65,6 +66,7 @@ let toastT; const go = (msg, fn) => { toast.textContent = msg; toast.classList.a
 const APPLETS = [
   ['Settings and help', '#cfe1a8', G('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), () => openHelp()],
   ['Chase Beeler', '#e6afc2', G('<circle cx="12" cy="12" r="10"/><circle cx="8.6" cy="10" r="1.5" fill="#142018"/><circle cx="15.4" cy="10" r="1.5" fill="#142018"/><path d="M7.5 14.5c1.2 2.4 7.8 2.4 9 0" stroke="#142018" stroke-width="1.8" fill="none" stroke-linecap="round"/>'), () => goHome(0)],
+  ['Skills', '#bdea9b', G('<path d="M12 12 12 4.5M12 12 5.5 16.5M12 12 18.5 16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="4.5" r="2.2"/><circle cx="5.5" cy="16.5" r="2.2"/><circle cx="18.5" cy="16.5" r="2.2"/><circle cx="12" cy="20.5" r="1.4"/>'), () => openSkills()],
   ['Email', '#9fd7e6', G('<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 2.2 7.5 5.6 7.5-5.6" fill-rule="evenodd"/>'), () => { const nav = tab(); go('Opening your mail app…', () => nav(byId('s-contact').link)); }],
   ['GitHub', '#b5c99a', G('<path d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'), () => { const nav = tab(); go('Opening GitHub…', () => nav('https://github.com/chaseum')); }],
   ['Sound on', '#f4f1dc', G('<path d="M3 9v6h4l5 4V5L7 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), () => toggleMute()],
@@ -152,13 +154,18 @@ function showManual(title, meta, secs, color) {
   secs.forEach((s, k) => {
     const sec = make('section'); sec.id = 'sec' + k; sec.style.setProperty('--k', k);
     if (s.t !== 'Overview' || secs.length > 1) sec.append(make('h3', '', s.t));
-    const bub = make('div', 'bub'); s.n.forEach(n => bub.append(n.cloneNode ? n.cloneNode(true) : n)); sec.append(bub); manualEl.append(sec);
+    const bub = make('div', 'bub'); s.n.forEach(n => bub.append(n.classList?.contains('live') || !n.cloneNode ? n : n.cloneNode(true))); sec.append(bub); manualEl.append(sec);
     const b = make('button', 'tocrow', s.t); b.type = 'button'; b.addEventListener('click', () => { play('tick'); manualEl.scrollTo({ top: sec.offsetTop - manualEl.offsetTop - 6, behavior: 'smooth' }); bub.classList.remove('pulse'); void bub.offsetWidth; bub.classList.add('pulse'); }); tocEl.append(b);
   });
   const more = () => mframe.classList.toggle('more', manualEl.scrollHeight - manualEl.scrollTop - manualEl.clientHeight > 8); manualEl.onscroll = more; setTimeout(more, 60);
   manualEl.scrollTop = 0; bodyEl.hidden = true; tocEl.hidden = false; $('#open').hidden = true; $('#back').hidden = false; play('select');
 }
 function openManual(c = cur[sel]) { if (c.folder || mode !== 'home') return; showManual(c.title, c.meta, sectionsOf(c), c.color); }
+function openSkills() {
+  if (mode !== 'home') return;
+  const proj = Object.fromEntries(items.filter(x => x.el.classList.contains('proj')).map(x => [x.short, { title: x.title, color: x.color }]));
+  const v = skillsView(proj); showManual('Skills', 'Languages · Backend · ML · Apps · Research', [{ t: 'Skill map', n: [v.graph] }, { t: 'All skills', n: [v.list] }], '#bdea9b');
+}
 function closeManual() {
   mode = 'home'; topScr.classList.remove('reading'); dash.classList.remove('reading'); manualEl.hidden = true; mframe.hidden = true; bannerEl.hidden = false; bodyEl.hidden = false; tocEl.hidden = true; $('#open').hidden = false;
   $('#back').hidden = !path; play('back'); tilesEl()[sel]?.focus({ preventScroll: true });
