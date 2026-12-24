@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261222c" />
+  <link rel="stylesheet" href="style.css?v=20261224a" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -60,29 +60,20 @@
   <main id="plain">
     <header class="phead">
       <h1>Chase Beeler</h1>
-      <p class="lede">Computer science major at the University of Houston (Honors College), graduating May 2027. I'm interested in backend, platform and ML infrastructure, and I make small games.</p>
+      <p class="lede">Computer science major at the University of Houston (Honors College), graduating May 2027. I'm interested in backend, platform and ML infrastructure, and I'm into game development.</p>
       <p class="links"><a class="btn" href="mailto:chaseloganbeeler@gmail.com">Email</a><a class="btn" href="https://github.com/chaseum">GitHub</a><a class="btn" href="https://www.linkedin.com/in/chasebeeler">LinkedIn</a></p>
     </header>
 
     <section id="s-works" data-title="PROJECTS">
       <h2>Projects</h2>
 
-      <article class="proj" data-model="intern" data-cat="work" data-short="CED Intern" data-name="SDE Intern" data-color="#CFE1A8" data-blurb="Software Development Engineering Intern at Consolidated Electrical Distributors. I built a messaging proof of concept that the team adopted." data-meta="May – Aug 2026 · Irving, TX · C# · .NET · AWS">
-        <h3>Software Development Engineering Intern</h3>
-        <p class="meta">Consolidated Electrical Distributors · May – Aug 2026 · Irving, TX</p>
-        <p>Built a C#/.NET distributed messaging proof of concept for the software engineering team, using SQL Server, AWS SNS/SQS FIFO and S3 claim-check storage.</p>
-        <details class="case" open><summary>Case file</summary><dl>
-          <div><dt>Built</dt><dd>The messaging provider on SQL Server, SNS/SQS FIFO and S3 claim-check storage, validated with payloads up to 122.7 MB. React/TypeScript monitoring views and REST API workflows show queue state and CloudWatch metrics. Services are containerized with Docker.</dd></div>
-          <div><dt>Measured</dt><dd>Benchmarked 26,569 messages at about 56 messages/sec, and investigated the bottlenecks in ingestion, persistence, dispatch and acknowledgment.</dd></div>
-          <div><dt>Result</dt><dd>The software engineering team adopted the provider code as a foundation for its messaging system.</dd></div>
-          <div><dt>Stack</dt><dd>C#, .NET, SQL Server, AWS SNS/SQS, S3, CloudWatch, React, TypeScript, Docker</dd></div>
-        </dl></details>
-      </article>
-
       <article class="proj" data-model="lab" data-cat="work" data-short="Vision RA" data-name="Vision RA" data-color="#E6AFC2" data-blurb="Computer Vision Research Assistant in the UH College of Optometry. I wrote a Python pipeline that tracks gaze and moving objects." data-meta="Oct 2026 – present · UH College of Optometry · Python">
         <h3>Computer Vision Research Assistant</h3>
         <p class="meta">University of Houston College of Optometry · Oct 2026 – present</p>
-        <p>I wrote a Python pipeline for studying gaze and moving objects. It uses open-source tools adapted to work with OptiTrack motion capture and Pupil Labs Neon eye tracking.</p>
+        <ul class="impact">
+          <li>Set the noise floor for later tracking tests in amblyopia research: a still ball varied by <b>0.053&nbsp;mm RMS</b> and a box by 0.021&nbsp;mm in <b>OptiTrack</b> pilot recordings.</li>
+          <li>Connected gaze and motion capture for study recordings by writing a <b>Python</b> pipeline for <b>OptiTrack</b> and <b>Pupil Labs Neon</b>.</li>
+        </ul>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Setup</dt><dd>Configured Motive, PrimeX cameras, eSync and PoE networking. Evaluated NatNet and Lab Streaming Layer streams for synchronizing motion and gaze.</dd></div>
           <div><dt>Result</dt><dd>Static pilot recordings showed 0.053 mm RMS deviation for a ball and 0.021 mm for a box, which sets a repeatability baseline for later tracking tests.</dd></div>
@@ -93,7 +84,10 @@
       <article class="proj" data-model="thesis" data-cat="work" data-short="Thesis" data-name="Honors Thesis" data-color="#D9C9A0" data-blurb="My senior honors thesis. I'm studying leadership in chamber music with EEG, audio and motion data." data-meta="Apr 2026 – present · UH Honors College · Python">
         <h3>Senior Honors Thesis</h3>
         <p class="meta">University of Houston Honors College · Apr 2026 – present</p>
-        <p>I'm studying who leads in chamber music. I wrote a Python pipeline that lines up EEG, audio and motion data.</p>
+        <ul class="impact">
+          <li>Made EEG, audio and motion comparable on one timeline to study who leads in chamber music, using a <b>Python</b> pipeline with <b>OpenCV</b> and <b>YOLO</b> pose tracking.</li>
+          <li>Set up a test of whether results hold for unseen performers: <b>leave-one-duo-out</b> evaluation and multimodal ablations. Data collection is ongoing.</li>
+        </ul>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Features</dt><dd>OpenCV and YOLO for pose processing, and motion features such as velocity, acceleration and lead–lag.</dd></div>
           <div><dt>Evaluation</dt><dd>Leave-one-dyad-out evaluation and multimodal ablations to check whether results hold for performers the model hasn't seen. Participant data collection is ongoing, so there are no final results yet.</dd></div>
@@ -101,10 +95,30 @@
         </dl></details>
       </article>
 
+      <article class="proj" data-model="intern" data-cat="work" data-short="CED Intern" data-name="SDE Intern" data-color="#CFE1A8" data-blurb="Software Development Engineering Intern at Consolidated Electrical Distributors. I built a messaging proof of concept that the team adopted." data-meta="May – Aug 2026 · Irving, TX · C# · .NET · AWS">
+        <h3>Software Development Engineering Intern</h3>
+        <p class="meta">Consolidated Electrical Distributors · May – Aug 2026 · Irving, TX</p>
+        <ul class="impact">
+          <li>Gave the engineering team the foundation for its new messaging system: a <b>C#/.NET</b> proof of concept on <b>SQL Server</b> and <b>AWS SNS/SQS FIFO</b> that the team adopted.</li>
+          <li>Delivered files up to <b>122.7&nbsp;MB</b> through the queue by storing them in <b>S3</b> and sending a reference (claim check).</li>
+          <li>Located throughput limits with a <b>26,569-message</b> run at about <b>56 messages/sec</b>, timing ingestion, persistence, dispatch and acknowledgment.</li>
+          <li>Put uploads, queue state and <b>CloudWatch</b> metrics in one place with a <b>React/TypeScript</b> dashboard, containerized with <b>Docker</b>.</li>
+        </ul>
+        <details class="case" open><summary>Case file</summary><dl>
+          <div><dt>Built</dt><dd>The messaging provider on SQL Server, SNS/SQS FIFO and S3 claim-check storage, validated with payloads up to 122.7 MB. React/TypeScript monitoring views and REST API workflows show queue state and CloudWatch metrics. Services are containerized with Docker.</dd></div>
+          <div><dt>Measured</dt><dd>Benchmarked 26,569 messages at about 56 messages/sec, and investigated the bottlenecks in ingestion, persistence, dispatch and acknowledgment.</dd></div>
+          <div><dt>Result</dt><dd>The software engineering team adopted the provider code as a foundation for its messaging system.</dd></div>
+          <div><dt>Stack</dt><dd>C#, .NET, SQL Server, AWS SNS/SQS, S3, CloudWatch, React, TypeScript, Docker</dd></div>
+        </dl></details>
+      </article>
+
       <article class="proj" data-model="profcheck" data-cat="featured" data-short="ProfCheck" data-color="#BDEA9B" data-blurb="A Chrome extension that shows instructor ratings and grades while you pick UH classes. 600+ users." data-meta="JavaScript · Chrome extension APIs · 600+ users">
         <h3>UH ProfCheck</h3>
         <p class="meta">JavaScript · Chrome Extension APIs · Mar 2026 – present</p>
-        <p>I co-developed this Chrome extension. It shows instructor ratings and grade data on the UH enrollment pages, and 600+ people use it.</p>
+        <ul class="impact">
+          <li>Helped <b>600+ users</b> compare instructors without leaving the UH enrollment page, by co-developing a <b>JavaScript</b> Chrome extension that shows ratings and grades there.</li>
+          <li>Kept the overlays working as the page redraws, using <b>MutationObserver</b>, caching and request deduplication across two data sources.</li>
+        </ul>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Built</dt><dd>MutationObserver and DOM APIs add overlays to enrollment pages that update dynamically.</dd></div>
           <div><dt>Data</dt><dd>Combines two external data sources with caching, request deduplication and concurrent API lookups.</dd></div>
@@ -114,7 +128,10 @@
       <article class="proj" data-model="face" data-cat="featured" data-short="Memento" data-color="#F2C9D7" data-blurb="Helps you find where you left your things. First place at Ignite 2026." data-meta="Python · OpenCV · YOLO · SQLite · 1st place, Ignite 2026">
         <h3>Memento</h3>
         <p class="meta">Python · OpenCV · YOLO · SQLite · Apr 2026</p>
-        <p>A memory aid I co-developed. It recognizes objects through a camera and saves where it last saw each one in SQLite, so you can look them up later.</p>
+        <ul class="impact">
+          <li>Won <b>1st place of 50+ teams</b> at Ignite 2026 with a co-developed memory aid that tells you where you last left an object.</li>
+          <li>Reached <b>94% accuracy at 60 FPS</b> in localized tests with <b>Python</b>, <b>OpenCV</b>, <b>YOLO</b> and <b>SQLite</b>.</li>
+        </ul>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Result</dt><dd>94% accuracy in localized object-identification tests at 60 FPS. First place at Ignite 2026.</dd></div>
         </dl></details>
@@ -177,7 +194,10 @@
       <article class="proj" data-model="vinyl" data-cat="tools" data-short="Sifter" data-color="#A9C97F" data-blurb="Suggests which of your Spotify playlists a song belongs in. It only copies songs.">
         <h3>Spotify Playlist Sifter</h3>
         <p class="meta">Python · FastAPI · scikit-learn · Dec 2025 – Jan 2026</p>
-        <p>A Python service (FastAPI, scikit-learn) for pulling songs from friends' playlists into your own. Every playlist you own is treated as a class, and you review the suggestions before anything is applied.</p>
+        <ul class="impact">
+          <li>Cut average song-transfer time by <b>85%</b> against adding songs by hand, using a <b>FastAPI</b> and <b>scikit-learn</b> service that suggests a playlist for each song.</li>
+          <li>Processed <b>10,000+ tracks</b> across 12 acoustic features, signing in to Spotify with <b>OAuth PKCE</b>.</li>
+        </ul>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Built</dt><dd>Spotify Web API integration with OAuth PKCE. Processed 10,000+ tracks across 12 acoustic features.</dd></div>
           <div><dt>Result</dt><dd>Cut average song-transfer time by 85% compared with adding songs to playlists one at a time by hand.</dd></div>
@@ -209,7 +229,11 @@
 
     <section id="s-about" data-title="ABOUT ME" data-name="Chase Beeler" data-model="chase" data-cat="me" data-short="Chase" data-color="#CFE1A8" data-meta="University of Houston · CS · May 2027" data-blurb="CS student at the University of Houston, class of 2027. Interested in backend and ML infrastructure.">
       <h2>About</h2>
-      <p>Computer science major at the University of Houston, graduating May 2027. I'm interested in backend, platform and ML infrastructure. At UH I do computer vision and EEG research, and I make small games.</p>
+      <p>Hi! I'm Chase, a computer science student in the Honors College at the University of Houston, graduating May 2027.</p>
+      <h3>What I do</h3>
+      <p>A lot of my technical experience is in backend and data pipelines. At Consolidated Electrical Distributors I built a messaging proof of concept with C#/.NET, SQL Server and AWS, and the team adopted it as a foundation for their messaging system. In research I write Python pipelines for gaze, motion and EEG data.</p>
+      <h3>What I'm into</h3>
+      <p>I like backend, platform and ML infrastructure. I'm also into game development, and I play the viola (going on ~8 years).</p>
       <h3>Education</h3>
       <p><b>University of Houston</b>, B.S. in Computer Science, The Honors College. Expected May 2027.</p>
       <p>Coursework: Data Structures and Algorithms, Database Systems, Operating Systems, Artificial Intelligence.</p>
@@ -233,6 +257,6 @@
     </section>
   </main>
 
-  <script type="module" src="app.js?v=20261222c" onerror="document.documentElement.classList.add('plain-view')"></script>
+  <script type="module" src="app.js?v=20261224a" onerror="document.documentElement.classList.add('plain-view')"></script>
 </body>
 </html>

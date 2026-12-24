@@ -110,7 +110,7 @@ export function skillsView(proj) {
     return n;
   };
   const wheel = () => {
-    const svg = el('svg', { viewBox: '0 0 780 760', role: 'group', 'aria-label': 'Skill wheel' });
+    const svg = el('svg', { viewBox: '40 30 700 700', role: 'group', 'aria-label': 'Skill wheel', class: 'wheel' });
     const cx = 390, cy = 380, RH = 80, RINGS = [150, 205];
     CATS.forEach(([, col], ci) => {
       const a0 = (-90 + ci * 72) * Math.PI / 180, a1 = a0 + 72 * Math.PI / 180, r0 = 52, r1 = 312;

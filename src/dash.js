@@ -70,6 +70,7 @@ const APPLETS = [
   ['Settings and help', '#cfe1a8', G('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), () => openHelp()],
   ['Chase Beeler', '#e6afc2', G('<circle cx="12" cy="12" r="10"/><circle cx="8.6" cy="10" r="1.5" fill="#142018"/><circle cx="15.4" cy="10" r="1.5" fill="#142018"/><path d="M7.5 14.5c1.2 2.4 7.8 2.4 9 0" stroke="#142018" stroke-width="1.8" fill="none" stroke-linecap="round"/>'), () => goHome(0)],
   ['Skills', '#bdea9b', G('<path d="M12 12 12 4.5M12 12 5.5 16.5M12 12 18.5 16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="4.5" r="2.2"/><circle cx="5.5" cy="16.5" r="2.2"/><circle cx="18.5" cy="16.5" r="2.2"/><circle cx="12" cy="20.5" r="1.4"/>'), () => openSkills()],
+  ['Resume', '#f4d9a0', G('<path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm2 9v2h9v-2zm0 4v2h9v-2zm0-8v2h4V7z" fill-rule="evenodd"/>'), () => openResume()],
   ['Email', '#9fd7e6', G('<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 2.2 7.5 5.6 7.5-5.6" fill-rule="evenodd"/>'), () => go('Opening your mail app…', byId('s-contact').el.querySelector('a[href^="mailto:"]').href)],
   ['GitHub', '#b5c99a', G('<path d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'), () => go('Opening GitHub…', 'https://github.com/chaseum')],
   ['Sound on', '#f4f1dc', G('<path d="M3 9v6h4l5 4V5L7 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), () => toggleMute()],
@@ -144,7 +145,7 @@ const glide = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'a
 function sectionsOf(c) {
   const el = c.el, out = [];
   if (el.classList.contains('proj')) {
-    out.push({ t: 'Overview', n: [...el.querySelectorAll(':scope > p:not(.meta):not(.links)')] });
+    out.push({ t: 'Overview', n: [...el.querySelectorAll(':scope > p:not(.meta):not(.links), :scope > ul.impact')] });
     el.querySelectorAll('.case dl > div').forEach(d => out.push({ t: d.querySelector('dt').textContent, n: [d.querySelector('dd')] }));
     const l = el.querySelector('.links'); if (l) out.push({ t: 'Links', n: [l] });
   } else {
@@ -155,7 +156,7 @@ function sectionsOf(c) {
 }
 function showManual(title, meta, secs, color) {
   mode = 'manual'; topScr.classList.add('reading'); dash.classList.add('reading');
-  manualEl.replaceChildren(); manualEl.hidden = false; mframe.hidden = false; bannerEl.hidden = true; manualEl.style.setProperty('--c', color || '#e6afc2'); mframe.style.setProperty('--c', color || '#e6afc2');
+  manualEl.replaceChildren(); manualEl.classList.remove('skillmap', 'resume'); manualEl.hidden = false; mframe.hidden = false; bannerEl.hidden = true; manualEl.style.setProperty('--c', color || '#e6afc2'); mframe.style.setProperty('--c', color || '#e6afc2');
   manualEl.append(make('h2', '', title));
   if (meta) { const mp = make('p', 'meta'); meta.split(' · ').forEach(t => mp.append(make('span', '', t))); manualEl.append(mp); }
   tocEl.replaceChildren(make('p', 'tochead', 'Table of contents'));
@@ -173,9 +174,20 @@ function openManual(c = cur[sel]) { if (c.folder || mode !== 'home') return; sho
 function openSkills() {
   if (mode !== 'home') return;
   const proj = Object.fromEntries(items.filter(x => x.el.classList.contains('proj')).map(x => [x.short, { title: x.title, color: x.color }]));
-  const v = skillsView(proj); showManual('Skills', 'Languages · Backend · ML · Apps · Research', [{ t: 'Skill map', n: [v.graph] }, { t: 'All skills', n: [v.list] }], '#bdea9b');
+  const v = skillsView(proj); showManual('Skills', '', [{ t: 'Skill map', n: [v.graph] }, { t: 'All skills', n: [v.list] }], '#bdea9b'); manualEl.classList.add('skillmap');
+}
+// built from the same entries as the tiles: anything with an impact list is on the resume, in page order
+function openResume() {
+  if (mode !== 'home') return;
+  const entry = x => { const d = make('div', 'job'); d.append(make('h4', '', x.el.querySelector('h3').textContent), make('p', 'when', x.el.querySelector('.meta').textContent), x.el.querySelector('.impact').cloneNode(true)); return d; };
+  const listed = items.filter(x => x.el.querySelector('.impact'));
+  const edu = [...byId('s-about').el.querySelectorAll('h3')].find(h => h.textContent === 'Education');
+  const school = make('div', 'job'); for (let n = edu.nextElementSibling; n && n.tagName === 'P'; n = n.nextElementSibling) school.append(n.cloneNode(true));
+  showManual('Resume', '', [{ t: 'Experience', n: listed.filter(x => x.cat === 'work').map(entry) }, { t: 'Projects', n: listed.filter(x => x.cat !== 'work').map(entry) }, { t: 'Education', n: [school] }], '#f4d9a0'); manualEl.classList.add('resume');
+  history.replaceState(null, '', '#resume');
 }
 function closeManual() {
+  if (location.hash === '#resume') history.replaceState(null, '', location.pathname + location.search);
   mode = 'home'; topScr.classList.remove('reading'); dash.classList.remove('reading'); manualEl.hidden = true; mframe.hidden = true; bannerEl.hidden = false; bodyEl.hidden = false; tocEl.hidden = true; $('#open').hidden = false;
   $('#back').hidden = !path; play('back'); tilesEl()[sel]?.focus({ preventScroll: true });
 }
@@ -238,5 +250,6 @@ $('#coins').textContent = items.length;
   // folders borrow their kids' icons, so give them a slot in the arrays
   build(); dash.hidden = false; document.documentElement.classList.add('dash-on');
   requestAnimationFrame(() => dash.classList.add('in'));
+  if (location.hash === '#resume') openResume();
   const boot = $('#boot'); boot && (boot.classList.add('done'), setTimeout(() => boot.remove(), 600));
 })().catch(e => { console.error(e); document.documentElement.classList.add('plain-view'); }); // never leave visitors on the splash

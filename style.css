@@ -512,3 +512,20 @@ body.kbd .reach a { pointer-events: none; }
 .views { gap: calc(var(--u) * 4); }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { .applet .lbl { display: none; } .applet.wide { width: calc(var(--u) * 22); padding: 0; } }
 .bubble button[hidden] { display: none; } /* folders have no write-up; all:unset had overridden [hidden] */
+
+/* resume: one indent for every line, no one-word last lines */
+.manual .job + .job { margin-top: calc(var(--u) * 8); padding-top: calc(var(--u) * 6); border-top: 2px solid #cfe1a8; }
+.manual .job h4 { margin: 0; font: 900 max(13px, calc(var(--u) * 8))/1.2 var(--sans); } .manual .job .when { margin: 0 0 calc(var(--u) * 2); opacity: .75; font-size: .9em; }
+.manual ul.impact { margin: 0; padding-left: 1.1em; } .manual .impact li, .manual .job p, .manual .bub p { text-wrap: pretty; } .impact li { margin: .25em 0; }
+.manual .impact b { font-weight: 900; color: #1f4a30; }
+/* skill map sits straight on the blob, wheel first so it is visible on open */
+.manual.skillmap .bub { background: none; box-shadow: none; padding: 0; } .manual.skillmap .bub::before, .manual.skillmap section:first-of-type h3 { display: none; }
+.manual.skillmap .sk-stage { order: -1; background: none; padding: 0; } .manual.skillmap .sk-stage svg { max-height: 68vh; margin: 0 auto; }
+.manual.skillmap { padding-left: calc(var(--u) * 18); padding-right: calc(var(--u) * 18); }
+.sk-stage .wheel text { font-size: 18px; } .sk-stage .wheel .core-t { font-size: 17px; }
+.manual.resume { font-size: max(12px, calc(var(--u) * 5.2)); line-height: 1.35; padding-left: calc(var(--u) * 22); padding-right: calc(var(--u) * 22); }
+.manual.resume .bub { padding: calc(var(--u) * 5) calc(var(--u) * 7); }
+.manual.skillmap h2 { display: none; } .manual.skillmap { padding-top: calc(var(--u) * 11); }
+.manual.skillmap .sk-stage svg.wheel { max-height: 68vh; }
+.manual .job .when { text-wrap: balance; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .manual.skillmap .sk-stage svg.wheel { max-height: 36dvh; } }
