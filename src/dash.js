@@ -109,15 +109,16 @@ function select(k, focus = true, quiet = false) {
   tilesEl().forEach((t, i) => { t.classList.toggle('on', i === k); t.tabIndex = i === k ? 0 : -1; });
   bodyEl.style.setProperty('--sel', k); listEl.style.setProperty('--sel', k);
   if (!quiet) { bubble.classList.remove('swing'); void bubble.offsetWidth; bubble.classList.add('swing'); }
-  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta; $('#more').hidden = !!c.folder; bubble.hidden = false; bodyEl.classList.toggle('gridv', view === 'grid');
+  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta.replaceAll(' · ', '\u00a0· '); $('#more').hidden = !!c.folder; bubble.hidden = false; bodyEl.classList.toggle('gridv', view === 'grid');
   $('#edgeL').classList.toggle('off', k === 0); $('#edgeR').classList.toggle('off', k === cur.length - 1);
   banner(c); if (focus) tilesEl()[k]?.focus({ preventScroll: true });
 }
 const stageCv = make('canvas', 'stage');
+bannerEl.addEventListener('click', e => { if (!e.target.closest('a')) openItem(); }); // the blob and its scene open the same thing as the cartridge
 function banner(c) {
   bannerEl.replaceChildren(); bannerEl.style.setProperty('--c', c.color); bannerEl.classList.add('isfolder');
-  const logo = make('div', 'logo'), h = make('h2'); c.title.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 11) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []).forEach((ln, k) => { if (k) h.append(document.createElement('br')); h.append(ln); });
-  const bp = make('p', '', c.blurb); bp.prepend(make('b', 'tag', c.short)); for (const k of ['d1', 'd2', 'd3', 'd4']) { const d = make('i', k); d.setAttribute('aria-hidden', 'true'); bp.append(d); } logo.append(h, bp); if (c === top[0]) logo.append(reachEl); bannerEl.append(make('div', 'glow'), logo);
+  const logo = make('div', 'logo'), h = make('h2'); c.title.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 11) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []).forEach((ln, k) => { if (k) h.append(' ', document.createElement('br')); h.append(ln); });
+  const bp = make('p', '', c.blurb); bp.prepend(make('b', 'tag', c.short)); for (const k of ['d1', 'd2', 'd3', 'd4']) { const d = make('i', k); d.setAttribute('aria-hidden', 'true'); bp.append(d); } bp.lastChild.textContent = c.folder ? 'Open folder' : 'Open'; logo.append(h, bp); if (c === top[0]) logo.append(reachEl); bannerEl.append(make('div', 'glow'), logo);
   if (stage) { bannerEl.append(stageCv); stage.show(c.folder ? c.kids.slice(0, 4).map(k => k.i) : [c.i], c.folder ? c.title : null); }
   else if (c.folder) { const g = make('div', 'collage'); c.kids.forEach(k => g.append(img(artOf(k)))); bannerEl.append(g); } else if (art.length) bannerEl.append(img(artOf(c), 'art'));
   bannerEl.classList.remove('pop'); void bannerEl.offsetWidth; bannerEl.classList.add('pop');

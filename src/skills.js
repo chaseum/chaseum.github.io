@@ -39,12 +39,12 @@ const ROLES = {
 
 /* proj: { [data-short]: { title, color } } */
 export function skillsView(proj) {
-  let view = 'wheel', sel = null, tier = 'all';
+  let view = matchMedia('(max-aspect-ratio: 1/1), (max-width: 700px)').matches ? 'list' : 'wheel', sel = null, tier = 'all';
   const root = h('div', 'sk live');
 
   const bar = h('div', 'sk-bar');
   const views = h('div', 'sk-views');
-  [['wheel', 'Wheel'], ['tree', 'Tree']].forEach(([v, t]) => { const b = h('button', 'sk-chip', t); b.type = 'button'; b.dataset.view = v; views.append(b); });
+  [['list', 'List'], ['wheel', 'Wheel'], ['tree', 'Tree']].forEach(([v, t]) => { const b = h('button', 'sk-chip', t); b.type = 'button'; b.dataset.view = v; views.append(b); });
   const tiers = h('div', 'sk-views');
   [['all', 'All'], ['work', 'Job & research'], ['project', 'Projects']].forEach(([v, t]) => { const b = h('button', 'sk-chip', t); b.type = 'button'; b.dataset.tier = v; tiers.append(b); });
   bar.append(views, tiers);
@@ -74,6 +74,7 @@ export function skillsView(proj) {
     root.querySelectorAll('[data-tier]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tier === tier)));
     root.querySelectorAll('.sk-cat').forEach(b => b.setAttribute('aria-pressed', String(!!sel && sel.t === 'cat' && sel.k === b.dataset.k)));
     paintDetail();
+    if (view === 'list') { const at = sel && sel.t === 'skill' && stage.querySelector(`[data-k="${CSS.escape(sel.k)}"]`)?.closest('.sk-area'); if (at) at.after(detail); else root.append(detail); }
   };
 
   const pjBtn = k => { const p = proj[k] || { title: k, color: '#cfe1a8' }; const b = h('button', 'sk-pj', p.title); b.type = 'button'; b.dataset.t = 'project'; b.dataset.k = k; b.style.setProperty('--c', p.color); return b; };
@@ -173,7 +174,20 @@ export function skillsView(proj) {
     skills.forEach(s => { const d = depth[s.name]; node(g, s, X[d], y[s.name], n => el('text', { x: X[d] + radius(s) + 7, y: y[s.name] + 5 }, n, s.name)); });
     return svg;
   };
-  const draw = () => { stage.replaceChildren(view === 'wheel' ? wheel() : tree()); paint(); if (sel) frame(); };
+  const chips = () => {
+    const box = h('div', 'sk-lists');
+    CATS.forEach(([n, col], ci) => {
+      const sec = h('section'); sec.style.setProperty('--c', col); sec.append(h('h4', '', n));
+      skills.filter(s => s.cat === ci && !s.parent).forEach(area => {
+        const r = h('div', 'sk-area'), kids = h('div', 'sk-kids');
+        [area, ...area.kids].forEach((s, i) => { const b = h('button', i ? 'sk-pj' : 'sk-pj sk-head-chip', s.name); b.type = 'button'; b.dataset.t = 'skill'; b.dataset.k = s.name; b.style.setProperty('--c', col); (i ? kids : r).append(b); });
+        r.append(kids); sec.append(r);
+      });
+      box.append(sec);
+    });
+    return box;
+  };
+  const draw = () => { detail.remove(); root.classList.toggle('list-view', view === 'list'); stage.replaceChildren(view === 'list' ? chips() : view === 'wheel' ? wheel() : tree()); root.append(detail); paint(); if (sel) frame(); };
 
   /* ----- input ----- */
   const frame = () => {
