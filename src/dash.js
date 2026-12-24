@@ -1,6 +1,6 @@
 // 3DS HOME-style dashboard. Content lives in index.html (#plain); this turns it into categories, a row of icon cards, and a detail sheet.
 import { renderIcons } from './models.js';
-import { skillsView } from './skills.js';
+import { skillsView, skillsFor } from './skills.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reachEl = document.getElementById('reach');
@@ -125,7 +125,8 @@ function banner(c) {
 }
 function setView(v) { if (mode === 'manual') closeManual(); if (v === view) return; view = v; play('tick'); build(); }
 function enterFolder(c) { path = c; cur = c.kids; sel = 0; play('select'); build(); }
-function goBack() { if (mode === 'manual') return closeManual(); if (!path) return; const f = path; path = null; cur = top; sel = top.indexOf(f); play('back'); build(); }
+let backTo = null; // Back from a skill opened on the resume returns there
+function goBack() { if (mode === 'manual') { const to = backTo; backTo = null; closeManual(); return to?.(); } if (!path) return; const f = path; path = null; cur = top; sel = top.indexOf(f); play('back'); build(); }
 function goHome(k) { if (mode === 'manual') closeManual(); path = null; cur = top; sel = k; build(); }
 
 /* ---------- Open: launch the project (or its manual when there's nothing to launch) ---------- */
@@ -156,6 +157,7 @@ function sectionsOf(c) {
   return out.filter(s => s.n.length);
 }
 function showManual(title, meta, secs, color) {
+  backTo = null;
   mode = 'manual'; topScr.classList.add('reading'); dash.classList.add('reading');
   manualEl.replaceChildren(); manualEl.classList.remove('skillmap', 'resume'); manualEl.hidden = false; mframe.hidden = false; bannerEl.hidden = true; manualEl.style.setProperty('--c', color || '#e6afc2'); mframe.style.setProperty('--c', color || '#e6afc2');
   manualEl.append(make('h2', '', title));
@@ -172,19 +174,44 @@ function showManual(title, meta, secs, color) {
   manualEl.focus({ preventScroll: true }); // the tile or button that opened this is now hidden
 }
 function openManual(c = cur[sel]) { if (c.folder || mode !== 'home') return; showManual(c.title, c.meta, sectionsOf(c), c.color); }
-function openSkills() {
+function openSkills(pick) {
   if (mode !== 'home') return;
   const proj = Object.fromEntries(items.filter(x => x.el.classList.contains('proj')).map(x => [x.short, { title: x.title, color: x.color }]));
-  const v = skillsView(proj); showManual('Skills', '', [{ t: 'Skill map', n: [v.graph] }, { t: 'All skills', n: [v.list] }], '#bdea9b'); manualEl.classList.add('skillmap');
+  const v = skillsView(proj, typeof pick === 'string' ? pick : null); showManual('Skills', '', [{ t: 'Skill map', n: [v.graph] }, { t: 'All skills', n: [v.list] }], '#bdea9b'); manualEl.classList.add('skillmap');
 }
 // built from the same entries as the tiles: anything with an impact list is on the resume, in page order
+const ICON = {
+  pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  date: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16M9 3v5M15 3v5"/>',
+  'Data Console Operator': '<circle cx="12" cy="14" r="7"/><path d="M12 14V10M10 3h4M12 3v4"/>',
+  'Lifeguard': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.8"/><path d="m6 6 3.3 3.3M18 6l-3.300 3.300M6 18l3.300-3.300M18 18l-3.300-3.300"/>',
+  'Production Assistant': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.500 21h7"/>',
+  school: '<path d="M2 9l10-5 10 5-10 5zM6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500M22 9v6"/>',
+};
+const icon = (k, cls) => { const e = make('span', cls); e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`; return e; };
+function card(pic, title, meta, body, short) {
+  const d = make('div', 'job'), head = make('div', 'jhead'), who = make('div'), facts = make('p', 'when'); who.append(make('h4', '', title));
+  for (const part of meta) { // "Org · dates · City, ST": each kind gets its own line or icon
+    const kind = /\d{4}|present/.test(part) ? 'date' : /, [A-Z]{2}$/.test(part) ? 'pin' : null;
+    if (kind) { const f = make('span', 'fact'); f.append(icon(kind, 'mini'), part); facts.append(f); } else who.append(make('p', 'org', part));
+  }
+  who.append(facts); head.append(pic, who); d.append(head, ...body);
+  const tags = short ? skillsFor(short) : [];
+  if (tags.length) { const row = make('p', 'jtags'); tags.forEach(t => { const b = make('button', 'jtag', t.name); b.type = 'button'; b.style.setProperty('--c', t.color); b.title = 'Show in the skill map'; b.addEventListener('click', () => { mode = 'home'; history.replaceState(null, '', location.pathname + location.search); openSkills(t.name); backTo = openResume; }); row.append(b); }); d.append(row); }
+  return d;
+}
 function openResume() {
   if (mode !== 'home') return;
-  const entry = x => { const d = make('div', 'job'); d.append(make('h4', '', x.el.querySelector('h3').textContent), make('p', 'when', x.el.querySelector('.meta').textContent), x.el.querySelector('.impact').cloneNode(true)); return d; };
+  const entry = x => {
+    const meta = x.el.querySelector('.meta').textContent.split(' · '), pic = art.length ? img(artOf(x), 'jpic') : icon('school', 'jpic');
+    return card(pic, x.el.querySelector('h3').textContent, x.cat === 'work' ? meta : meta.filter(m => /\d{4}/.test(m)), [x.el.querySelector('.impact').cloneNode(true)], x.short);
+  };
   const listed = items.filter(x => x.el.querySelector('.impact'));
   const edu = [...byId('s-about').el.querySelectorAll('h3')].find(h => h.textContent === 'Education');
-  const school = make('div', 'job'); for (let n = edu.nextElementSibling; n && n.tagName === 'P'; n = n.nextElementSibling) school.append(n.cloneNode(true));
-  showManual('Resume', '', [{ t: 'Experience', n: listed.filter(x => x.cat === 'work').map(entry) }, { t: 'Projects', n: listed.filter(x => x.cat !== 'work').map(entry) }, { t: 'Other work', n: [...document.querySelectorAll('#s-jobs .job')] }, { t: 'Education', n: [school] }], '#f4d9a0'); manualEl.classList.add('resume');
+  const school = make('div', 'job'), schoolText = make('div'); for (let n = edu.nextElementSibling; n && n.tagName === 'P'; n = n.nextElementSibling) schoolText.append(n.cloneNode(true));
+  const sh = make('div', 'jhead'); sh.append(icon('school', 'jpic'), schoolText); school.append(sh);
+  const other = [...document.querySelectorAll('#s-jobs .job')].map(j => { const t = j.querySelector('h4').textContent; return card(icon(t, 'jpic'), t, j.querySelector('.when').textContent.split(' · '), [j.querySelector('.impact').cloneNode(true)]); });
+  showManual('Resume', '', [{ t: 'Experience', n: listed.filter(x => x.cat === 'work').map(entry) }, { t: 'Projects', n: listed.filter(x => x.cat !== 'work').map(entry) }, { t: 'Other work', n: other }, { t: 'Education', n: [school] }], '#f4d9a0'); manualEl.classList.add('resume');
   history.replaceState(null, '', '#resume');
 }
 function closeManual() {

@@ -37,9 +37,12 @@ const ROLES = {
   'CED Intern': 'SDE Intern, Consolidated Electrical Distributors',
 };
 
+// the specific skills behind one job or project, in category order, for the resume's tags
+export const skillsFor = short => skills.filter(s => s.parent && s.projects.includes(short)).map(s => ({ name: s.name, color: CATS[s.cat][1] }));
+
 /* proj: { [data-short]: { title, color } } */
-export function skillsView(proj) {
-  let view = matchMedia('(max-aspect-ratio: 1/1), (max-width: 700px)').matches ? 'list' : 'wheel', sel = null, tier = 'all';
+export function skillsView(proj, pick0) {
+  let view = matchMedia('(max-aspect-ratio: 1/1), (max-width: 700px)').matches ? 'list' : 'wheel', sel = by[pick0] ? { t: 'skill', k: pick0 } : null, tier = 'all';
   const root = h('div', 'sk live');
 
   const bar = h('div', 'sk-bar');
@@ -202,6 +205,7 @@ export function skillsView(proj) {
   });
   root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.sknode')) { e.preventDefault(); e.stopPropagation(); e.target.closest('.sknode').dispatchEvent(new Event('click', { bubbles: true })); } });
   draw();
+  if (sel) setTimeout(() => detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 700); // once the panel has popped in
 
   /* plain list for the second section (readable without the diagram) */
   const list = h('div', 'sk-list');
