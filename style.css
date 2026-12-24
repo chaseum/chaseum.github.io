@@ -299,7 +299,7 @@ html.plain-view #dash, html.plain-view #boot { display: none; }
 }
 
 /* ===== v16: labelled Email/GitHub applets, click toast, corner-bracket cursor around the card ===== */
-.applet.wide { width: auto; padding: 0 calc(var(--u) * 7); display: flex; align-items: center; gap: calc(var(--u) * 4); }
+.applet.wide { width: auto; padding: 0 calc(var(--u) * 7); display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 4); }
 .applet .lbl { font: 800 max(10px, calc(var(--u) * 8)) var(--sans); color: #fff; letter-spacing: .02em; }
 .applet:active { transform: translateY(calc(var(--u) * 1)); }
 .toast { position: absolute !important; left: 50%; bottom: calc(var(--u) * 36); transform: translate(-50%, calc(var(--u) * 6)); z-index: 9; padding: calc(var(--u) * 4) calc(var(--u) * 12); border-radius: 999px; background: #1d1e1c; color: #fff; font: 800 max(11px, calc(var(--u) * 9)) var(--sans); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; white-space: nowrap; }
@@ -529,3 +529,18 @@ body.kbd .reach a { pointer-events: none; }
 .manual.skillmap .sk-stage svg.wheel { max-height: 68vh; }
 .manual .job .when { text-wrap: balance; }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { .manual.skillmap .sk-stage svg.wheel { max-height: 36dvh; } }
+/* deeper skill wheel: sub-areas inside, skills outside, pan and zoom */
+.sk-zoom { position: relative; } .sk-zbar { position: absolute; right: 0; top: 0; display: grid; gap: 6px; }
+.sk-stage .wheel text { font-size: 18px; } .sk-stage .wheel text.area { font-size: 19px; font-weight: 900; } .sk-stage .wheel .core-t { font-size: 20px; }
+.sk-stage svg.wheel.zoomed { touch-action: none; cursor: grab; }
+/* touch has no hover, so a press plays the same tilt */
+.tocrow:active { transform: translateX(calc(var(--u) * 3)) rotate(-1deg); background: #e6afc2 !important; } .reach a:active { transform: translateY(calc(var(--u) * -1.5)) rotate(-1.5deg); background: #cfe1a8; }
+.manual .btn:active { background: #cfe1a8; transform: translateY(calc(var(--u) * -1.5)) rotate(-2deg); } .sk-chip:active, .sk-pj:active { transform: translateY(calc(var(--u) * -1)); }
+.tile:active .spr { animation: turn 1.1s steps(15) infinite; }
+/* role details sit right under the wheel; the wheel clips and shrinks once something is picked */
+.manual.skillmap .sk-stage { order: -2; } .manual.skillmap .sk-detail { order: -1; }
+.sk-stage svg.wheel { overflow: hidden; }
+.manual.skillmap .sk-stage svg.wheel.zoomed { max-height: 36vh; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .manual.skillmap .sk-stage svg.wheel.zoomed { max-height: 21dvh; } }
+/* a tapped button keeps :hover on touch screens, so its name tag fades away instead of covering the list */
+@media (hover: none) { [data-tip]:hover::after { animation: tipgo .3s 1.2s forwards; } } @keyframes tipgo { to { opacity: 0; visibility: hidden; } }

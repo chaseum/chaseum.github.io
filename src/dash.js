@@ -215,6 +215,7 @@ $('#edgeL').addEventListener('click', () => select(sel - 1)); $('#edgeR').addEve
 // the last input wins: after a key press the pointer is ignored (hover can't move the selection) until the mouse actually moves
 let kbd = false; const setKbd = v => { if (kbd !== v) { kbd = v; document.body.classList.toggle('kbd', v); } };
 addEventListener('pointerdown', () => setKbd(false), true);
+addEventListener('touchstart', () => {}, { passive: true }); // iOS only applies :active styles when something listens for touches
 addEventListener('keydown', e => {
   if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.length > 0 && e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') setKbd(true);
   if (dash.hidden || e.metaKey || e.ctrlKey || e.altKey) return; // hidden: the splash (a key only skips it) or the plain page (keys scroll it)

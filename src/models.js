@@ -225,34 +225,65 @@ export async function renderIcons(channels, folders = []) {
     speakers: wm => { for (const [x, h] of [[-.3, 1.0], [.3, .8]]) { P(wm, box(.5, h, .4), COL.dark, x, h / 2, 0, 0); B(wm, cyl(.15, .15, .02, 8), COL.pink, x, h * .3, .21).rotation.x = Math.PI / 2; B(wm, cyl(.09, .09, .02, 8), COL.mid, x, h * .75, .21).rotation.x = Math.PI / 2; } const d = P(wm, ico(.2, 1), COL.cream, 0, 1.4, 0, 0); return t => { d.rotation.y = t * 2; d.position.y = 1.4 + .05 * Math.sin(2 * t); }; },
     globe: wm => { P(wm, cyl(.08, .14, .8, 6), COL.deep, 0, .4, 0, 0); const dd = new THREE.Group(); dd.position.y = .95; wm.add(dd); P(dd, new THREE.ConeGeometry(.5, .25, 10), COL.cream, 0, 0, 0, 0).rotation.x = Math.PI * .7; return t => { dd.rotation.y = t * 2; }; },
   };
+  // each island has its own ground shape, underside and rim decoration (top surface stays at y = .2, footprint about 7 x 4)
+  const slab = (g, r, h, y, col, seg = 10, rb = r, x = 0, z = 0) => { const m = P(g, cyl(r, rb, h, seg), col, x * KX, y, z, 0); m.scale.x = KX; return m; };
+  const rim = (n, r, fn) => { for (let k = 0; k < n; k++) { const a = k / n * 6.2832; fn(Math.cos(a) * r * KX, Math.sin(a) * r, a, k); } };
+  const rock = (g, col, top = 2.1, depth = 1.5) => slab(g, top, depth, -.2 - depth / 2, col, 10, .5);
+  const ringAt = (g, r, tube, y, col) => { const m = P(g, new THREE.TorusGeometry(r, tube, 4, 36), col, 0, y, 0, 0); m.rotation.x = Math.PI / 2; m.scale.x = KX; return m; };
+  const SHAPE = {
+    mail: (g, b) => { P(g, box(6.4, .4, 3.9), b.ground, 0, 0, 0, 0); for (let x = -3; x <= 3; x += .5) for (const z of [-1.95, 1.95]) P(g, cyl(.14, .14, .4, 8), b.ground, x, 0, z, 0); for (let z = -1.5; z <= 1.5; z += .5) for (const x of [-3.2, 3.2]) P(g, cyl(.14, .14, .4, 8), b.ground, x, 0, z, 0); const u = P(g, new THREE.ConeGeometry(2.6, 1.6, 4), COL.pink, 0, -1, 0); u.rotation.set(Math.PI, Math.PI / 4, 0); u.scale.set(1.5, 1, .8); },
+    intern: (g, b) => { P(g, box(6.6, .4, 3.8), b.ground, 0, 0, 0, 0); P(g, box(6.6, .02, .34), 0x5f6f66, 0, .21, 1.45, 0); for (let x = -3; x <= 3; x += .7) B(g, box(.3, .02, .06), COL.cream, x, .23, 1.45); [[5.4, 3, COL.mid], [4, 2.2, COL.deep], [2.4, 1.4, 0x5f6f66]].forEach(([w, d, c], k) => P(g, box(w, .45, d), c, 0, -.42 - k * .45, 0, 0)); },
+    lab: (g, b) => { slab(g, 2.2, .4, 0, b.ground, 32); ringAt(g, 2.22, .14, .24, 0xe9f5db); slab(g, 2.2, .5, -.45, 0x9fd1c7, 32, 1.5); slab(g, 1.5, .25, -.82, 0x7fb0b8, 32, 1.1); },
+    thesis: (g, b) => { slab(g, 2.3, .4, 0, 0xb08a5a, 8); for (let z = -1.6; z <= 1.6; z += .4) P(g, box(5.6 - Math.abs(z) * 1.2, .02, .04), 0x8a6a43, 0, .21, z, 0); [2, 1.5, 1].forEach((r, k) => slab(g, r, .4, -.4 - k * .4, k % 2 ? 0x8a6a43 : 0x6e5234, 8)); for (let x = -2.4; x <= 2.4; x += .48) P(g, cyl(.16, .2, 1.5 - Math.abs(x) * .12, 6), COL.pink, x, .85 - Math.abs(x) * .06, -2.05, 0); },
+    chase: (g, b) => { slab(g, 2.3, .4, 0, b.ground, 12, 2.15); slab(g, 2.15, .3, -.35, 0x8a6a43, 12, 1.9); slab(g, 1.9, .5, -.75, 0x6e5234, 12, 1.2); slab(g, 1.2, .7, -1.35, 0x5a4630, 12, .2); P(g, box(.5, 1.7, .08), 0x9fd7e6, 1.1, -.65, 2.0, 0); P(g, box(.5, .06, .9), 0x9fd7e6, 1.1, .21, 1.6, 0); },
+    profcheck: (g, b) => { [[6.6, 3.9, b.ground, 0, 0], [6, 3.5, COL.pink, -.46, .08], [6.4, 3.7, COL.mid, -.92, -.1], [5.4, 3.1, 0xe0b64a, -1.38, .06]].forEach(([w, d, c, y, r], k) => { const bk = new THREE.Group(); bk.position.y = y; bk.rotation.y = r; g.add(bk); P(bk, box(w, .4, d), c, 0, 0, 0, .02); if (k) P(bk, box(w - .2, .28, .04), COL.cream, 0, 0, d / 2, 0); }); },
+    tips: (g, b) => { for (const sx of [-1, 1]) { const pg = P(g, box(3.3, .22, 3.8), COL.cream, sx * 1.63, .05, 0, 0); pg.rotation.z = sx * .03; const cv = P(g, box(3.5, .2, 4.1), b.ground, sx * 1.72, -.18, 0, 0); cv.rotation.z = sx * .05; for (let z = -1.5; z <= 1.5; z += .5) B(g, box(2.4, .02, .05), COL.sage, sx * 1.65, .19, z); } P(g, box(.14, .5, 4.1), COL.deep, 0, -.25, 0, 0); P(g, box(.22, .9, .06), COL.pink, .5, -.7, 2.06, 0); },
+    face: (g, b) => { slab(g, 2.2, .4, 0, b.ground, 6); [[-2, .9], [-1, -1.2], [0, .6], [1.1, -.9], [2.1, .7], [-.4, -.3], [1.4, 1], [-1.6, 0]].forEach(([x, z], k) => { const h = .9 + (k * 7 % 5) * .3; P(g, cyl(.55, .55, h, 6), k % 2 ? 0x6a5a45 : 0x7d6c55, x, -.2 - h / 2, z, 0); }); },
+    emotion: (g, b) => { slab(g, 2.2, .4, 0, b.ground, 16); [[-2.6, -.35, .3, .95], [-1.3, -.7, .9, 1.1], [0, -.95, 0, 1.3], [1.4, -.65, -.6, 1.1], [2.7, -.35, .2, .9], [.8, -.6, 1.2, .8], [-.9, -.55, -1.1, .9]].forEach(([x, y, z, r], k) => P(g, ico(r, 1), [COL.cream, 0xf2c9d7, 0xe9f5db][k % 3], x, y, z, 0)); },
+    successor: (g, b) => { P(g, box(6.6, .3, 3.9), 0x3f6b4a, 0, .05, 0, 0); for (const [x, z, w, d] of [[-1.8, 1.3, 2.2, .06], [1.6, -1.4, 2.6, .06], [2.6, .2, .06, 1.8], [-2.7, -.3, .06, 1.6], [.4, 1.7, 1.6, .06]]) { P(g, box(w, .02, d), 0xe0b64a, x, .21, z, 0); B(g, box(.14, .04, .14), COL.matcha, x + w / 2, .22, z + d / 2); } for (let x = -2.8; x <= 2.8; x += .56) for (const z of [-1.5, 1.5]) P(g, box(.1, .9, .1), 0xe8e7d3, x, -.55, z, 0); P(g, box(2, .5, 1.6), COL.dark, 0, -.35, 0, 0); },
+    teraton: (g, b) => { slab(g, 2.25, .4, 0, b.ground, 7); [[2.05, 0xc98a5a], [2.2, 0xa88a5a], [1.7, 0xb5714e], [1.85, 0x8a6a43]].forEach(([r, c], k) => slab(g, r, .36, -.38 - k * .36, c, 7, r * .88)); },
+    gym: (g, b) => { slab(g, 2.3, .3, .05, 0xc96f5a, 40); slab(g, 1.55, .02, .21, b.ground, 40); for (const r of [1.8, 2.05]) ringAt(g, r, .015, .22, COL.cream); [[COL.deep, -.3], [0xe6afc2, -.62], [COL.deep, -.94]].forEach(([c, y], k) => slab(g, 2.2 - k * .3, .3, y, c, 40)); },
+    paws: (g, b) => { slab(g, 1.9, .4, 0, b.ground, 14, 1.9, 0, .25); for (const [x, z, r] of [[-1.7, -1.05, .72], [-.6, -1.55, .7], [.6, -1.55, .7], [1.7, -1.05, .72]]) { slab(g, r, .4, 0, b.ground, 10, r, x, z); slab(g, r * .55, .02, .21, 0xe6afc2, 10, r * .55, x, z); slab(g, r, .5, -.45, 0xc9967a, 10, .1, x, z); } slab(g, 1.9, 1.2, -.8, 0xc9967a, 14, .4, 0, .25); },
+    shield: (g, b) => { slab(g, 2.25, .4, 0, b.ground, 8); rim(20, 2.15, (x, z, a, k) => { if (k !== 5) P(g, box(.34, .34, .34), 0x8f9a92, x, .35, z, 0).rotation.y = -a; }); slab(g, 2.25, .9, -.65, 0x8f9a92, 8, 1.9); slab(g, 2.1, .25, -1.22, 0x5f6f66, 8); },
+    vinyl: (g, b) => { slab(g, 2.35, .24, .08, 0x141c18, 40); for (const r of [1.2, 1.5, 1.8, 2.1]) ringAt(g, r, .012, .21, 0x3d5247); slab(g, .8, .02, .21, COL.pink, 24); slab(g, .5, .9, -.5, COL.mid, 16, .3); slab(g, 1.4, .25, -1.05, 0x4b5a52, 24, 1.6); },
+    ship: (g, b) => { slab(g, 2.45, .2, -.05, 0x5d8f9c, 24); slab(g, 1.7, .3, .05, b.ground, 14); for (let k = 0; k < 7; k++) P(g, box(.24, .08, .9), 0x8a6a43, -.9 + k * .29, .2, 2.05, 0); for (const x of [-1, 1.1]) P(g, cyl(.07, .07, .9, 5), 0x6e5234, x, -.1, 2.4, 0); slab(g, 2.45, 1.1, -.7, 0x3d6f7c, 24, .7); },
+    cup: (g, b) => { slab(g, 2.3, .14, .1, COL.cream, 32, 2.2); ringAt(g, 2.25, .08, .18, COL.pink); slab(g, 1.55, .02, .19, b.ground, 32); slab(g, 1.3, 1.2, -.6, COL.cream, 24, .85); slab(g, 1.22, .1, -.5, 0x86ae6f, 24, 1.22); const h = P(g, new THREE.TorusGeometry(.42, .11, 5, 14), COL.cream, 2.05, -.55, 0, 0); h.scale.x = 1.2; },
+  };
+  // what floats around each island, and which have a flag
+  const SKY = {
+    mail: 'planes', intern: 'birds', lab: 'bubbles', thesis: 'notes', chase: 'notes', profcheck: 'stars', tips: 'planes', face: 'fireflies', emotion: 'bubbles',
+    successor: 'fireflies', teraton: 'stars', gym: 'birds', paws: 'butterflies', shield: 'clouds', vinyl: 'notes', ship: 'birds', cup: 'butterflies',
+  };
+  const FLOAT = {
+    planes: (o, k) => { const w = P(o, new THREE.ConeGeometry(.16, .5, 3), k % 2 ? COL.pink : COL.cream, 0, 0, 0, 0); w.rotation.z = -Math.PI / 2; w.scale.z = .25; },
+    bubbles: (o, k) => P(o, ico(.1 + k * .03, 1), [0x9fd1c7, 0xe9f5db, 0xf2c9d7][k % 3], 0, 0, 0, 0),
+    notes: (o, k) => { const c = k % 2 ? COL.pink : COL.matcha; P(o, ico(.1), c, 0, 0, 0, 0); P(o, box(.04, .34, .04), c, .09, .17, 0, 0); P(o, box(.14, .06, .04), c, .15, .33, 0, 0); },
+    stars: (o, k) => { for (const r of [0, .785]) P(o, box(.3, .07, .07), k % 2 ? 0xe0b64a : COL.cream, 0, 0, 0, 0).rotation.z = r; P(o, box(.07, .3, .07), k % 2 ? 0xe0b64a : COL.cream, 0, 0, 0, 0); },
+    fireflies: o => B(o, ico(.08), COL.matcha, 0, 0, 0),
+    butterflies: (o, k) => { for (const x of [-.09, .09]) P(o, box(.15, .18, .02), k % 2 ? COL.pink : 0xe0b64a, x, 0, 0, 0).rotation.z = x * 4; P(o, box(.03, .2, .04), COL.deep, 0, 0, 0, 0); },
+    birds: (o) => { for (const x of [-1, 1]) P(o, box(.22, .02, .09), COL.cream, x * .11, 0, 0, 0).rotation.z = -x * .3; },
+    clouds: o => { P(o, ico(.26), COL.cream, 0, 0, 0, 0); P(o, ico(.19), COL.cream, .26, -.04, 0, 0); P(o, ico(.17), COL.cream, -.24, -.05, 0, 0); },
+  };
   function island(root, key) {
     const b = BIOME[key] || BIOME.mail, isl = new THREE.Group(); root.add(isl);
-    P(isl, cyl(2.3, 2.1, .4, 10), b.ground, 0, 0, 0, 0).scale.x = KX;
-    P(isl, cyl(2.1, .5, 1.5, 10), b.under || 0x8a6a43, 0, -.95, 0, 0).scale.x = KX;
-    P(isl, ico(.4), 0x6e5234, 1.1 * KX, -.9, .35, 0); P(isl, ico(.32), 0x6e5234, -.8 * KX, -1.0, -.7, 0);
+    (SHAPE[key] || SHAPE.chase)(isl, b);
     let cart = null;
     if (b.cart !== 'none') {
-      const ring = P(isl, new THREE.TorusGeometry(1.6, b.cart === 'boat' ? .12 : .04, 4, 28), b.cart === 'boat' ? 0x7fb0b8 : COL.tan, 0, .2, 0, 0); ring.rotation.x = Math.PI / 2; ring.scale.x = KX;
+      if (b.cart === 'boat') ringAt(isl, 1.6, .12, .2, 0x7fb0b8); else for (let k = 0; k < 28; k++) { const a = k / 28 * 6.2832; P(isl, box(.14, .03, .14), COL.tan, Math.cos(a) * 1.6 * KX, .22, Math.sin(a) * 1.6, 0).rotation.y = -a; }
       cart = new THREE.Group(); isl.add(cart);
       if (b.cart === 'boat') { P(cart, box(.5, .14, .22), COL.cream, 0, .3, 0, 0); P(cart, box(.03, .4, .03), COL.deep, 0, .55, 0, 0); P(cart, box(.02, .3, .22), COL.pink, 0, .55, 0, 0); } else { P(cart, box(.3, .14, .2), COL.mid, 0, .3, 0, 0); P(cart, ico(.09), COL.pink, 0, .43, 0, 0); }
     }
     const wm = new THREE.Group(); wm.position.set(-1.5 * KX, .2, -1.2); isl.add(wm); const landTick = LAND[b.land](wm);
-    const fp = new THREE.Group(); fp.position.set(1.4 * KX, .2, 1.1); isl.add(fp); P(fp, cyl(.025, .025, .95, 4), COL.deep, 0, .47, 0, 0);
-    const flagG = new THREE.Group(); flagG.position.set(0, .8, 0); fp.add(flagG); P(flagG, box(.42, .22, .02), COL.pink, .21, 0, 0, 0);
-    const trees = [[-1.9, .5, 1], [1.85, -.6, .9], [-.8, -1.85, .8], [.9, -1.75, 1], [-3.2, -.2, .9], [3.1, .6, 1]].map(([x, z, k]) => { const t = new THREE.Group(); t.position.set(x, .2, z); isl.add(t); return { f: SCATTER[b.scatter](t, k), ph: rand() * 6.28 }; });
-    for (let k = 0; k < 9; k++) { const a = rand() * 6.28, r = 1.05 + rand() * .35; P(isl, ico(.07), k % 2 ? COL.pink : COL.cream, Math.cos(a) * r * KX, .22, Math.sin(a) * r, 0); }
-    const orb = new THREE.Group(); isl.add(orb); P(orb, ico(.2, 1), COL.pink, 0, 0, 0, 0);
-    const birds = [0, 1].map(k => { const bd = new THREE.Group(); isl.add(bd); const w = [-1, 1].map(s => { const q = new THREE.Group(); bd.add(q); P(q, box(.22, .02, .09), COL.cream, s * .11, 0, 0, 0); return q; }); return { b: bd, w, ph: k * 3.1 }; });
-    const clouds = [0, 1, 2].map(k => { const c = new THREE.Group(); isl.add(c); P(c, ico(.26), COL.cream, 0, 0, 0, 0); P(c, ico(.19), COL.cream, .26, -.04, 0, 0); P(c, ico(.17), COL.cream, -.24, -.05, 0, 0); return { c, ph: k * 2.09, y: 1.4 + k * .6 }; });
+    const trees = [[-1.9, .5, 1], [1.85, -.6, .9], [-.8, -1.6, .8], [.9, -1.55, 1], [-2.9, -.2, .9], [2.8, .6, 1]].map(([x, z, k]) => { const t = new THREE.Group(); t.position.set(x, .2, z); isl.add(t); return { f: SCATTER[b.scatter](t, k), ph: rand() * 6.28 }; });
+    const sky = SKY[key] || 'clouds';
+    const flyers = [0, 1, 2, 3].map(k => { const o = new THREE.Group(); isl.add(o); FLOAT[sky](o, k); return { o, ph: k * 1.57, y: 1.7 + (k % 3) * .55 }; });
     isl.userData.extra = [];
     isl.userData.tick = t => {
       isl.position.y = Math.sin(t) * .08;
       if (cart) { cart.position.set(Math.cos(t) * 1.6 * KX, 0, Math.sin(t) * 1.6); cart.rotation.y = -t; }
-      landTick?.(t); flagG.rotation.y = Math.sin(2 * t) * .4;
-      orb.position.y = 3.5 + Math.sin(2 * t) * .12; orb.rotation.y = t;
+      landTick?.(t);
       for (const k of trees) k.f.rotation.z = Math.sin(2 * t + k.ph) * .07;
-      for (const k of birds) { const a = t + k.ph; k.b.position.set(Math.cos(a) * 2.3 * KX, 2.6 + Math.sin(2 * a) * .15, Math.sin(a) * 1.8); k.b.rotation.y = -a; k.w[0].rotation.z = Math.sin(8 * t) * .6; k.w[1].rotation.z = -Math.sin(8 * t) * .6; }
-      for (const k of clouds) { const a = t + k.ph; k.c.position.set(Math.cos(a) * 2.45 * KX, k.y, Math.sin(a) * 1.3 - .3); }
+      for (const k of flyers) { const a = t + k.ph; k.o.position.set(Math.cos(a) * 2.3 * KX, k.y + Math.sin(2 * a) * .18, Math.sin(a) * 1.6 - .2); k.o.rotation.y = -a - Math.PI / 2; k.o.scale.setScalar(sky === 'fireflies' ? .7 + .6 * Math.abs(Math.sin(3 * a)) : 1); }
       for (const f of isl.userData.extra) f(t);
     };
     isl.userData.tick(0); return isl;

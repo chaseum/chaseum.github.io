@@ -1,43 +1,28 @@
 /* Skills map: every skill is tied to the projects that used it. Names must match data-short in index.html. */
 const CATS = [['Languages', '#d98fa9'], ['Backend & Cloud', '#7fa65a'], ['ML & Vision', '#b89a55'], ['Apps & Web', '#5f8f8a'], ['Research & Sensing', '#9a7bb0']];
 const WORK = ['CED Intern', 'Optometry RA', 'Thesis']; // job or research lab
-// [name, category, parent skill (same category), projects]
-const DATA = [
-  ['Python', 0, null, ['Optometry RA', 'Thesis', 'Memento', 'Emotion', 'Sifter', 'PocketPaws']],
-  ['C#', 0, null, ['CED Intern']],
-  ['JavaScript', 0, null, ['ProfCheck', 'Successor', 'Teraton']],
-  ['TypeScript', 0, null, ['CED Intern', 'PocketPaws']],
-  ['SQL', 0, null, ['CED Intern', 'Memento']],
-  ['Java', 0, null, ['Battleship']],
-  ['.NET', 1, null, ['CED Intern']],
-  ['SQL Server', 1, null, ['CED Intern']],
-  ['AWS', 1, null, ['CED Intern', 'PocketPaws']],
-  ['SNS/SQS', 1, 'AWS', ['CED Intern']],
-  ['S3', 1, 'AWS', ['CED Intern', 'PocketPaws']],
-  ['CloudWatch', 1, 'AWS', ['CED Intern']],
-  ['Docker', 1, null, ['CED Intern']],
-  ['FastAPI', 1, null, ['Sifter', 'PocketPaws']],
-  ['REST APIs', 1, null, ['CED Intern', 'PocketPaws']],
-  ['Supabase', 1, null, ['Teraton']],
-  ['Vercel', 1, null, ['Gym&I']],
-  ['OpenCV', 2, null, ['Memento', 'Thesis', 'Emotion']],
-  ['YOLO', 2, 'OpenCV', ['Memento', 'Thesis']],
-  ['TensorFlow', 2, null, ['Emotion']],
-  ['scikit-learn', 2, null, ['Sifter']],
-  ['React', 3, null, ['CED Intern', 'PocketPaws']],
-  ['Next.js', 3, 'React', ['SeKeyity']],
-  ['SwiftUI', 3, null, ['Gym&I', 'PocketPaws']],
-  ['three.js', 3, null, ['Successor', 'Teraton']],
-  ['Web Audio', 3, null, ['Successor']],
-  ['JavaFX', 3, null, ['Battleship']],
-  ['Chrome extension APIs', 3, null, ['ProfCheck']],
-  ['OptiTrack', 4, null, ['Optometry RA']],
-  ['Motive', 4, 'OptiTrack', ['Optometry RA']],
-  ['Pupil Labs Neon', 4, null, ['Optometry RA']],
-  ['Lab Streaming Layer', 4, null, ['Optometry RA']],
-  ['EEG', 4, null, ['Thesis']],
-  ['Raspberry Pi', 4, null, ['Gym&I']],
+// category → sub-area → [skill, projects]. Project names are the data-short values in index.html.
+const R = 'Optometry RA', T = 'Thesis', C = 'CED Intern', PF = 'ProfCheck', M = 'Memento', TE = 'Teraton', SU = 'Successor', PP = 'PocketPaws', E = 'Emotion', SI = 'Sifter';
+const MAP = [
+  { 'Systems': [['Python', [R, T, M, E, SI, PP]], ['C#', [C]], ['Java', ['Battleship']]], 'Web & data': [['JavaScript', [PF, SU, TE]], ['TypeScript', [C, PP]], ['SQL', [C, M]]] },
+  { 'Messaging': [['SNS/SQS FIFO', [C]], ['S3 claim check', [C]], ['Load benchmarking', [C]]],
+    'Services': [['.NET', [C]], ['FastAPI', [SI, PP]], ['REST APIs', [C, PP]], ['API gateway', [PP]], ['OAuth PKCE', [SI]]],
+    'Data stores': [['SQL Server', [C]], ['SQLite', [M]], ['Supabase', [TE]], ['Row-level security', [TE]]],
+    'Cloud': [['AWS', [C, PP]], ['S3', [C, PP]], ['CloudWatch', [C]], ['Docker', [C]], ['Vercel', ['Gym&I']]] },
+  { 'Vision': [['OpenCV', [M, T, E]], ['YOLO', [M, T]], ['Pose tracking', [T]], ['Face detection', [E]]],
+    'Models': [['TensorFlow', [E]], ['MobileNetV2', [E]], ['Custom CNN', [E]], ['scikit-learn', [SI]]],
+    'Evaluation': [['Leave-one-duo-out', [T]], ['Ablations', [T]]] },
+  { 'Frontend': [['React', [C, PP]], ['Next.js', ['SeKeyity']]],
+    'Extensions': [['Chrome extension APIs', [PF]], ['MutationObserver', [PF]], ['Request dedup', [PF]]],
+    '3D & games': [['three.js', [SU, TE]], ['CSS3DRenderer', [TE]], ['Marching cubes', [TE]], ['Web Audio', [SU]]],
+    'Native': [['SwiftUI', ['Gym&I', PP]], ['JavaFX', ['Battleship']]] },
+  { 'Motion capture': [['OptiTrack', [R]], ['Motive', [R]], ['eSync + PoE setup', [R]]],
+    'Signals': [['EEG', [T]], ['Lab Streaming Layer', [R]], ['NatNet', [R]]],
+    'Devices': [['Pupil Labs Neon', [R]], ['Raspberry Pi', ['Gym&I']]] },
 ];
+const DATA = MAP.flatMap((areas, cat) => Object.entries(areas).flatMap(([area, list]) => [
+  [area, cat, null, [...new Set(list.flatMap(x => x[1]))]], ...list.map(([name, projects]) => [name, cat, area, projects]),
+]));
 const skills = DATA.map(([name, cat, parent, projects]) => ({ name, cat, parent, projects, tier: projects.some(p => WORK.includes(p)) ? 'work' : 'project' }));
 const by = Object.fromEntries(skills.map(s => [s.name, s]));
 skills.forEach(s => { s.kids = skills.filter(k => k.parent === s.name); });
@@ -45,6 +30,12 @@ const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.append(e); return e; };
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const TIER = { work: 'Used on the job or in research', project: 'Used in a project' };
+
+const ROLES = {
+  'Optometry RA': 'Undergraduate Research Assistant, UH College of Optometry',
+  'Thesis': 'Student researcher, UH Honors thesis',
+  'CED Intern': 'SDE Intern, Consolidated Electrical Distributors',
+};
 
 /* proj: { [data-short]: { title, color } } */
 export function skillsView(proj) {
@@ -86,6 +77,8 @@ export function skillsView(proj) {
   };
 
   const pjBtn = k => { const p = proj[k] || { title: k, color: '#cfe1a8' }; const b = h('button', 'sk-pj', p.title); b.type = 'button'; b.dataset.t = 'project'; b.dataset.k = k; b.style.setProperty('--c', p.color); return b; };
+  const skBtn = s => { const b = h('button', 'sk-pj', s.name); b.type = 'button'; b.dataset.t = 'skill'; b.dataset.k = s.name; b.style.setProperty('--c', CATS[s.cat][1]); return b; };
+  const row = (label, items) => { if (!items.length) return; const r = h('p', 'sk-row'); r.append(h('span', 'sk-lab', label), ...items); detail.append(r); };
   const paintDetail = () => {
     detail.replaceChildren();
     if (!sel) { detail.append(h('p', 'sk-hint', 'Select a skill to see where I used it, or a project to see what it used. Dark ring: used on the job or in research.')); return; }
@@ -93,10 +86,12 @@ export function skillsView(proj) {
     if (sel.t === 'skill') {
       const s = by[sel.k]; head.append(h('b', '', s.name), ` · ${CATS[s.cat][0]} · ${TIER[s.tier]}`); detail.append(head);
       if (s.parent) detail.append(h('p', 'sk-note', `Part of ${s.parent}`));
-      const row = h('p', 'sk-row'); row.append(h('span', 'sk-lab', 'Used in')); s.projects.forEach(p => row.append(pjBtn(p))); detail.append(row);
+      row('Branches into', s.kids.map(skBtn));
+      row('Roles', s.projects.filter(k => ROLES[k]).map(k => { const b = pjBtn(k); b.textContent = ROLES[k]; return b; }));
+      row('Projects', s.projects.filter(k => !ROLES[k]).map(pjBtn));
     } else if (sel.t === 'project') {
-      const p = proj[sel.k] || { title: sel.k }; head.append(h('b', '', p.title), ' · skills used'); detail.append(head);
-      const row = h('p', 'sk-row'); skills.filter(s => s.projects.includes(sel.k)).forEach(s => { const b = h('button', 'sk-pj', s.name); b.type = 'button'; b.dataset.t = 'skill'; b.dataset.k = s.name; b.style.setProperty('--c', CATS[s.cat][1]); row.append(b); }); detail.append(row);
+      const p = proj[sel.k] || { title: sel.k }; head.append(h('b', '', ROLES[sel.k] || p.title), ' · skills used'); detail.append(head);
+      row('Skills', skills.filter(s => s.projects.includes(sel.k)).map(skBtn));
     } else { head.append(h('b', '', CATS[+sel.k][0]), ` · ${skills.filter(s => s.cat === +sel.k).length} skills`); detail.append(head); }
     const c = h('button', 'sk-chip', 'Clear'); c.type = 'button'; c.dataset.t = 'clear'; detail.append(c);
   };
@@ -109,30 +104,57 @@ export function skillsView(proj) {
     labelAt(n);
     return n;
   };
+  const FULL = [-60, -60, 1120, 1120];
   const wheel = () => {
-    const svg = el('svg', { viewBox: '40 30 700 700', role: 'group', 'aria-label': 'Skill wheel', class: 'wheel' });
-    const cx = 390, cy = 380, RH = 80, RINGS = [150, 205];
-    CATS.forEach(([, col], ci) => {
-      const a0 = (-90 + ci * 72) * Math.PI / 180, a1 = a0 + 72 * Math.PI / 180, r0 = 52, r1 = 312;
-      const P = (r, a) => `${cx + r * Math.cos(a)} ${cy + r * Math.sin(a)}`;
-      el('path', { d: `M${P(r0, a0)}L${P(r1, a0)}A${r1} ${r1} 0 0 1 ${P(r1, a1)}L${P(r0, a1)}A${r0} ${r0} 0 0 0 ${P(r0, a0)}Z`, fill: col, 'fill-opacity': .1 }, svg);
+    const svg = el('svg', { viewBox: FULL.join(' '), role: 'group', 'aria-label': 'Skill wheel', class: 'wheel' });
+    const cx = 500, cy = 500, pos = {};
+    const leaves = skills.filter(s => s.parent), step = 360 / (leaves.length + CATS.length); // one empty slot between categories
+    let slot = .5;
+    const at = (r, deg) => { const a = deg * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a), a]; };
+    CATS.forEach(([n, col], ci) => {
+      const first = slot, areas = skills.filter(s => s.cat === ci && !s.parent);
+      areas.forEach(area => {
+        const from = slot;
+        area.kids.forEach((k, j) => { pos[k.name] = at(345, -90 + slot++ * step); });
+        pos[area.name] = at(165, -90 + (from + slot - 1) / 2 * step);
+      });
+      const mid = -90 + (first + slot - 1) / 2 * step;
+      pos['cat' + ci] = [...at(100, mid), col, n.split(' & ')[0]];
+      slot++;
     });
-    const pos = {};
-    CATS.forEach(([, col], ci) => {
-      const mine = skills.filter(s => s.cat === ci), a0 = -90 + ci * 72, hub = (a0 + 36) * Math.PI / 180;
-      const hx = cx + RH * Math.cos(hub), hy = cy + RH * Math.sin(hub);
-      pos['cat' + ci] = [hx, hy, col]; el('line', { x1: cx, y1: cy, x2: hx, y2: hy, stroke: col, 'stroke-width': 3, 'stroke-opacity': .5 }, svg);
-      const ordered = []; mine.filter(s => !s.parent).forEach(s => { ordered.push(s, ...mine.filter(k => k.parent === s.name)); });
-      ordered.forEach((s, k) => { const a = (a0 + (k + .5) * 72 / ordered.length) * Math.PI / 180; const r = RINGS[k % 2]; pos[s.name] = [cx + r * Math.cos(a), cy + r * Math.sin(a), a, col]; });
-    });
-    skills.forEach(s => { const [x, y, , col] = pos[s.name]; const [px, py] = s.parent ? pos[s.parent] : pos['cat' + s.cat]; el('line', { x1: px, y1: py, x2: x, y2: y, stroke: col, 'stroke-width': 2, 'stroke-opacity': .55, 'data-e': s.name }, svg); });
-    CATS.forEach((c, ci) => { const [x, y, col] = pos['cat' + ci]; el('circle', { cx: x, cy: y, r: 13, fill: col, class: 'hub' }, svg); });
+    CATS.forEach((c, ci) => { const [x, y] = pos['cat' + ci]; el('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: c[1], 'stroke-width': 3, 'stroke-opacity': .5 }, svg); });
+    skills.forEach(s => { const [x, y] = pos[s.name]; const [px, py] = s.parent ? pos[s.parent] : pos['cat' + s.cat]; el('line', { x1: px, y1: py, x2: x, y2: y, stroke: CATS[s.cat][1], 'stroke-width': 2, 'stroke-opacity': .5, 'data-e': s.name }, svg); });
+    CATS.forEach((c, ci) => { const [x, y, , col] = pos['cat' + ci]; el('circle', { cx: x, cy: y, r: 16, fill: col, class: 'hub' }, svg); });
     skills.forEach(s => {
-      const [x, y, a] = pos[s.name], deg = a * 180 / Math.PI, flip = Math.cos(a) < 0, off = radius(s) + 7;
-      node(svg, s, x, y, n => { const t = el('text', { transform: `translate(${x} ${y}) rotate(${flip ? deg + 180 : deg})`, x: flip ? -off : off, y: 5, 'text-anchor': flip ? 'end' : 'start' }, n, s.name); });
+      const [x, y, a] = pos[s.name], deg = a * 180 / Math.PI, flip = Math.cos(a) < 0, off = radius(s) + 5;
+      node(svg, s, x, y, n => el('text', { transform: `translate(${x} ${y}) rotate(${flip ? deg + 180 : deg})`, x: flip ? -off : off, y: 4, 'text-anchor': flip ? 'end' : 'start', class: s.parent ? 'leaf' : 'area' }, n, s.name));
     });
-    el('circle', { cx, cy, r: 40, class: 'core' }, svg); el('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', class: 'core-t' }, svg, 'Chase');
-    return svg;
+    el('circle', { cx, cy, r: 48, class: 'core' }, svg); el('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', class: 'core-t' }, svg, 'Chase');
+    return zoomable(svg);
+  };
+  // drag to pan; the buttons, pinch or ctrl+scroll zoom
+  const zoomable = svg => {
+    let box = [...FULL], from = null, moved = false;
+    const set = () => svg.setAttribute('viewBox', box.join(' '));
+    const zoom = f => { const w = Math.min(FULL[2], Math.max(300, box[2] * f)); box = w === FULL[2] ? [...FULL] : [box[0] + (box[2] - w) / 2, box[1] + (box[3] - w) / 2, w, w]; set(); svg.classList.toggle('zoomed', w < FULL[2]); };
+    svg.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : .87); }, { passive: false });
+    svg.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; moved = false; });
+    svg.addEventListener('pointermove', e => {
+      if (!from || box[2] === FULL[2]) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; if (!moved && Math.hypot(dx, dy) < 5) return;
+      moved = true; const k = box[2] / svg.getBoundingClientRect().width; box[0] -= dx * k; box[1] -= dy * k; from = [e.clientX, e.clientY]; set();
+    });
+    addEventListener('pointerup', () => { from = null; });
+    svg.addEventListener('click', e => { if (moved) e.stopPropagation(); }); // a drag is not a pick
+    svg.frame = pts => {
+      if (!pts) { box = [...FULL]; } else {
+        const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
+        const w = Math.min(FULL[2], Math.max(420, Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 260)); box = w === FULL[2] ? [...FULL] : [mx - w / 2, my - w / 2, w, w];
+      }
+      set(); svg.classList.toggle('zoomed', box[2] < FULL[2]);
+    };
+    const wrap = h('div', 'sk-zoom'), bar = h('div', 'sk-zbar');
+    [['+', 'Zoom in', .7], ['−', 'Zoom out', 1.43]].forEach(([t, label, f]) => { const b = h('button', 'sk-chip', t); b.type = 'button'; b.ariaLabel = label; b.addEventListener('click', () => zoom(f)); bar.append(b); });
+    wrap.append(svg, bar); return wrap;
   };
   const tree = () => {
     const ROW = 27, X = [48, 190, 360, 520];
@@ -151,13 +173,18 @@ export function skillsView(proj) {
     skills.forEach(s => { const d = depth[s.name]; node(g, s, X[d], y[s.name], n => el('text', { x: X[d] + radius(s) + 7, y: y[s.name] + 5 }, n, s.name)); });
     return svg;
   };
-  const draw = () => { stage.replaceChildren(view === 'wheel' ? wheel() : tree()); paint(); };
+  const draw = () => { stage.replaceChildren(view === 'wheel' ? wheel() : tree()); paint(); if (sel) frame(); };
 
   /* ----- input ----- */
-  const pick = (t, k) => { sel = sel && sel.t === t && sel.k === k ? null : { t, k }; paint(); };
+  const frame = () => {
+    const svg = stage.querySelector('svg.wheel'); if (!svg) return;
+    const set = lit();
+    svg.frame(set && [...svg.querySelectorAll('.sknode')].filter(n => set.has(n.dataset.k)).map(n => [+n.firstChild.getAttribute('cx'), +n.firstChild.getAttribute('cy')]));
+  };
+  const pick = (t, k) => { sel = sel && sel.t === t && sel.k === k ? null : { t, k }; paint(); frame(); if (sel) detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-view],[data-tier],[data-t]'); if (!b || !root.contains(b)) return;
-    if (b.dataset.view) { view = b.dataset.view; draw(); } else if (b.dataset.tier) { tier = b.dataset.tier; paint(); } else if (b.dataset.t === 'clear') { sel = null; paint(); } else pick(b.dataset.t, b.dataset.k);
+    if (b.dataset.view) { view = b.dataset.view; draw(); } else if (b.dataset.tier) { tier = b.dataset.tier; paint(); } else if (b.dataset.t === 'clear') { sel = null; paint(); frame(); } else pick(b.dataset.t, b.dataset.k);
   });
   root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.sknode')) { e.preventDefault(); e.stopPropagation(); e.target.closest('.sknode').dispatchEvent(new Event('click', { bubbles: true })); } });
   draw();
