@@ -31,6 +31,8 @@ const el = (tag, attrs = {}, parent, text) => { const e = document.createElement
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const TIER = { work: 'Used on the job or in research', project: 'Used in a project' };
 
+// each role's button label and highlight color on the wheel
+const MARK = { 'Optometry RA': ['Research', '#d6336c'], 'Thesis': ['Thesis', '#e8770c'], 'CED Intern': ['Intern', '#1c7ed6'] };
 const ROLES = {
   'Optometry RA': 'Undergraduate Research Assistant, UH College of Optometry',
   'Thesis': 'Student researcher, UH Honors thesis',
@@ -47,8 +49,13 @@ export function skillsView(proj, pick0) {
   const small = matchMedia('(max-aspect-ratio: 1/1), (max-width: 700px)').matches;
   let sel = by[pick0] ? { t: 'skill', k: pick0 } : small ? { t: 'cat', k: '0' } : null;
   const root = h('div', 'sk live');
-  const nav = h('div', 'sk-nav'); // the group buttons, shown on the bottom screen
-  [...CATS.map(([n, c], i) => ['cat', String(i), n, c]), ['clear', '', 'Whole wheel', '#e9f5db']].forEach(([t, k, n, c]) => { const b = h('button', 'tocrow sk-group', n); b.type = 'button'; b.dataset.t = t; b.dataset.k = k; b.style.setProperty('--c', c); nav.append(b); });
+  const nav = h('div', 'sk-nav'); // roles and skill groups, shown on the bottom screen
+  const tab = (row, t, k, n, c) => { const b = h('button', 'tocrow sk-group', n); b.type = 'button'; b.dataset.t = t; b.dataset.k = k; b.style.setProperty('--c', c); row.append(b); };
+  const roles = h('div', 'sk-roles'), groups = h('div', 'sk-groups');
+  Object.entries(MARK).forEach(([k, [n, c]]) => tab(roles, 'project', k, n, c));
+  CATS.forEach(([n, c], i) => tab(groups, 'cat', String(i), n, c));
+  tab(groups, 'clear', '', 'Whole wheel', '#e9f5db');
+  nav.append(h('p', 'tochead', 'Roles'), roles, h('p', 'tochead', 'Skill groups'), groups);
   const stage = h('div', 'sk-stage'), detail = h('div', 'sk-detail'); detail.setAttribute('aria-live', 'polite');
   root.append(stage, detail);
 
@@ -67,11 +74,19 @@ export function skillsView(proj, pick0) {
     const rel = lit(), on = s => !rel || rel.has(s.name);
     stage.querySelectorAll('[data-k]').forEach(g => { g.classList.toggle('dim', !on(by[g.dataset.k])); g.classList.toggle('sel', !!sel && sel.t === 'skill' && sel.k === g.dataset.k); });
     stage.querySelectorAll('[data-e]').forEach(q => q.classList.toggle('dim', !on(by[q.dataset.e])));
-    nav.querySelectorAll('.sk-group').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === 'clear' ? !sel : !!sel && sel.t === 'cat' && sel.k === b.dataset.k)));
+    nav.querySelectorAll('.sk-group').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === 'clear' ? !sel : !!sel && sel.t === b.dataset.t && sel.k === b.dataset.k)));
+    // a picked role repaints the skills it used, and the branches leading to them, in its own color
+    const mark = sel?.t === 'project' && MARK[sel.k]?.[1]; root.classList.toggle('role', !!mark);
+    if (mark) {
+      const cats = new Set([...rel].map(n => by[n].cat));
+      stage.querySelectorAll('[data-k]:not(.dim) circle').forEach(q => q.setAttribute('fill', mark));
+      stage.querySelectorAll('[data-e]:not(.dim)').forEach(q => { q.setAttribute('stroke', mark); q.setAttribute('stroke-width', 5); q.setAttribute('stroke-opacity', 1); });
+      stage.querySelectorAll('[data-c]').forEach(q => { const lit = cats.has(+q.dataset.c); q.classList.toggle('dim', !lit); if (lit) q.setAttribute(q.tagName === 'line' ? 'stroke' : 'fill', mark); });
+    }
     paintDetail();
   };
 
-  const pjBtn = k => { const p = proj[k] || { title: k, color: '#cfe1a8' }; const b = h('button', 'sk-pj', p.title); b.type = 'button'; b.dataset.t = 'project'; b.dataset.k = k; b.style.setProperty('--c', p.color); return b; };
+  const pjBtn = k => { const p = proj[k] || { title: k, color: '#cfe1a8' }; const b = h('button', 'sk-pj', p.title); b.type = 'button'; b.dataset.t = 'project'; b.dataset.k = k; b.style.setProperty('--c', MARK[k]?.[1] || p.color); return b; };
   const skBtn = s => { const b = h('button', 'sk-pj', s.name); b.type = 'button'; b.dataset.t = 'skill'; b.dataset.k = s.name; b.style.setProperty('--c', CATS[s.cat][1]); return b; };
   const row = (label, items) => { if (!items.length) return; const r = h('p', 'sk-row'); if (label) r.append(h('span', 'sk-lab', label)); r.append(...items); detail.append(r); };
   const paintDetail = () => {
@@ -86,7 +101,7 @@ export function skillsView(proj, pick0) {
       row('Projects', s.projects.filter(k => !ROLES[k]).map(pjBtn));
     } else if (sel.t === 'project') {
       const p = proj[sel.k] || { title: sel.k }; head.append(h('b', '', ROLES[sel.k] || p.title), ' · skills used'); detail.append(head);
-      row('Skills', skills.filter(s => s.projects.includes(sel.k)).map(skBtn));
+      row('', skills.filter(s => s.projects.includes(sel.k)).map(s => { const b = skBtn(s); if (MARK[sel.k]) b.style.setProperty('--c', MARK[sel.k][1]); return b; }));
     } else { head.append(h('b', '', CATS[+sel.k][0]), ' · tap a skill to see where I used it.'); detail.append(head); row('', leaves.filter(s => s.cat === +sel.k).map(skBtn)); }
   };
 
@@ -117,9 +132,9 @@ export function skillsView(proj, pick0) {
       pos['cat' + ci] = [...at(100, span[ci].mid), col];
       slot++;
     });
-    CATS.forEach((c, ci) => { const [x, y] = pos['cat' + ci]; el('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: c[1], 'stroke-width': 3, 'stroke-opacity': .5 }, svg); });
+    CATS.forEach((c, ci) => { const [x, y] = pos['cat' + ci]; el('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: c[1], 'stroke-width': 3, 'stroke-opacity': .5, 'data-c': ci }, svg); });
     skills.forEach(s => { const [x, y] = pos[s.name]; const [px, py] = s.parent ? pos[s.parent] : pos['cat' + s.cat]; el('line', { x1: px, y1: py, x2: x, y2: y, stroke: CATS[s.cat][1], 'stroke-width': 2, 'stroke-opacity': .5, 'data-e': s.name }, svg); });
-    CATS.forEach((c, ci) => { const [x, y, , col] = pos['cat' + ci]; el('circle', { cx: x, cy: y, r: 16, fill: col, class: 'hub' }, svg); });
+    CATS.forEach((c, ci) => { const [x, y, , col] = pos['cat' + ci]; el('circle', { cx: x, cy: y, r: 16, fill: col, class: 'hub', 'data-c': ci }, svg); });
     skills.forEach(s => {
       const [x, y, a] = pos[s.name], deg = a * 180 / Math.PI, flip = Math.cos(a) < 0, off = radius(s) + 5;
       node(svg, s, x, y, n => el('text', { transform: `translate(${x} ${y}) rotate(${flip ? deg + 180 : deg})`, x: flip ? -off : off, y: 4, 'text-anchor': flip ? 'end' : 'start', class: s.parent ? 'leaf' : 'area' }, n, s.name));
@@ -133,9 +148,16 @@ export function skillsView(proj, pick0) {
   const zoom = f => { if (!zoomed) return; const w = Math.min(FULL[2], Math.max(300, box[2] * f)), k = w / box[2]; box = [box[0] + box[2] * (1 - k) / 2, box[1] + box[3] * (1 - k) / 2, w, box[3] * k]; show(); };
   // zoomed: one group (hub to label ends) fills the width, so text stays readable; the rest is a drag away
   const fit = () => {
-    zoomed = !!sel && sel.t !== 'project';
-    const w = 530, h2 = w * (stage.clientHeight / stage.clientWidth || 1);
-    box = zoomed ? [cx + 60, cy - h2 / 2, w, h2] : [...FULL]; if (svg) show();
+    zoomed = !!sel;
+    const aspect = stage.clientHeight / stage.clientWidth || 1, w = 530;
+    box = zoomed ? [cx + 60, cy - w * aspect / 2, w, w * aspect] : [...FULL];
+    if (sel?.t === 'project' && svg) { // frame everything that role lights up
+      const dots = [...svg.querySelectorAll('.sknode:not(.dim) circle')], xs = dots.map(q => q.cx.baseVal.value), ys = dots.map(q => q.cy.baseVal.value);
+      const x0 = Math.min(cx, ...xs) - 130, x1 = Math.max(cx, ...xs) + 130, y0 = Math.min(cy, ...ys) - 90, y1 = Math.max(cy, ...ys) + 90;
+      const wide = Math.min(780, Math.max(w, x1 - x0, (y1 - y0) / aspect)); // never so small it cannot be read; drag for the rest
+      box = [(x0 + x1 - wide) / 2, (y0 + y1 - wide * aspect) / 2, wide, wide * aspect];
+    }
+    if (svg) show();
   };
   new ResizeObserver(fit).observe(stage);
   let from = null, moved = false;
@@ -151,7 +173,7 @@ export function skillsView(proj, pick0) {
   const draw = () => {
     const ci = !sel || sel.t === 'project' ? null : sel.t === 'cat' ? +sel.k : by[sel.k].cat;
     svg = wheel(ci === null ? 0 : -span[ci].mid);
-    stage.replaceChildren(svg); fit(); paint(); detail.scrollTop = 0;
+    stage.replaceChildren(svg); paint(); fit(); detail.scrollTop = 0;
   };
 
   /* ----- input ----- */
