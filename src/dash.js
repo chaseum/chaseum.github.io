@@ -177,7 +177,8 @@ function openManual(c = cur[sel]) { if (c.folder || mode !== 'home') return; sho
 function openSkills(pick) {
   if (mode !== 'home') return;
   const proj = Object.fromEntries(items.filter(x => x.el.classList.contains('proj')).map(x => [x.short, { title: x.title, color: x.color }]));
-  const v = skillsView(proj, typeof pick === 'string' ? pick : null); showManual('Skills', '', [{ t: 'Skill map', n: [v.graph] }, { t: 'All skills', n: [v.list] }], '#bdea9b'); manualEl.classList.add('skillmap');
+  const v = skillsView(proj, typeof pick === 'string' ? pick : null); showManual('Skills', '', [{ t: 'Skill map', n: [v.graph] }], '#bdea9b'); manualEl.classList.add('skillmap');
+  tocEl.replaceChildren(make('p', 'tochead', 'Skill groups'), v.nav);
 }
 // built from the same entries as the tiles: anything with an impact list is on the resume, in page order
 const ICON = {
