@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261224a" />
+  <link rel="stylesheet" href="style.css?v=20261224b" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -67,8 +67,8 @@
     <section id="s-works" data-title="PROJECTS">
       <h2>Projects</h2>
 
-      <article class="proj" data-model="lab" data-cat="work" data-short="Vision RA" data-name="Vision RA" data-color="#E6AFC2" data-blurb="Computer Vision Research Assistant in the UH College of Optometry. I wrote a Python pipeline that tracks gaze and moving objects." data-meta="Oct 2026 – present · UH College of Optometry · Python">
-        <h3>Computer Vision Research Assistant</h3>
+      <article class="proj" data-model="lab" data-cat="work" data-short="Optometry RA" data-name="Research Assistant" data-color="#E6AFC2" data-blurb="Undergraduate Research Assistant in the UH College of Optometry. I wrote a Python pipeline that tracks gaze and moving objects." data-meta="Oct 2026 – present · UH College of Optometry · Python">
+        <h3>Undergraduate Research Assistant</h3>
         <p class="meta">University of Houston College of Optometry · Oct 2026 – present</p>
         <ul class="impact">
           <li>Set the noise floor for later tracking tests in amblyopia research: a still ball varied by <b>0.053&nbsp;mm RMS</b> and a box by 0.021&nbsp;mm in <b>OptiTrack</b> pilot recordings.</li>
@@ -81,16 +81,16 @@
         </dl></details>
       </article>
 
-      <article class="proj" data-model="thesis" data-cat="work" data-short="Thesis" data-name="Honors Thesis" data-color="#D9C9A0" data-blurb="My senior honors thesis. I'm studying leadership in chamber music with EEG, audio and motion data." data-meta="Apr 2026 – present · UH Honors College · Python">
+      <article class="proj" data-model="thesis" data-cat="work" data-short="Thesis" data-name="Honors Thesis" data-color="#D9C9A0" data-blurb="My senior honors thesis. I'm studying leadership in chamber music with EEG, audio and motion data." data-meta="Aug 2026 – present · UH Honors College · Python">
         <h3>Senior Honors Thesis</h3>
-        <p class="meta">University of Houston Honors College · Apr 2026 – present</p>
+        <p class="meta">University of Houston Honors College · Aug 2026 – present</p>
         <ul class="impact">
           <li>Made EEG, audio and motion comparable on one timeline to study who leads in chamber music, using a <b>Python</b> pipeline with <b>OpenCV</b> and <b>YOLO</b> pose tracking.</li>
-          <li>Set up a test of whether results hold for unseen performers: <b>leave-one-duo-out</b> evaluation and multimodal ablations. Data collection is ongoing.</li>
+          <li>Set up a test of whether results hold for unseen performers: <b>leave-one-duo-out</b> evaluation and multimodal ablations across <b>4 duos</b>.</li>
         </ul>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Features</dt><dd>OpenCV and YOLO for pose processing, and motion features such as velocity, acceleration and lead–lag.</dd></div>
-          <div><dt>Evaluation</dt><dd>Leave-one-dyad-out evaluation and multimodal ablations to check whether results hold for performers the model hasn't seen. Participant data collection is ongoing, so there are no final results yet.</dd></div>
+          <div><dt>Evaluation</dt><dd>Leave-one-dyad-out evaluation and multimodal ablations to check whether results hold for performers the model hasn't seen. There are no final results yet.</dd></div>
           <div><dt>Stack</dt><dd>Python, OpenCV, YOLO, EEG, audio</dd></div>
         </dl></details>
       </article>
@@ -102,7 +102,7 @@
           <li>Gave the engineering team the foundation for its new messaging system: a <b>C#/.NET</b> proof of concept on <b>SQL Server</b> and <b>AWS SNS/SQS FIFO</b> that the team adopted.</li>
           <li>Delivered files up to <b>122.7&nbsp;MB</b> through the queue by storing them in <b>S3</b> and sending a reference (claim check).</li>
           <li>Located throughput limits with a <b>26,569-message</b> run at about <b>56 messages/sec</b>, timing ingestion, persistence, dispatch and acknowledgment.</li>
-          <li>Put uploads, queue state and <b>CloudWatch</b> metrics in one place with a <b>React/TypeScript</b> dashboard, containerized with <b>Docker</b>.</li>
+          <li>Put uploads, queue state and <b>CloudWatch</b> metrics for <b>800+ consumer locations</b> in one place with a <b>React/TypeScript</b> dashboard, containerized with <b>Docker</b>.</li>
         </ul>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Built</dt><dd>The messaging provider on SQL Server, SNS/SQS FIFO and S3 claim-check storage, validated with payloads up to 122.7 MB. React/TypeScript monitoring views and REST API workflows show queue state and CloudWatch metrics. Services are containerized with Docker.</dd></div>
@@ -193,7 +193,7 @@
 
       <article class="proj" data-model="vinyl" data-cat="tools" data-short="Sifter" data-color="#A9C97F" data-blurb="Suggests which of your Spotify playlists a song belongs in. It only copies songs.">
         <h3>Spotify Playlist Sifter</h3>
-        <p class="meta">Python · FastAPI · scikit-learn · Dec 2025 – Jan 2026</p>
+        <p class="meta">Python · FastAPI · scikit-learn · Dec 2025 – present · in progress</p>
         <ul class="impact">
           <li>Cut average song-transfer time by <b>85%</b> against adding songs by hand, using a <b>FastAPI</b> and <b>scikit-learn</b> service that suggests a playlist for each song.</li>
           <li>Processed <b>10,000+ tracks</b> across 12 acoustic features, signing in to Spotify with <b>OAuth PKCE</b>.</li>
@@ -246,6 +246,16 @@
       <p class="chips dim"><span>OptiTrack</span><span>Pupil Labs Neon</span><span>Motive</span><span>Lab Streaming Layer</span></p>
     </section>
 
+    <section id="s-jobs">
+      <h2>Other work</h2>
+      <div class="job"><h4>Data Console Operator</h4><p class="when">University of Houston Campus Recreation · Dec 2024 – Apr 2026</p>
+        <ul class="impact"><li>Published live results for <b>200+ swimmers</b> across 30–40 events per session, reconciling touchpad, button and manual times.</li></ul></div>
+      <div class="job"><h4>Lifeguard</h4><p class="when">University of Houston Campus Recreation · Sep 2024 – Mar 2026</p>
+        <ul class="impact"><li>Kept swimmers safe at practices, community events and NCAA-regulated meets.</li></ul></div>
+      <div class="job"><h4>Production Assistant</h4><p class="when">Fallbrook Church · Jul 2023 – May 2024</p>
+        <ul class="impact"><li>Ran audio, projection and livestream setups for weekly services and live events.</li></ul></div>
+    </section>
+
     <section id="s-skills">
       <h2>Skills</h2>
       <p>A map of the languages, frameworks and tools I have used, and the projects that used each one. The About section lists them as plain text.</p>
@@ -257,6 +267,6 @@
     </section>
   </main>
 
-  <script type="module" src="app.js?v=20261224a" onerror="document.documentElement.classList.add('plain-view')"></script>
+  <script type="module" src="app.js?v=20261224b" onerror="document.documentElement.classList.add('plain-view')"></script>
 </body>
 </html>

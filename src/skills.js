@@ -1,9 +1,9 @@
 /* Skills map: every skill is tied to the projects that used it. Names must match data-short in index.html. */
 const CATS = [['Languages', '#d98fa9'], ['Backend & Cloud', '#7fa65a'], ['ML & Vision', '#b89a55'], ['Apps & Web', '#5f8f8a'], ['Research & Sensing', '#9a7bb0']];
-const WORK = ['CED Intern', 'Vision RA', 'Thesis']; // job or research lab
+const WORK = ['CED Intern', 'Optometry RA', 'Thesis']; // job or research lab
 // [name, category, parent skill (same category), projects]
 const DATA = [
-  ['Python', 0, null, ['Vision RA', 'Thesis', 'Memento', 'Emotion', 'Sifter', 'PocketPaws']],
+  ['Python', 0, null, ['Optometry RA', 'Thesis', 'Memento', 'Emotion', 'Sifter', 'PocketPaws']],
   ['C#', 0, null, ['CED Intern']],
   ['JavaScript', 0, null, ['ProfCheck', 'Successor', 'Teraton']],
   ['TypeScript', 0, null, ['CED Intern', 'PocketPaws']],
@@ -31,10 +31,10 @@ const DATA = [
   ['Web Audio', 3, null, ['Successor']],
   ['JavaFX', 3, null, ['Battleship']],
   ['Chrome extension APIs', 3, null, ['ProfCheck']],
-  ['OptiTrack', 4, null, ['Vision RA']],
-  ['Motive', 4, 'OptiTrack', ['Vision RA']],
-  ['Pupil Labs Neon', 4, null, ['Vision RA']],
-  ['Lab Streaming Layer', 4, null, ['Vision RA']],
+  ['OptiTrack', 4, null, ['Optometry RA']],
+  ['Motive', 4, 'OptiTrack', ['Optometry RA']],
+  ['Pupil Labs Neon', 4, null, ['Optometry RA']],
+  ['Lab Streaming Layer', 4, null, ['Optometry RA']],
   ['EEG', 4, null, ['Thesis']],
   ['Raspberry Pi', 4, null, ['Gym&I']],
 ];

@@ -183,7 +183,7 @@ function openResume() {
   const listed = items.filter(x => x.el.querySelector('.impact'));
   const edu = [...byId('s-about').el.querySelectorAll('h3')].find(h => h.textContent === 'Education');
   const school = make('div', 'job'); for (let n = edu.nextElementSibling; n && n.tagName === 'P'; n = n.nextElementSibling) school.append(n.cloneNode(true));
-  showManual('Resume', '', [{ t: 'Experience', n: listed.filter(x => x.cat === 'work').map(entry) }, { t: 'Projects', n: listed.filter(x => x.cat !== 'work').map(entry) }, { t: 'Education', n: [school] }], '#f4d9a0'); manualEl.classList.add('resume');
+  showManual('Resume', '', [{ t: 'Experience', n: listed.filter(x => x.cat === 'work').map(entry) }, { t: 'Projects', n: listed.filter(x => x.cat !== 'work').map(entry) }, { t: 'Other work', n: [...document.querySelectorAll('#s-jobs .job')] }, { t: 'Education', n: [school] }], '#f4d9a0'); manualEl.classList.add('resume');
   history.replaceState(null, '', '#resume');
 }
 function closeManual() {
