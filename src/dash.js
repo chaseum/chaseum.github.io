@@ -278,7 +278,7 @@ $('#coins').textContent = items.length;
   let skip; addEventListener('pointerdown', () => skip?.(), { once: true }); addEventListener('keydown', () => skip?.(), { once: true }); // a tap or key skips the splash wait
   const [r] = await Promise.all([renderIcons(items, top.filter(c => c.folder)), new Promise(res => { skip = res; setTimeout(res, 1500); })]); if (r) { icons = r.icon; art = r.art; strips = r.strip; fstrips = r.fstrip; stage = r.makeStage(stageCv); }
   // folders borrow their kids' icons, so give them a slot in the arrays
-  build(); dash.hidden = false; document.documentElement.classList.add('dash-on');
+  dash.hidden = false; document.documentElement.classList.add('dash-on'); build(); // visible first: the stage canvas needs its real size
   requestAnimationFrame(() => dash.classList.add('in'));
   if (location.hash === '#resume') openResume();
   const boot = $('#boot'); boot && (boot.classList.add('done'), setTimeout(() => boot.remove(), 600));

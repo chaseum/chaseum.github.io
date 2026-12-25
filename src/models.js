@@ -160,12 +160,13 @@ export async function renderIcons(channels, folders = []) {
     }
     function loop(now) { raf = document.hidden ? 0 : requestAnimationFrame(loop); draw(now); }
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !still && !raf) raf = requestAnimationFrame(loop); });
+    new ResizeObserver(() => { size(); if (still) draw(t0); }).observe(canvas); // the box can change without a window resize
     return {
       size,
       show(ids, folderName) { // one model id, or a folder name plus its project ids
-        if (obj) sc.remove(obj); obj = new THREE.Group(); ticks = [];
+        size(); if (obj) sc.remove(obj); obj = new THREE.Group(); ticks = []; // size first: the island's width follows the aspect
         const m = folderName ? make(0, openFolder(folderName, ids), true) : make(ids[0], null, false, 2.35 * cm.aspect); obj.add(m); if (m.userData.tick) ticks.push(m.userData.tick);
-        obj.position.x = .1; sc.add(obj); t0 = performance.now(); size(); if (still) draw(t0); else if (!raf) raf = requestAnimationFrame(loop);
+        obj.position.x = .1; sc.add(obj); t0 = performance.now(); if (still) draw(t0); else if (!raf) raf = requestAnimationFrame(loop);
       },
       point(x, y) { px = x; py = y; },
     };
