@@ -96,7 +96,7 @@ function build() {
     const li = make('li');
     if (k < cur.length) {
       const c = cur[k], b = make('button', 'tile' + (c.folder ? ' folder' : '')); b.type = 'button'; b.style.setProperty('--c', c.color); b.style.setProperty('--i', k); b.setAttribute('aria-label', c.title);
-      if (c.folder && fstrips[c.title]) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${fstrips[c.title]})`; b.append(s); } else if (c.folder) { b.insertAdjacentHTML('beforeend', FSHAPE); const g = make('span', 'ficon'); g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon}</svg>`; b.append(g); } else { if (strips.length) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${strips[c.i]})`; b.append(s); b.append(make('span', 'rib', c.short), make('span', 'badge', (c.cat || 'me')[0].toUpperCase()), make('span', 'seal'), make('span', 'code', `CB-${c.short.replace(/[^A-Za-z0-9]/g, '').toUpperCase()}-USA`)); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
+      if (c.folder && fstrips[c.title]) { const s = make('span', 'spr'); s.style.backgroundImage = `url(${fstrips[c.title]})`; b.append(s); } else if (c.folder) { b.insertAdjacentHTML('beforeend', FSHAPE); const g = make('span', 'ficon'); g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icon}</svg>`; b.append(g); } else { if (art.length) { const s = make('span', 'spr' + (strips[c.i] ? '' : ' still')); s.dataset.i = c.i; s.style.backgroundImage = `url(${strips[c.i] || artOf(c)})`; b.append(s); b.append(make('span', 'rib', c.short), make('span', 'badge', (c.cat || 'me')[0].toUpperCase()), make('span', 'seal'), make('span', 'code', `CB-${c.short.replace(/[^A-Za-z0-9]/g, '').toUpperCase()}-USA`)); } else b.append(icons.length ? img(iconOf(c)) : make('span', 'ph', c.short[0])); }
       b.addEventListener('click', () => (k === sel ? openItem(c) : select(k)));
       b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !kbd && k !== sel) select(k, false); });
       li.append(b);
@@ -297,5 +297,6 @@ $('#coins').textContent = items.filter(x => !x.app).length;
   dash.hidden = false; document.documentElement.classList.add('dash-on'); build(); // visible first: the stage canvas needs its real size
   requestAnimationFrame(() => dash.classList.add('in'));
   if (location.hash === '#resume') openResume();
+  r?.spins((i, url) => document.querySelectorAll(`.spr.still[data-i="${i}"]`).forEach(s => { s.style.backgroundImage = `url(${url})`; s.classList.remove('still'); }));
   const boot = $('#boot'); boot && (boot.classList.add('done'), setTimeout(() => boot.remove(), 600));
 })().catch(e => { console.error(e); document.documentElement.classList.add('plain-view'); }); // never leave visitors on the splash

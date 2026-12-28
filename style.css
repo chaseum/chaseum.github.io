@@ -656,3 +656,11 @@ span.jpic { width: 44px; display: grid; place-items: center; background: #cfe1a8
 .sk-detail.in .sk-pj { animation: sayfade .4s ease-out both; animation-delay: calc(var(--i, 0) * 22ms); }
 @keyframes sayfade { from { opacity: 0; translate: 0 4px; } }
 @media (prefers-reduced-motion: reduce) { .sk-detail.in > *, .sk-detail.in .sk-pj { animation: none; } }
+.tile .spr.still { background-size: 100% 100% !important; animation: none !important; } /* one frame until its spin is built */
+/* cheaper idle: the same motion without repainting every frame */
+.wall { animation-timing-function: steps(120); } /* the tiles crawl about 1px a second, so two steps a second look identical */
+.tile.on::before { animation-timing-function: steps(60); } /* label sheen at 20fps */
+.tile.on::after { inset: calc(var(--u) * -4); animation-name: curscale; will-change: scale; } /* pulse by scaling: animating inset re-laid-out and re-shadowed the cursor every frame */
+@keyframes curscale { from { scale: .975; } to { scale: 1.025; } }
+.tile.on:not(.launch) { will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .tile.on::after { animation: none; } }

@@ -120,17 +120,36 @@ export async function renderIcons(channels, folders = []) {
     lines.forEach((l, j) => { const y = (j - (lines.length - 1) / 2) * fs * 1.0; g.lineWidth = fs * .3; g.strokeStyle = '#0b120e'; g.strokeText(l, 1, y + 2); g.strokeText(l, 0, y); const gg = g.createLinearGradient(0, y - fs / 2, 0, y + fs / 2); gg.addColorStop(0, '#fff'); gg.addColorStop(1, c.color); g.fillStyle = gg; g.fillText(l, 0, y); });
     g.restore();
   }
+  /* a removed model's buffers must be freed by hand, or every swap leaves them on the GPU (M and OUT are shared, so they stay) */
+  const free = o => o.traverse(n => { if (!n.isMesh) return; n.geometry.dispose(); if (n.material !== M && n.material !== OUT) n.material.dispose(); });
+  const blobUrl = cv => new Promise(res => cv.toBlob(x => res(URL.createObjectURL(x)), 'image/png'));
+  const breathe = () => new Promise(res => setTimeout(res));
+  /* one cartridge frame into sg at column f */
+  function frame(sg, m, c, f) {
+    const k = f / F * Math.PI * 2; m.rotation.y = -.5 + Math.sin(k) * .45; m.position.y = Math.sin(2 * k) * .04;
+    sg.save(); sg.translate(f * T, 0); keyart(sg, T, TH, c, f); sg.restore(); const tc = document.createElement('canvas'); tc.width = T; tc.height = TH; const tg = tc.getContext('2d', { willReadFrequently: true });
+    renderer.render(scene, cam); tg.drawImage(renderer.domElement, 0, 0); pixelate(tg, 0, T, TH); sg.drawImage(tc, f * T, 0); sg.save(); sg.translate(f * T, 0); logo(sg, T, TH, c); sg.restore();
+  }
+  function shoot() { renderer.setSize(T, TH, false); cam.aspect = T / TH; cam.updateProjectionMatrix(); cam.position.set(1.0, 1.6, 4.8); cam.lookAt(0, 1.05, 0); }
+  const hero = c => { const m = make(c.i, null, true); m.scale.multiplyScalar(.9); scene.add(m); return m; };
+  // the first frame of each is all the menu needs to appear; the spins are built afterwards
   for (const c of channels) {
-    const m = make(c.i, null, true); m.scale.multiplyScalar(.9); scene.add(m);
-    renderer.setSize(T, TH, false); cam.aspect = T / TH; cam.updateProjectionMatrix(); cam.position.set(1.0, 1.6, 4.8); cam.lookAt(0, 1.05, 0);
-    const sv = document.createElement('canvas'); sv.width = T * F; sv.height = TH; const sg = sv.getContext('2d', { willReadFrequently: true });
-    for (let f = 0; f < F; f++) {
-      const k = f / F * Math.PI * 2; m.rotation.y = -.5 + Math.sin(k) * .45; m.position.y = Math.sin(2 * k) * .04;
-      sg.save(); sg.translate(f * T, 0); keyart(sg, T, TH, c, f); sg.restore(); const tc = document.createElement('canvas'); tc.width = T; tc.height = TH; const tg = tc.getContext('2d', { willReadFrequently: true });
-      renderer.render(scene, cam); tg.drawImage(renderer.domElement, 0, 0); pixelate(tg, 0, T, TH); sg.drawImage(tc, f * T, 0); sg.save(); sg.translate(f * T, 0); logo(sg, T, TH, c); sg.restore();
+    shoot(); const m = hero(c), cv = document.createElement('canvas'); cv.width = T; cv.height = TH;
+    frame(cv.getContext('2d', { willReadFrequently: true }), m, c, 0); scene.remove(m); free(m);
+    const url = await blobUrl(cv); art.push(url); icon.push(url); artCv[c.i] = cv;
+  }
+  async function spins(ready) {
+    for (const c of channels) {
+      const m = hero(c), sv = document.createElement('canvas'); sv.width = T * F; sv.height = TH; const sg = sv.getContext('2d', { willReadFrequently: true });
+      scene.remove(m);
+      let since = performance.now();
+      for (let f = 0; f < F; f++) {
+        shoot(); scene.add(m); frame(sg, m, c, f); scene.remove(m); // nothing else may draw this scene between breaths
+        if (performance.now() - since > 12) { await breathe(); since = performance.now(); }
+      }
+      free(m); strip[c.i] = await blobUrl(sv); ready(c.i, strip[c.i]);
     }
-    strip.push(sv.toDataURL('image/png')); scene.remove(m);
-    const cv = document.createElement('canvas'); cv.width = T; cv.height = TH; cv.getContext('2d').drawImage(sv, 0, 0); const url = cv.toDataURL('image/png'); art.push(url); icon.push(url); artCv[c.i] = cv;
+    renderer.dispose();
   }
   cam.aspect = 1; cam.updateProjectionMatrix(); cam.position.set(1.4, 2.5, 5.2); cam.lookAt(0, 1.15, 0);
   // folder tiles: the open 3D folder with its projects hopping out, 16 looping frames each
@@ -139,9 +158,8 @@ export async function renderIcons(channels, folders = []) {
     const m = make(0, openFolder(fo.title, fo.kids.map(k => k.i)), true); scene.add(m); renderer.setSize(S, S, false);
     const sv = document.createElement('canvas'); sv.width = S * F; sv.height = S; const sg = sv.getContext('2d', { willReadFrequently: true });
     for (let f = 0; f < F; f++) { m.userData.tick?.((f / F) * Math.PI * 2); renderer.render(scene, cam); sg.drawImage(renderer.domElement, f * S, 0); pixelate(sg, f * S, S, S); }
-    fstrip[fo.title] = sv.toDataURL('image/png'); scene.remove(m);
+    fstrip[fo.title] = await blobUrl(sv); scene.remove(m); free(m);
   }
-  renderer.dispose();
 
   // the live top-screen stage: the selected model turns, bobs and pops in, and follows the pointer
   function makeStage(canvas) {
@@ -158,18 +176,21 @@ export async function renderIcons(channels, folders = []) {
       obj.position.y = still ? 0 : Math.sin(t * 2.2) * .05;
       obj.scale.setScalar(still ? 1 : 1 - Math.exp(-t * 7) * Math.cos(t * 13)); r.render(sc, cm);
     }
-    function loop(now) { raf = document.hidden ? 0 : requestAnimationFrame(loop); draw(now); }
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && !still && !raf) raf = requestAnimationFrame(loop); });
+    let seen = true; // the canvas is hidden while something is being read: draw nothing then
+    const run = () => { if (seen && !document.hidden && !still && !raf && obj) raf = requestAnimationFrame(loop); };
+    function loop(now) { raf = document.hidden || !seen ? 0 : requestAnimationFrame(loop); draw(now); }
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; run(); }).observe(canvas);
+    document.addEventListener('visibilitychange', run);
     new ResizeObserver(() => { size(); if (still) draw(t0); }).observe(canvas); // the box can change without a window resize
     return {
       size,
       show(ids, folderName) { // one model id, or a folder name plus its project ids
-        size(); if (obj) sc.remove(obj); obj = new THREE.Group(); ticks = []; // size first: the island's width follows the aspect
+        size(); if (obj) { sc.remove(obj); free(obj); } obj = new THREE.Group(); ticks = []; // size first: the island's width follows the aspect
         const m = folderName ? make(0, openFolder(folderName, ids), true) : make(ids[0], null, false, 2.35 * cm.aspect); obj.add(m); if (m.userData.tick) ticks.push(m.userData.tick);
-        obj.position.x = .1; sc.add(obj); t0 = performance.now(); if (still) draw(t0); else if (!raf) raf = requestAnimationFrame(loop);
+        obj.position.x = .1; sc.add(obj); t0 = performance.now(); if (still) draw(t0); else run();
       },
       point(x, y) { px = x; py = y; },
     };
   }
-  return { icon, art, strip, fstrip, makeStage };
+  return { icon, art, strip, fstrip, makeStage, spins };
 }
