@@ -601,7 +601,7 @@ span.jpic { width: 44px; display: grid; place-items: center; background: #cfe1a8
 .sk-stage .sknode circle { stroke: #fff; stroke-width: 2; } .sk-stage .sknode.sel circle { stroke: #213327; stroke-width: 5; }
 .sk-stage .wheel text.catname { font-size: 19px; font-weight: 900; }
 .sk-stage [data-e], .sk-stage .sknode, .sk-stage line { transition: opacity .25s; }
-@media (max-aspect-ratio: 1/1), (max-width: 700px) { .manual.skillmap .sk.whole .sk-detail { max-height: 32%; } }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .manual.skillmap .sk.whole .sk-detail { max-height: 48%; } .manual.skillmap .sk.whole .sk-pj { padding-top: 2px; padding-bottom: 2px; } }
 @media (max-height: 700px) { .sk-nav { gap: 3px; } .sk-row3 { gap: 3px; } .sk-nav .sk-group { padding-top: 3px; padding-bottom: 3px; font-size: 11px; } .sk-nav .tochead { font-size: 11px; } }
 @media (max-aspect-ratio: 1/1) and (min-height: 701px) { .sk-nav { gap: 3px; } .sk-row3 { gap: 4px; } .sk-nav .sk-group { padding-top: 4px; padding-bottom: 4px; font-size: 13px; } .sk-nav .tochead { font-size: 13px; } }
 @media (min-aspect-ratio: 1/1) and (min-width: 701px) { .sk-nav { gap: 3px; } .sk-row3 { gap: 4px; } .sk-nav .sk-group { padding-top: 3px; padding-bottom: 3px; } .sk-nav .tochead { font-size: 13px; } }
@@ -609,3 +609,33 @@ span.jpic { width: 44px; display: grid; place-items: center; background: #cfe1a8
 .sk.hot .sk-stage .wheel .sknode:not(.dim) text.leaf, .sk.hot .sk-stage .wheel .sknode:not(.dim) text.area { font-size: 27px; font-weight: 900; }
 .sk.hot .sk-stage line:not(.dim) { stroke-width: 6; stroke-opacity: 1; }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { .sk.hot .sk-stage .wheel text.leaf, .sk.hot .sk-stage .wheel text.area, .sk.hot .sk-stage .catname { display: none; } }
+
+/* the write-up fills the blob and is clipped by the blob's own outline, so it fades along the curve instead of at a straight line */
+#dash #manual { top: calc(var(--u) * 16); bottom: calc(var(--u) * 16); left: 1.5vw; width: 56vw; padding: 9% 8% 9% 9%; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='30 80 362 186' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='4'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' transform='translate(211 173) scale(.95 .93) translate(-211 -173)' d='M70 100C120 84 200 98 270 88C330 80 376 92 384 130C392 170 372 182 382 214C390 246 340 262 290 258C220 252 160 266 100 258C52 254 40 232 46 200C50 170 30 150 40 128C46 108 56 104 70 100Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='30 80 362 186' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='4'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' transform='translate(211 173) scale(.95 .93) translate(-211 -173)' d='M70 100C120 84 200 98 270 88C330 80 376 92 384 130C392 170 372 182 382 214C390 246 340 262 290 258C220 252 160 266 100 258C52 254 40 232 46 200C50 170 30 150 40 128C46 108 56 104 70 100Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { #dash #manual { left: 0; width: auto; right: 0; padding: 11% 9% 11% 10%; } }
+#dash #manual.skillmap { padding-top: 7%; padding-bottom: 9%; }
+#dash #manual.skillmap .sk-stage svg.wheel { -webkit-mask-image: none; mask-image: none; top: calc(var(--u) * -8); left: -8%; width: 116%; height: calc(100% + var(--u) * 8); }
+
+/* motion: the wheel draws itself in, lit paths run out from the center, and buttons answer a press */
+.sk-stage svg.wheel { animation: wheelin .6s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes wheelin { from { opacity: 0; transform: scale(.75) rotate(-18deg); } }
+.sk-stage line.lit { stroke-dasharray: 1; animation: draw .35s ease-out both; } .sk-stage line.lit.d1 { animation-delay: .12s; } .sk-stage line.lit.d2 { animation-delay: .24s; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.sk-stage .wheel text { transition: opacity .3s, font-size .3s; }
+.sk:not(.whole) .sk-stage .catname { display: inline; opacity: 0; }
+.sk.hot .sk-stage .wheel text.leaf, .sk.hot .sk-stage .wheel text.area { transition: opacity .3s, font-size .3s; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .sk.hot .sk-stage .wheel text.leaf, .sk.hot .sk-stage .wheel text.area, .sk.hot .sk-stage .catname { display: inline; opacity: 0; } }
+.sk-detail.in { animation: saypop .35s cubic-bezier(.3,1.5,.5,1) both; }
+.sk-detail.in .sk-pj { animation: saypop .35s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(.08s + var(--i, 0) * 30ms); }
+@keyframes saypop { from { opacity: 0; scale: .9; translate: 0 6px; } }
+#toc > .tocrow, .sk-nav .sk-group { animation: saypop .35s cubic-bezier(.3,1.5,.5,1) backwards; }
+#toc > .tocrow:nth-of-type(2), .sk-row3 > :nth-child(2) { animation-delay: 40ms; } #toc > .tocrow:nth-of-type(3), .sk-row3 > :nth-child(3) { animation-delay: 80ms; } #toc > .tocrow:nth-of-type(n+4), .sk-row3 > :nth-child(n+4) { animation-delay: 120ms; }
+#banner .logo p i.d4 { animation: openin .4s .15s cubic-bezier(.3,1.7,.5,1) backwards, openbob 1.8s .6s ease-in-out infinite; transition: scale .15s; }
+#banner .logo:hover p i.d4 { scale: 1.12; } #banner:active .logo p i.d4 { scale: .92; }
+@keyframes openin { from { opacity: 0; scale: .5; } }
+@keyframes openbob { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -4px; } 90% { translate: 0 1px; } }
+#open { transition: scale .15s cubic-bezier(.3,1.7,.5,1), background .2s; } #open:active, #back:active, .applet:active, .sk-nav .sk-group:active, #toc > .tocrow:active, #more:active { scale: .93; }
+.sk-nav .sk-group, #back, .applet, #toc > .tocrow { transition: scale .15s cubic-bezier(.3,1.7,.5,1), background .2s, color .2s; }
+@media (prefers-reduced-motion: reduce) { .sk-stage svg.wheel, .sk-stage line.lit, .sk-detail.in, .sk-detail.in .sk-pj, #toc > .tocrow, .sk-nav .sk-group, #banner .logo p i.d4 { animation: none; } }
+.manual.skillmap .sk-detail.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent); mask-image: linear-gradient(#000 calc(100% - 34px), transparent); }
+@media (max-width: 380px) { #dash .manual.skillmap .sk-detail { font-size: 12px; padding: 8px 10px; } #dash .manual.skillmap .sk-detail .sk-pj { font-size: 11px; padding: 1px 7px; } }

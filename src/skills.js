@@ -70,6 +70,9 @@ export function skillsView(proj, pick0, from) {
     const hits = pick ? [by[pick]] : (who ? used(who) : leaves).filter(s => sector === null || s.cat === sector);
     return new Set(hits.flatMap(s => [s.name, s.parent]));
   };
+  // a long list fades out at the bottom so it reads as "scroll for more", not as cut off
+  const more = () => detail.classList.toggle('more', detail.scrollHeight - detail.scrollTop - detail.clientHeight > 4);
+  detail.addEventListener('scroll', more); new ResizeObserver(more).observe(detail);
   const paint = () => {
     const rel = lit(), cats = rel && new Set([...rel].map(n => by[n].cat));
     stage.querySelectorAll('[data-k]').forEach(g => { g.classList.toggle('dim', !!rel && !rel.has(g.dataset.k)); g.classList.toggle('sel', pick === g.dataset.k); });
@@ -77,15 +80,18 @@ export function skillsView(proj, pick0, from) {
     stage.querySelectorAll('[data-c]').forEach(q => q.classList.toggle('dim', !!cats && !cats.has(+q.dataset.c)));
     root.classList.toggle('whole', sector === null);
     // with the whole wheel up, the lit skills grow so the pattern reads at a glance
-    const hot = sector === null && !!rel; root.classList.toggle('hot', hot);
-    stage.querySelectorAll('.sknode[data-k] circle').forEach(q => q.setAttribute('r', radius(by[q.parentNode.dataset.k]) * (hot && !q.parentNode.classList.contains('dim') ? (small ? 2.6 : 1.6) : 1)));
+    root.classList.toggle('hot', sector === null && !!rel);
+    const lines = [...stage.querySelectorAll('line')];
+    lines.forEach(q => q.classList.remove('lit')); stage.getBoundingClientRect(); // reflow, so the draw-in replays
+    if (rel) lines.forEach(q => { if (!q.classList.contains('dim')) q.classList.add('lit'); });
     nav.querySelectorAll('.sk-group').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === 'clear' ? !rel : b.dataset.k === who)));
     paintDetail();
+    detail.classList.remove('in'); void detail.offsetWidth; detail.classList.add('in');
   };
 
   const chip = (t, k, label, c) => { const b = h('button', 'sk-pj', label); b.type = 'button'; b.dataset.t = t; b.dataset.k = k; if (c) b.style.setProperty('--c', c); return b; };
   const skillChip = s => chip('skill', s.name, s.name, CATS[s.cat][1]);
-  const row = (label, items) => { if (!items.length) return; const r = h('p', 'sk-row'); if (label) r.append(h('span', 'sk-lab', label)); r.append(...items); detail.append(r); };
+  const row = (label, items) => { if (!items.length) return; const r = h('p', 'sk-row'); if (label) r.append(h('span', 'sk-lab', label)); items.forEach((b, i) => b.style.setProperty('--i', i)); r.append(...items); detail.append(r); };
   const paintDetail = () => {
     detail.replaceChildren();
     const head = h('p', 'sk-head');
@@ -115,66 +121,82 @@ export function skillsView(proj, pick0, from) {
   const FULL = [-45, -45, 1090, 1090], cx = 500, cy = 500;
   const step = 360 / (leaves.length + CATS.length); // one empty slot between groups
   const span = []; CATS.reduce((at, c, ci) => { const n = leaves.filter(s => s.cat === ci).length; span[ci] = { mid: -90 + (at + (n - 1) / 2) * step, half: n * step / 2 }; return at + n + 1; }, .5);
-  let box = [...FULL], svg;
-  const wheel = turn => {
-    const svg = el('svg', { viewBox: box.join(' '), role: 'group', 'aria-label': 'Skill wheel', class: 'wheel' });
-    const pos = {};
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = t => 1 - (1 - t) ** 3, spring = t => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2; // spring overshoots a little, like the menu
+  let box = [...FULL], turn = 0, raf = 0;
+  const pos = {}, moves = [], dots = new Map(); // pos: [radius, degrees]; moves: redraw at a turn
+  const at = (name, t) => { const [r, deg] = pos[name], a = (((deg + t) % 360 + 360) % 360) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a), a]; };
+  const svg = el('svg', { viewBox: box.join(' '), role: 'group', 'aria-label': 'Skill wheel', class: 'wheel' });
+  { // the wheel is built once and then moved, so turning, zooming and lighting up can all glide
     let slot = .5;
-    const at = (r, deg) => { const a = (((deg + turn) % 360 + 360) % 360) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a), a]; };
     CATS.forEach((c, ci) => {
       skills.filter(s => s.cat === ci && !s.parent).forEach(area => {
         const start = slot;
-        leaves.filter(s => s.parent === area.name).forEach(s => { pos[s.name] = at(345, -90 + slot++ * step); });
-        pos[area.name] = at(175, -90 + (start + slot - 1) / 2 * step);
+        leaves.filter(s => s.parent === area.name).forEach(s => { pos[s.name] = [345, -90 + slot++ * step]; });
+        pos[area.name] = [175, -90 + (start + slot - 1) / 2 * step];
       });
-      pos['cat' + ci] = at(100, span[ci].mid);
+      pos['cat' + ci] = [100, span[ci].mid];
       slot++;
     });
+    const set = (e, o) => { for (const k in o) e.setAttribute(k, o[k]); };
     const button = (attrs, text) => el('g', { class: 'sknode', tabindex: 0, role: 'button', 'aria-label': text, ...attrs }, svg);
-    CATS.forEach((c, ci) => { const [x, y] = pos['cat' + ci]; el('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: c[1], 'stroke-width': 3, 'data-c': ci }, svg); });
-    skills.forEach(s => { const [x, y] = pos[s.name], [px, py] = s.parent ? pos[s.parent] : pos['cat' + s.cat]; el('line', { x1: px, y1: py, x2: x, y2: y, stroke: CATS[s.cat][1], 'stroke-width': 2, 'stroke-opacity': .65, 'data-e': s.name }, svg); });
+    const edge = (from, to, attrs) => { const q = el('line', { pathLength: 1, ...attrs }, svg); moves.push(t => { const [x1, y1] = from ? at(from, t) : [cx, cy], [x2, y2] = at(to, t); set(q, { x1, y1, x2, y2 }); }); };
+    CATS.forEach((c, ci) => edge(null, 'cat' + ci, { stroke: c[1], 'stroke-width': 3, 'data-c': ci, class: 'd0' }));
+    skills.forEach(s => edge(s.parent || 'cat' + s.cat, s.name, { stroke: CATS[s.cat][1], 'stroke-width': 2, 'stroke-opacity': .65, 'data-e': s.name, class: s.parent ? 'd2' : 'd1' }));
     skills.forEach(s => {
-      const [x, y, a] = pos[s.name], deg = a * 180 / Math.PI, flip = Math.cos(a) < 0, off = radius(s) + 5;
       const n = button(s.parent ? { 'data-t': 'skill', 'data-k': s.name } : { 'data-t': 'sector', 'data-k': s.name, 'data-s': s.cat }, `${s.name}, ${CATS[s.cat][0]}`);
-      el('circle', { cx: x, cy: y, r: radius(s), fill: CATS[s.cat][1] }, n);
-      el('text', { transform: `translate(${x} ${y}) rotate(${flip ? deg + 180 : deg})`, x: flip ? -off : off, y: 5, 'text-anchor': flip ? 'end' : 'start', class: s.parent ? 'leaf' : 'area' }, n, s.name);
+      const dot = el('circle', { r: radius(s), fill: CATS[s.cat][1] }, n), label = el('text', { y: 5, class: s.parent ? 'leaf' : 'area' }, n, s.name);
+      dots.set(s.name, dot);
+      moves.push(t => {
+        const [x, y, a] = at(s.name, t), deg = a * 180 / Math.PI, flip = Math.cos(a) < 0, off = +dot.getAttribute('r') + 5;
+        set(dot, { cx: x, cy: y });
+        set(label, { transform: `translate(${x} ${y}) rotate(${flip ? deg + 180 : deg})`, x: flip ? -off : off, 'text-anchor': flip ? 'end' : 'start' });
+      });
     });
     CATS.forEach((c, ci) => {
-      const [x, y] = pos['cat' + ci], hub = button({ 'data-t': 'sector', 'data-s': ci, 'data-c': ci }, c[0]);
-      el('circle', { cx: x, cy: y, r: 17, fill: c[1], class: 'hub' }, hub); el('text', { x, y: y + 34, 'text-anchor': 'middle', class: 'catname' }, hub, c[2]);
+      const hub = button({ 'data-t': 'sector', 'data-s': ci, 'data-c': ci }, c[0]);
+      const dot = el('circle', { r: 17, fill: c[1], class: 'hub' }, hub), label = el('text', { 'text-anchor': 'middle', class: 'catname' }, hub, c[2]);
+      moves.push(t => { const [x, y] = at('cat' + ci, t); set(dot, { cx: x, cy: y }); set(label, { x, y: y + 34 }); });
     });
     const core = el('g', { 'data-t': 'clear' }, svg); el('circle', { cx, cy, r: 46, class: 'core' }, core); el('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', class: 'core-t' }, core, 'Chase');
-    return svg;
+  }
+  stage.append(svg);
+  const show = () => { svg.setAttribute('viewBox', box.join(' ')); svg.classList.toggle('zoomed', sector !== null); };
+  const radiusNow = s => radius(s) * (sector === null && lit()?.has(s.name) ? (small ? 2.6 : 1.6) : 1);
+  /* turn, zoom and dot size move together from wherever they are now */
+  const glide = () => {
+    let to = sector === null ? 0 : -span[sector].mid, goal = [...FULL];
+    if (sector === null) { if (small && lit()) goal = [105, 105, 790, 790]; } // phones drop the rim text, so crop to the dots
+    else {
+      const w = 560, hgt = w * (stage.clientHeight / stage.clientWidth || 1);
+      goal = [cx + 45, (pick ? at(pick, to)[1] : cy) - hgt / 2, w, hgt]; // a picked skill sits mid-height
+    }
+    const from = { turn, box: [...box], r: skills.map(s => +dots.get(s.name).getAttribute('r')) }, d = ((to - turn) % 360 + 540) % 360 - 180, size = skills.map(radiusNow);
+    cancelAnimationFrame(raf);
+    let t0 = null;
+    const frame = now => {
+      t0 ??= now; const p = still ? 1 : Math.min(1, (now - t0) / 560);
+      turn = from.turn + d * spring(p); box = from.box.map((v, i) => v + (goal[i] - v) * ease(p));
+      skills.forEach((s, i) => dots.get(s.name).setAttribute('r', from.r[i] + (size[i] - from.r[i]) * spring(p)));
+      moves.forEach(f => f(turn)); show();
+      if (p < 1) raf = requestAnimationFrame(frame);
+    };
+    frame(performance.now());
   };
   // drag pans and ctrl/pinch zooms once a sector is zoomed
-  const show = () => { svg.setAttribute('viewBox', box.join(' ')); svg.classList.toggle('zoomed', sector !== null); };
-  const zoom = f => { if (sector === null) return; const w = Math.min(FULL[2], Math.max(300, box[2] * f)), k = w / box[2]; box = [box[0] + box[2] * (1 - k) / 2, box[1] + box[3] * (1 - k) / 2, w, box[3] * k]; show(); };
-  const fit = () => {
-    if (!svg) return;
-    if (sector === null) box = small && lit() ? [105, 105, 790, 790] : [...FULL]; // phones drop the rim text, so crop to the dots
-    else {
-      const w = 560, hgt = w * (stage.clientHeight / stage.clientWidth || 1), dot = pick && svg.querySelector('.sel circle');
-      box = [cx + 45, (dot ? dot.cy.baseVal.value : cy) - hgt / 2, w, hgt]; // a picked skill sits mid-height
-    }
-    show();
-  };
-  new ResizeObserver(fit).observe(stage);
+  const zoom = f => { if (sector === null) return; cancelAnimationFrame(raf); const w = Math.min(FULL[2], Math.max(300, box[2] * f)), k = w / box[2]; box = [box[0] + box[2] * (1 - k) / 2, box[1] + box[3] * (1 - k) / 2, w, box[3] * k]; show(); };
+  new ResizeObserver(() => glide()).observe(stage);
   let start = null, moved = false;
   stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : .87); }, { passive: false });
   stage.addEventListener('pointerdown', e => { start = [e.clientX, e.clientY]; moved = false; });
   stage.addEventListener('pointermove', e => {
     if (!start || sector === null) return; const dx = e.clientX - start[0], dy = e.clientY - start[1]; if (!moved && Math.hypot(dx, dy) < 5) return;
-    moved = true; const k = box[2] / svg.getBoundingClientRect().width; box[0] -= dx * k; box[1] -= dy * k; start = [e.clientX, e.clientY]; show();
+    moved = true; cancelAnimationFrame(raf); const k = box[2] / svg.getBoundingClientRect().width; box[0] -= dx * k; box[1] -= dy * k; start = [e.clientX, e.clientY]; show();
   });
   addEventListener('pointerup', () => { start = null; });
   stage.addEventListener('click', e => { if (moved) e.stopPropagation(); }, true); // a drag is not a pick
 
-  let turned; // only redraw when the wheel has to turn, so lighting up fades in place
-  const draw = () => {
-    const turn = sector === null ? 0 : -span[sector].mid;
-    if (turn !== turned) { svg = wheel(turn); stage.replaceChildren(svg); turned = turn; paint(); } else paint();
-    fit(); detail.scrollTop = 0;
-  };
+  const draw = () => { paint(); glide(); detail.scrollTop = 0; more(); };
 
   /* ----- input ----- */
   const click = e => {
