@@ -26,6 +26,39 @@ export default function worlds({ THREE, P, B, box, cyl, ico, COL }) {
   const twinkle = (g, w, h, k, col, n = 7) => { for (let j = 0; j < n; j++) { const s = 1 + 1.6 * Math.abs(Math.sin(k + j * 1.7)); fill(g, col, (j * 41 + 7) % w - s, h * (.06 + (j * 29 % 55) / 100), s * 2 + 1, 1.4); fill(g, col, (j * 41 + 7) % w, h * (.06 + (j * 29 % 55) / 100) - s, 1.4, s * 2 + 1); } };
 
   return {
+    /* Resume: an explorer's field journal */
+    resume: {
+      scene: (g, w, h, c, f, k) => { sky(g, w, h, '#7a5436', '#c79a63'); for (let y = 12; y < h * .8; y += 17) line(g, 'rgba(60,35,18,.35)', 1, [[0, y], [w, y + 3]]); poly(g, '#f4ecd8', [[14, 30], [w / 2, 38], [w / 2, 76], [14, 68]]); poly(g, '#fdf6e3', [[w - 14, 30], [w / 2, 38], [w / 2, 76], [w - 14, 68]]); for (let j = 0; j < 5; j++) { line(g, '#8a6a43', 1.5, [[20, 40 + j * 6], [w / 2 - 6, 45 + j * 6]]); line(g, '#8a6a43', 1.5, [[w / 2 + 6, 45 + j * 6], [w - 20, 40 + j * 6]]); } disc(g, '#c9523a', w - 28, 36 + Math.sin(k), 6); ground(g, w, h, '#5f3d26', '#4a2f1d'); },
+      hero: g => { // an open journal with a ribbon, a medal and a quill
+        const book = grp(g, 0, 1.15, 0); book.rotation.x = -.35;
+        for (const s of [-1, 1]) { const page = grp(book, s * .66, 0, 0); page.rotation.y = -s * .22; P(page, box(1.36, 1.7, .14), WOOD, 0, 0, -.1); P(page, box(1.24, 1.55, .1), WHITE, 0, 0, .03); for (let j = 0; j < 6; j++) B(page, box(j % 3 === 2 ? .6 : .92, .06, .02), BARK, j % 3 === 2 ? -.16 : 0, .55 - j * .2, .1); }
+        P(book, box(.14, 1.95, .08), RED, .06, -.12, .14); P(book, ico(.22, 1), GOLD, .72, -.5, .18).scale.z = .4;
+        const q = grp(g, 1.45, 1.6, .2); tilt(q, -.6); P(q, cone(.2, 1.1, 5), WHITE, 0, .3, 0).scale.z = .2; P(q, cyl(.03, .03, .8, 5), COL.ink, 0, -.4, 0);
+      },
+      island: g => {
+        slab(g, 2.2, .3, .05, 0xb08250, 10); rock(g, 0x7a5436, 2.2, 1.4);
+        for (const [x, z, n] of [[-2.6, -.7, 4], [2.6, -.5, 3]]) for (let j = 0; j < n; j++) { const b = grp(g, x, .28 + j * .2, z); b.rotation.y = j * .35; P(b, box(.9, .18, .66), [RED, BLUE, 0x6f9a5c, GOLD][j], 0, 0, 0); B(b, box(.84, .1, .02), COL.cream, 0, 0, .34); }
+        const map = P(g, box(1.3, .03, .9), 0xe8d9a8, -1.2, .22, .95); map.rotation.y = .3; B(g, box(.5, .02, .05), RED, -1.2, .25, .95).rotation.y = -.4;
+        const papers = orbit(g, 4, o => tilt(P(o, box(.34, .42, .02), WHITE, 0, 0, 0, 0), .3), 1.9);
+        return papers;
+      },
+    },
+
+    /* Skills: a sphere grid of linked orbs, the way a role-playing game maps abilities */
+    skills: {
+      scene: (g, w, h, c, f, k) => { sky(g, w, h, '#0d1b3a', '#2a4a6a'); twinkle(g, w, h, k, '#cfe8ff', 9); const pts = [[w / 2, 50], [30, 34], [22, 62], [50, 74], [96, 30], [106, 60], [80, 72], [62, 22]]; const cols = ['#f4ecd8', '#ff8fb1', '#9fe07a', '#ffd166', '#7fd6e8', '#c7a6ff', '#ff8fb1', '#9fe07a']; for (let i = 1; i < pts.length; i++) line(g, 'rgba(180,220,255,.55)', 1.5, [pts[0], pts[i]]); line(g, 'rgba(180,220,255,.3)', 1, [...pts.slice(1), pts[1]]); pts.forEach(([x, y], i) => { const r = (i ? 6 : 10) + Math.sin(k + i) * 1.2; disc(g, 'rgba(255,255,255,.2)', x, y, r + 3); disc(g, cols[i], x, y, r); }); },
+      hero: g => { // a core orb with five colored branches, one per skill group
+        P(g, ico(.52, 1), COL.cream, 0, 1.3, 0);
+        [COL.pink, 0x7fa65a, GOLD, 0x5f8f8a, 0x9a7bb0].forEach((col, i) => { const a = Math.PI / 2 + i * TAU / 5, x = Math.cos(a), y = Math.sin(a); tilt(B(g, box(1.05, .07, .07), WHITE, x * .62, 1.3 + y * .62, 0), a); P(g, ico(.3, 1), col, x * 1.25, 1.3 + y * 1.25, 0); for (const d of [-.45, .45]) P(g, ico(.13, 1), col, Math.cos(a + d) * 1.68, 1.3 + Math.sin(a + d) * 1.68, 0); });
+      },
+      island: g => {
+        slab(g, 2.2, .16, .08, 0x1f3658, 6); ring(g, 1.9, .04, .19, 0x7fd6e8); ring(g, 1.1, .04, .19, 0x7fd6e8); rock(g, 0x2a4a6a, 2.1, 1.3, 6);
+        const orbs = [-2.7, -1.6, 1.6, 2.7].map((x, i) => { P(g, cyl(.06, .1, .5, 6), STONE, x, .45, i % 2 ? -1 : .6); return B(g, ico(.2, 1), [0xff8fb1, 0x9fe07a, 0xffd166, 0x7fd6e8][i], x, .9, i % 2 ? -1 : .6); });
+        const drift = orbit(g, 5, (o, i) => B(o, ico(.1, 1), [0xff8fb1, 0x9fe07a, 0xffd166, 0x7fd6e8, 0xc7a6ff][i], 0, 0, 0), 2.1);
+        return all(drift, t => orbs.forEach((o, i) => o.position.y = .9 + .12 * Math.sin(3 * t + i)));
+      },
+    },
+
     /* About: cozy village life sim */
     chase: {
       scene: (g, w, h, c, f, k) => { sky(g, w, h, '#8fd0e8', '#e9f5db'); disc(g, '#fff3c4', w * .82, h * .3, 9); for (const [x, y] of [[20, 30], [70, 18]]) { disc(g, '#fff', x + (f / 16) * 8, y, 7); disc(g, '#fff', x + 9 + (f / 16) * 8, y + 2, 5); } poly(g, '#8fc46a', [[0, h], [0, 66], [34, 56], [74, 70], [w, 58], [w, h]]); ground(g, w, h, '#7ab356', '#e8d9a8'); },

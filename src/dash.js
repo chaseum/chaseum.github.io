@@ -7,22 +7,26 @@ const reachEl = document.getElementById('reach');
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 /* ---------- content (read from #plain) ---------- */
-const els = [...document.querySelectorAll('#s-works .proj'), $('#s-about'), $('#s-contact')];
+// Resume and Skills are apps on HOME: no page section behind them, just an island and what opening them does
+const appEl = (model, name, color, blurb, meta, app) => { const el = make('section'); Object.assign(el.dataset, { model, name, short: name, color, blurb, meta }); el.app = app; return el; };
+const resumeApp = appEl('resume', 'Resume', '#F4D9A0', 'My experience, projects and education in one place.', 'Experience · Projects · Education', () => openResume());
+const skillsApp = appEl('skills', 'Skills', '#BDEA9B', 'What I have used, and where I used it.', 'Skill wheel', () => openSkills());
+const els = [...document.querySelectorAll('#s-works .proj'), $('#s-about'), $('#s-contact'), resumeApp, skillsApp];
 const items = els.map((el, i) => ({
-  i, el, model: el.dataset.model, title: el.dataset.name || el.querySelector('h3').textContent, short: el.dataset.short, color: el.dataset.color || '#cfe1a8', cat: el.dataset.cat || 'me',
+  i, el, app: el.app, model: el.dataset.model, title: el.dataset.name || el.querySelector('h3').textContent, short: el.dataset.short, color: el.dataset.color || '#cfe1a8', cat: el.dataset.cat || 'me',
   meta: el.dataset.meta || el.querySelector('.meta')?.textContent || '', blurb: el.dataset.blurb || '', link: el.dataset.link || el.querySelector('.links a.btn')?.href || '',
 }));
-const byId = id => items.find(c => c.el.id === id);
+const byId = id => items.find(c => c.el.id === id), byShort = short => items.find(c => c.short === short);
 let fid = 100;
 const FICON = {
   Experience: '<path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/>',
-  Hackathons: '<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>',
-  Tools: '<path d="M14.5 3.5a5 5 0 0 0-4.7 6.6L3 17l4 4 6.9-6.8a5 5 0 0 0 6.6-4.7l-3.4 3.4-3-1-1-3z"/>',
+  Projects: '<path d="M14.5 3.5a5 5 0 0 0-4.7 6.6L3 17l4 4 6.9-6.8a5 5 0 0 0 6.6-4.7l-3.4 3.4-3-1-1-3z"/>',
 };
 const FSHAPE = '<svg class="fshape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q0 0 8 0H36Q41 0 43 5L46 13H92Q100 13 100 21V92Q100 100 92 100H8Q0 100 0 92Z" fill="#8fb07a" stroke="#6f8f66" stroke-width="1.4"/><rect x="0" y="21" width="100" height="79" rx="8" fill="#cfe1a8" stroke="#6f8f66" stroke-width="1.4"/><rect x="10" y="28" width="30" height="5" rx="2.5" fill="#6f8f66" fill-opacity=".55"/></svg>';
 const folder = (title, kids, color, noun = 'projects') => ({ folder: true, icon: FICON[title], i: fid++, title, short: title, color, kids, meta: `${kids.length} ${noun}`, blurb: kids.map(k => k.short).join(' · ') });
-const top = [byId('s-about'), folder('Experience', items.filter(c => c.cat === 'work'), '#E6AFC2', 'roles'), ...items.filter(c => c.cat === 'featured'),
-  folder('Hackathons', items.filter(c => c.cat === 'hacks'), '#E6AFC2'), folder('Tools', items.filter(c => c.cat === 'tools'), '#CFE1A8'), byId('s-contact')];
+const featured = [byShort('Memento'), byShort('ProfCheck')];
+const top = [byId('s-about'), byShort('Resume'), byShort('Skills'), folder('Experience', items.filter(c => c.cat === 'work'), '#E6AFC2', 'roles'), ...featured,
+  folder('Projects', items.filter(c => ['featured', 'hacks', 'tools'].includes(c.cat) && !featured.includes(c)), '#CFE1A8'), byId('s-contact')];
 
 /* ---------- audio (short UI sounds, unlocked by the first click or key) ---------- */
 let actx = null, master = null, muted = false;
@@ -109,7 +113,7 @@ function select(k, focus = true, quiet = false) {
   tilesEl().forEach((t, i) => { t.classList.toggle('on', i === k); t.tabIndex = i === k ? 0 : -1; });
   bodyEl.style.setProperty('--sel', k); listEl.style.setProperty('--sel', k);
   if (!quiet) { bubble.classList.remove('swing'); void bubble.offsetWidth; bubble.classList.add('swing'); }
-  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta.replaceAll(' · ', '\u00a0· '); $('#more').hidden = !!c.folder; bubble.hidden = false; bodyEl.classList.toggle('gridv', view === 'grid');
+  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta.replaceAll(' · ', '\u00a0· '); $('#more').hidden = !!(c.folder || c.app); bubble.hidden = false; bodyEl.classList.toggle('gridv', view === 'grid');
   $('#edgeL').classList.toggle('off', k === 0); $('#edgeR').classList.toggle('off', k === cur.length - 1);
   banner(c); if (focus) tilesEl()[k]?.focus({ preventScroll: true });
 }
@@ -133,6 +137,7 @@ function goHome(k) { if (mode === 'manual') closeManual(); path = null; cur = to
 function openItem(c = cur[sel]) {
   if (mode !== 'home') return;
   if (c.folder) return enterFolder(c);
+  if (c.app) return c.app();
   if (!c.link) return openManual(c);
   launch(c);
 }
@@ -282,7 +287,7 @@ let lastCols = gcols(); addEventListener('resize', () => { stage?.size(); if (gc
 
 /* HUD: clock top-centre, date bottom-right, play coins bottom-left */
 const tick = () => { const d = new Date(); $('#time').textContent = `${String(d.getHours()).padStart(2, '0')} ${String(d.getMinutes()).padStart(2, '0')}`; $('#date').textContent = `${d.getMonth() + 1}/${d.getDate()} (${d.toLocaleDateString('en', { weekday: 'short' })})`; }; tick(); setInterval(tick, 20000);
-$('#coins').textContent = items.length;
+$('#coins').textContent = items.filter(x => !x.app).length;
 
 /* ---------- go ---------- */
 (async () => {
