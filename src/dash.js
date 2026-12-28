@@ -79,7 +79,7 @@ const SND_OFF = '<path d="M3 9v6h4l5 4V5L7 9zM16 9l5 6M21 9l-5 6" fill="none" st
 const SND_ONP = '<path d="M3 9v6h4l5 4V5L7 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
 let sndBtn;
 // e.detail > 1 is the rest of a double click
-APPLETS.forEach(([label, col, svg, fn]) => { const b = make('button', 'applet'); b.type = 'button'; b.ariaLabel = label; b.dataset.tip = label; b.style.setProperty('--c', col); b.innerHTML = svg; if (label === 'Email' || label === 'GitHub') { b.classList.add('wide'); b.append(make('span', 'lbl', label)); } b.addEventListener('click', e => { if (label.startsWith('Sound')) { fn(); return; } if (e.detail > 1) return; play('select'); fn(); }); if (label.startsWith('Sound')) sndBtn = b; $('#applets').append(b); });
+APPLETS.forEach(([label, col, svg, fn]) => { const b = make('button', 'applet'); b.type = 'button'; b.ariaLabel = label; b.dataset.tip = label; b.style.setProperty('--c', col); b.innerHTML = svg; if (label === 'Email' || label === 'GitHub') { b.classList.add('wide'); b.append(make('span', 'lbl', label)); } b.addEventListener('click', e => { if (label.startsWith('Sound')) { fn(); return; } if (e.detail > 1) return; if (mode === 'manual' && label !== 'Email' && label !== 'GitHub') closeManual(); play('select'); fn(); }); if (label.startsWith('Sound')) sndBtn = b; $('#applets').append(b); });
 $('#vRow').addEventListener('click', () => setView('row')); $('#vGrid').addEventListener('click', () => setView('grid'));
 
 /* ---------- list (row view or grid view) ---------- */
@@ -173,11 +173,23 @@ function showManual(title, meta, secs, color) {
   manualEl.scrollTop = 0; bodyEl.hidden = true; tocEl.hidden = false; $('#open').hidden = true; $('#back').hidden = false; play('select');
   manualEl.focus({ preventScroll: true }); // the tile or button that opened this is now hidden
 }
-function openManual(c = cur[sel]) { if (c.folder || mode !== 'home') return; showManual(c.title, c.meta, sectionsOf(c), c.color); }
-function openSkills(pick) {
+function openManual(c = cur[sel]) {
+  if (c.folder || mode !== 'home') return; showManual(c.title, c.meta, sectionsOf(c), c.color);
+  const tags = tagRow(c.short, () => openManual(c)); if (tags) manualEl.querySelector('.bub').append(tags);
+}
+// the skills behind one position or project; each opens it on the wheel, and Back returns here
+function tagRow(short, back) {
+  const tags = skillsFor(short); if (!tags.length) return null;
+  const row = make('p', 'jtags');
+  tags.forEach(t => { const b = make('button', 'jtag', t.name); b.type = 'button'; b.style.setProperty('--c', t.color); b.title = 'Show in the skill wheel'; b.addEventListener('click', () => { mode = 'home'; history.replaceState(null, '', location.pathname + location.search); openSkills(t.name, short); backTo = back; }); row.append(b); });
+  return row;
+}
+function openSkills(pick, from) {
   if (mode !== 'home') return;
-  const proj = Object.fromEntries(items.filter(x => x.el.classList.contains('proj')).map(x => [x.short, { title: x.title, color: x.color }]));
-  const v = skillsView(proj, typeof pick === 'string' ? pick : null); showManual('Skills', '', [{ t: 'Skill map', n: [v.graph] }], '#bdea9b'); manualEl.classList.add('skillmap');
+  const proj = Object.fromEntries(items.filter(x => x.el.classList.contains('proj')).map(x => [x.short, {
+    title: x.title, lines: [...x.el.querySelectorAll(':scope > ul.impact li, :scope > p:not(.meta):not(.links), .case dl > div')].filter(n => n.querySelector('dt')?.textContent !== 'Stack').map(n => (n.querySelector('dd') || n).textContent),
+  }]));
+  const v = skillsView(proj, typeof pick === 'string' ? pick : null, from); showManual('Skills', '', [{ t: 'Skill map', n: [v.graph] }], '#bdea9b'); manualEl.classList.add('skillmap');
   tocEl.replaceChildren(v.nav);
 }
 // built from the same entries as the tiles: anything with an impact list is on the resume, in page order
@@ -197,8 +209,7 @@ function card(pic, title, meta, body, short) {
     if (kind) { const f = make('span', 'fact'); f.append(icon(kind, 'mini'), part); facts.append(f); } else who.append(make('p', 'org', part));
   }
   who.append(facts); head.append(pic, who); d.append(head, ...body);
-  const tags = short ? skillsFor(short) : [];
-  if (tags.length) { const row = make('p', 'jtags'); tags.forEach(t => { const b = make('button', 'jtag', t.name); b.type = 'button'; b.style.setProperty('--c', t.color); b.title = 'Show in the skill map'; b.addEventListener('click', () => { mode = 'home'; history.replaceState(null, '', location.pathname + location.search); openSkills(t.name); backTo = openResume; }); row.append(b); }); d.append(row); }
+  const tags = short && tagRow(short, openResume); if (tags) d.append(tags);
   return d;
 }
 function openResume() {
