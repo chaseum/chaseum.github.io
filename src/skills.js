@@ -62,7 +62,7 @@ export function skillsView(proj, pick0, from) {
   tab(builds, 'clear', '', 'Show all');
   nav.append(h('p', 'tochead', 'Positions'), jobs, h('p', 'tochead', 'Projects'), builds);
   const stage = h('div', 'sk-stage'), detail = h('div', 'sk-detail'); detail.setAttribute('aria-live', 'polite');
-  root.append(stage, detail);
+  const slot = h('div', 'sk-say'); slot.append(detail); root.append(stage, slot);
 
   /* ----- what is lit ----- */
   const lit = () => {
@@ -81,11 +81,13 @@ export function skillsView(proj, pick0, from) {
     root.classList.toggle('whole', sector === null);
     // with the whole wheel up, the lit skills grow so the pattern reads at a glance
     root.classList.toggle('hot', sector === null && !!rel);
-    const lines = [...stage.querySelectorAll('line')];
-    lines.forEach(q => q.classList.remove('lit')); stage.getBoundingClientRect(); // reflow, so the draw-in replays
-    if (rel) lines.forEach(q => { if (!q.classList.contains('dim')) q.classList.add('lit'); });
+    // lines lit before and after stay put; only new ones draw out, and dropped ones fade with their dim class
+    stage.querySelectorAll('line').forEach(q => q.classList.toggle('lit', !!rel && !q.classList.contains('dim')));
     nav.querySelectorAll('.sk-group').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === 'clear' ? !rel : b.dataset.k === who)));
+    const was = detail.offsetHeight;
     paintDetail();
+    // the box eases to its new size while its words cross-fade, so it never blinks
+    if (was && !still) detail.animate([{ height: was + 'px' }, { height: detail.offsetHeight + 'px' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
     detail.classList.remove('in'); void detail.offsetWidth; detail.classList.add('in');
   };
 
@@ -107,12 +109,12 @@ export function skillsView(proj, pick0, from) {
       });
       row('Also in', owners.filter(k => k !== at && used(k).includes(by[pick])).map(k => chip('also', k, short(k))));
     } else if (who) {
-      head.append(h('b', '', name(who)), ' · tap a skill to see how I used it.'); detail.append(head);
+      head.append(h('b', '', name(who))); detail.append(head);
       row('', used(who).filter(s => sector === null || s.cat === sector).map(skillChip));
     } else if (sector !== null) {
-      head.append(h('b', '', CATS[sector][0]), ' · tap a skill to see how I used it.'); detail.append(head);
+      head.append(h('b', '', CATS[sector][0])); detail.append(head);
       row('', leaves.filter(s => s.cat === sector).map(skillChip));
-    } else detail.append(h('p', 'sk-hint', 'Tap a position or project to light up what it used. Tap a group or a skill to zoom in.'));
+    } else row('', CATS.map((c, ci) => { const b = chip('sector', '', c[0], c[1]); b.dataset.s = ci; return b; }));
   };
 
   /* ----- drawing ----- */

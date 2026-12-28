@@ -9,8 +9,8 @@ const make = (tag, cls, text) => { const e = document.createElement(tag); if (cl
 /* ---------- content (read from #plain) ---------- */
 // Resume and Skills are apps on HOME: no page section behind them, just an island and what opening them does
 const appEl = (model, name, color, blurb, meta, app) => { const el = make('section'); Object.assign(el.dataset, { model, name, short: name, color, blurb, meta }); el.app = app; return el; };
-const resumeApp = appEl('resume', 'Resume', '#F4D9A0', 'My experience, projects and education in one place.', 'Experience · Projects · Education', () => openResume());
-const skillsApp = appEl('skills', 'Skills', '#BDEA9B', 'What I have used, and where I used it.', 'Skill wheel', () => openSkills());
+const resumeApp = appEl('resume', 'Resume', '#F4D9A0', 'Experience · Projects · Education', 'Experience · Projects · Education', () => openResume());
+const skillsApp = appEl('skills', 'Skills', '#BDEA9B', 'Positions · Projects · Skill groups', 'Skill wheel', () => openSkills());
 const els = [...document.querySelectorAll('#s-works .proj'), $('#s-about'), $('#s-contact'), resumeApp, skillsApp];
 const items = els.map((el, i) => ({
   i, el, app: el.app, model: el.dataset.model, title: el.dataset.name || el.querySelector('h3').textContent, short: el.dataset.short, color: el.dataset.color || '#cfe1a8', cat: el.dataset.cat || 'me',
@@ -167,7 +167,7 @@ function showManual(title, meta, secs, color) {
   manualEl.replaceChildren(); manualEl.classList.remove('skillmap', 'resume'); manualEl.hidden = false; mframe.hidden = false; bannerEl.hidden = true; manualEl.style.setProperty('--c', color || '#e6afc2'); mframe.style.setProperty('--c', color || '#e6afc2');
   manualEl.append(make('h2', '', title));
   if (meta) { const mp = make('p', 'meta'); meta.split(' · ').forEach(t => mp.append(make('span', '', t))); manualEl.append(mp); }
-  tocEl.replaceChildren(make('p', 'tochead', 'Table of contents'));
+  tocEl.replaceChildren();
   secs.forEach((s, k) => {
     const sec = make('section'); sec.id = 'sec' + k; sec.style.setProperty('--k', k);
     if (s.t !== 'Overview' || secs.length > 1) sec.append(make('h3', '', s.t));

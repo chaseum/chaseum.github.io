@@ -634,8 +634,25 @@ span.jpic { width: 44px; display: grid; place-items: center; background: #cfe1a8
 #banner .logo:hover p i.d4 { scale: 1.12; } #banner:active .logo p i.d4 { scale: .92; }
 @keyframes openin { from { opacity: 0; scale: .5; } }
 @keyframes openbob { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -4px; } 90% { translate: 0 1px; } }
-#open { transition: scale .15s cubic-bezier(.3,1.7,.5,1), background .2s; } #open:active, #back:active, .applet:active, .sk-nav .sk-group:active, #toc > .tocrow:active, #more:active { scale: .93; }
+#open { transition: scale .15s cubic-bezier(.3,1.7,.5,1), background .2s; } #open:active, #back:active, .applet:active, .sk-nav .sk-group:active, #toc > .tocrow:active { scale: .93; }
 .sk-nav .sk-group, #back, .applet, #toc > .tocrow { transition: scale .15s cubic-bezier(.3,1.7,.5,1), background .2s, color .2s; }
 @media (prefers-reduced-motion: reduce) { .sk-stage svg.wheel, .sk-stage line.lit, .sk-detail.in, .sk-detail.in .sk-pj, #toc > .tocrow, .sk-nav .sk-group, #banner .logo p i.d4 { animation: none; } }
 .manual.skillmap .sk-detail.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent); mask-image: linear-gradient(#000 calc(100% - 34px), transparent); }
 @media (max-width: 380px) { #dash .manual.skillmap .sk-detail { font-size: 12px; padding: 8px 10px; } #dash .manual.skillmap .sk-detail .sk-pj { font-size: 11px; padding: 1px 7px; } }
+
+/* de-slop: fixed slot under the skill wheel, and a name plate that is one big target */
+#dash .manual.skillmap .sk-say { flex: none; height: 40%; display: flex; flex-direction: column; min-height: 0; }
+#dash .manual.skillmap .sk-say .sk-detail { flex: 0 1 auto; max-height: 100%; min-height: 0; }
+#dash .bubble:has(#more:not([hidden])) { cursor: pointer; }
+#dash .bubble #more { font-size: max(20px, calc(var(--u) * 13)); line-height: 1; padding: 0 calc(var(--u) * 7) 2px; min-width: 32px; text-align: center; }
+#dash .bubble #more::after { content: ""; position: absolute; inset: 0; border-radius: 999px; }
+#dash .bubble:active:has(#more:not([hidden])) { scale: .97; }
+/* switching between projects eases instead of snapping */
+.sk-stage .wheel line { transition: opacity .5s ease, stroke-width .4s ease, stroke-opacity .5s ease; }
+.sk-stage .wheel .sknode { transition: opacity .5s ease; }
+.sk-detail { box-sizing: border-box; }
+.sk-detail.in { animation: none; }
+.sk-detail.in > * { animation: sayfade .45s ease-out both; }
+.sk-detail.in .sk-pj { animation: sayfade .4s ease-out both; animation-delay: calc(var(--i, 0) * 22ms); }
+@keyframes sayfade { from { opacity: 0; translate: 0 4px; } }
+@media (prefers-reduced-motion: reduce) { .sk-detail.in > *, .sk-detail.in .sk-pj { animation: none; } }
