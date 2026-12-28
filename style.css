@@ -593,13 +593,19 @@ span.jpic { width: 44px; display: grid; place-items: center; background: #cfe1a8
 .manual.skillmap .sk-stage svg.wheel, .manual.skillmap .sk-stage svg.wheel.zoomed { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 10px), transparent); }
 .manual.skillmap .sk-detail { flex: none; max-height: 48%; overflow-y: auto; overscroll-behavior: contain; }
 .manual.skillmap .sk-detail::before { display: none; }
-/* a button per slice, in the color that slice is painted */
+/* positions and projects are switches: plain until picked, so the only colors on the wheel are the skill groups */
 .sk-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-.sk-nav .sk-group { text-align: center; padding: 6px 4px; font-size: clamp(11px, 3.2vw, 15px); background: var(--c) !important; border-color: var(--c) !important; color: #fff; }
-.sk-nav .sk-group[data-t="clear"] { color: #213327; }
-.sk-nav .sk-group[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px #213327; }
-.sk .sk-detail .sk-pj { background: var(--c); color: #fff; }
+.sk-nav .sk-group { text-align: center; padding: 6px 4px; font-size: clamp(11px, 3.2vw, 15px); }
+.sk-nav .sk-group[aria-pressed="true"] { background: #213327 !important; color: #f4f1dc; }
 .sk-how { font-weight: 700; } .sk-how b { font-weight: 900; text-decoration: underline; text-underline-offset: 2px; }
-.sk-stage .sknode circle { stroke: #fff; stroke-width: 2.5; } .sk-stage .sknode.sel circle { stroke: #213327; stroke-width: 5; }
+.sk-stage .sknode circle { stroke: #fff; stroke-width: 2; } .sk-stage .sknode.sel circle { stroke: #213327; stroke-width: 5; }
+.sk-stage .wheel text.catname { font-size: 19px; font-weight: 900; }
+.sk-stage [data-e], .sk-stage .sknode, .sk-stage line { transition: opacity .25s; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .manual.skillmap .sk.whole .sk-detail { max-height: 32%; } }
 @media (max-height: 700px) { .sk-nav { gap: 3px; } .sk-row3 { gap: 3px; } .sk-nav .sk-group { padding-top: 3px; padding-bottom: 3px; font-size: 11px; } .sk-nav .tochead { font-size: 11px; } }
 @media (max-aspect-ratio: 1/1) and (min-height: 701px) { .sk-nav { gap: 3px; } .sk-row3 { gap: 4px; } .sk-nav .sk-group { padding-top: 4px; padding-bottom: 4px; font-size: 13px; } .sk-nav .tochead { font-size: 13px; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 701px) { .sk-nav { gap: 3px; } .sk-row3 { gap: 4px; } .sk-nav .sk-group { padding-top: 3px; padding-bottom: 3px; } .sk-nav .tochead { font-size: 13px; } }
+.sk:not(.whole) .sk-stage .catname { display: none; }
+.sk.hot .sk-stage .wheel .sknode:not(.dim) text.leaf, .sk.hot .sk-stage .wheel .sknode:not(.dim) text.area { font-size: 27px; font-weight: 900; }
+.sk.hot .sk-stage line:not(.dim) { stroke-width: 6; stroke-opacity: 1; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .sk.hot .sk-stage .wheel text.leaf, .sk.hot .sk-stage .wheel text.area, .sk.hot .sk-stage .catname { display: none; } }
