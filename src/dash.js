@@ -120,7 +120,7 @@ const stageCv = make('canvas', 'stage');
 bannerEl.addEventListener('click', e => { if (!e.target.closest('a')) openItem(); }); // the blob and its scene open the same thing as the cartridge
 function banner(c) {
   bannerEl.replaceChildren(); bannerEl.style.setProperty('--c', c.color); bannerEl.classList.add('isfolder');
-  const logo = make('div', 'logo'), h = make('h2'); c.title.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 11) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []).forEach((ln, k) => { if (k) h.append(' ', document.createElement('br')); h.append(ln); });
+  const logo = make('div', 'logo'), h = make('h2'); c.title.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 16) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []).forEach((ln, k) => { if (k) h.append(' ', document.createElement('br')); h.append(ln); });
   const bp = make('p', '', c.blurb); for (const k of ['d1', 'd2', 'd3', 'd4']) { const d = make('i', k); d.setAttribute('aria-hidden', 'true'); bp.append(d); } bp.lastChild.textContent = c.folder ? 'Open folder' : 'Open'; logo.append(h, bp); if (c === top[0]) logo.append(reachEl); bannerEl.append(make('div', 'glow'), logo);
   if (stage) { bannerEl.append(stageCv); stage.show(c.folder ? c.kids.slice(0, 4).map(k => k.i) : [c.i], c.folder ? c.title : null); }
   else if (c.folder) { const g = make('div', 'collage'); c.kids.forEach(k => g.append(img(artOf(k)))); bannerEl.append(g); } else if (art.length) bannerEl.append(img(artOf(c), 'art'));
@@ -232,7 +232,7 @@ function card(pic, title, meta, body, short) {
   for (const part of meta) { // each kind gets its own line or icon
     const kind = /\d{4}|present/.test(part) ? 'date' : /, [A-Z]{2}$/.test(part) ? 'pin' : null;
     if (!kind) { who.append(make('p', 'org', part)); continue; }
-    const f = make('span', 'fact'), len = duration(part); f.append(icon(kind, 'mini'), part); facts.append(f); if (len) facts.append(make('span', 'dur', len));
+    const f = make('span', 'fact'), len = duration(part); f.append(icon(kind, 'mini'), part); if (len) f.append(make('span', 'dur', len)); facts.append(f);
   }
   who.append(facts); head.append(pic, who); d.append(head, ...body);
   const tags = short && tagRow(short, openResume); if (tags) d.append(tags);

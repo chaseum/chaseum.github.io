@@ -719,3 +719,23 @@ div.cart { display: flex; align-items: center; gap: 10px; max-width: 100%; box-s
   .ripple { display: none; }
   .manual .meta span, .jtags .jtag, .sk-at, .manual .job, .manual ul.impact li, .jpic, #toc .cart, .sk-detail a.cart, #dash .bubble #more:not([hidden]), #back:not([hidden]), #banner .reach a, #dash.in .applet, #dash.in .vbtn, .coin i, .sig rect, .batt i { animation: none; }
 }
+
+/* one reading scale for both screens' sizes: body, small (dates, tags), and three headings. Nothing under 12px, nothing oversized */
+#manual, .sk-detail { --t: clamp(13px, calc(var(--u) * 5.6), 17px); --s: clamp(12px, calc(var(--u) * 4.6), 14px); }
+#manual, #manual.resume, #manual .sk-detail { font-size: var(--t); line-height: 1.45; }
+#manual .bub p, #manual .bub li, #manual .bub dd, #manual .impact li { font-size: var(--t); }
+#manual .meta, #manual .meta span, #manual .dur, #manual .jtags .jtag, #manual .job .when, #manual.resume .job p.when, #manual .sk-row .sk-pj, #manual .sk-lab { font-size: var(--s); }
+#manual > h2 { font-size: clamp(19px, calc(var(--u) * 12), 32px); }
+#manual h3 { font-size: clamp(14px, calc(var(--u) * 6.4), 19px); }
+#manual .job h4, #manual.resume .job h4, #manual .job .jhead p b { font-size: clamp(14px, calc(var(--u) * 6.2), 18px); }
+#manual .job .jhead p, #manual.resume .job p.org { font-size: var(--t); }
+/* no lone last words; short headings and labels break evenly */
+#manual p, #manual li, #manual dd, #toc .cwords { text-wrap: pretty; }
+#manual h2, #manual h3, #manual h4, #manual p.org, #banner .logo p, #dash .bubble b { text-wrap: balance; }
+/* desktop home: the title stays on one or two lines and the blurb reads at the same size as the write-ups, in a wider blob */
+@media (min-aspect-ratio: 1/1) and (min-width: 701px) {
+  #banner .logo { top: 10vh; }
+  #banner .logo h2 { width: max-content; max-width: 52vw; font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; }
+  #banner .logo .reach { position: absolute; left: 0; top: 74vh; margin: 0; }
+  #banner .logo p { font-size: clamp(13px, calc(var(--u) * 5.6), 17px); line-height: 1.45; max-width: min(var(--col), 400px); }
+}
