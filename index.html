@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Chase Beeler · Software Engineering Portfolio</title>
+  <title>Chase Beeler, Software Engineering Portfolio</title>
   <meta name="description" content="Chase Beeler is a computer science student at the University of Houston, graduating May 2027. Interested in backend, platform and ML infrastructure." />
-  <meta property="og:title" content="Chase Beeler · Software Engineering Portfolio" />
+  <meta property="og:title" content="Chase Beeler, Software Engineering Portfolio" />
   <meta property="og:description" content="Computer science student at the University of Houston, graduating May 2027. Interested in backend, platform and ML infrastructure." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://chaseum.github.io/" />
@@ -21,11 +21,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261228g" />
+  <link rel="stylesheet" href="style.css?v=20261230b" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <div id="boot" aria-hidden="true"><div class="bw"><b>Chase Beeler</b><span>Computer Science · University of Houston '27</span></div></div>
+  <div id="boot" aria-hidden="true"><div class="bw"><b>Chase Beeler</b><span>Computer Science<br>University of Houston '27</span></div></div>
   <div id="dash" hidden>
     <div class="rig">
       <section class="screen top" id="topscr" aria-label="Selected project">
@@ -45,12 +45,12 @@
         <div class="wall" aria-hidden="true"></div>
         <div class="strip"><nav id="applets" class="applets" aria-label="Shortcuts"></nav><div class="views"><button id="vRow" class="vbtn" type="button" aria-label="Row view" data-tip="Row view"><i></i></button><button id="vGrid" class="vbtn" type="button" aria-label="Grid view" data-tip="Grid view"><i></i><i></i><i></i><i></i></button></div></div>
         <div class="body" id="body">
-          <div class="bubble" id="bubble" aria-live="polite"><b id="bt"></b><span id="bs"></span><button id="more" type="button" aria-label="Details">›</button></div>
+          <div class="bubble" id="bubble" aria-live="polite"><b id="bt"></b><button id="more" type="button">Details</button></div>
           <button id="edgeL" class="edge l" type="button" aria-label="Previous">◀</button><button id="edgeR" class="edge r" type="button" aria-label="Next">▶</button>
           <ul id="list" class="list row"></ul>
         </div>
-        <nav id="toc" class="toc" hidden aria-label="Table of contents"></nav>
-        <button id="back" class="backbtn" type="button" hidden>◀ Back</button>
+        <nav id="toc" class="toc" hidden aria-label="Sections"></nav>
+        <button id="back" class="backbtn" type="button" hidden>Back</button>
         <button id="open" class="openbar" type="button">Open</button>
       </section>
     </div>
@@ -67,92 +67,73 @@
     <section id="s-works" data-title="PROJECTS">
       <h2>Projects</h2>
 
-      <article class="proj" data-model="lab" data-cat="work" data-short="Optometry RA" data-name="Research Assistant" data-color="#E6AFC2" data-blurb="Undergraduate Research Assistant in the UH College of Optometry. I wrote a Python pipeline that tracks gaze and moving objects." data-meta="Oct 2026 – present · UH College of Optometry · Python">
+      <article class="proj" data-model="lab" data-cat="work" data-short="Optometry RA" data-name="Research Assistant" data-color="#E6AFC2" data-blurb="Undergraduate Research Assistant in the UH College of Optometry. I wrote a Python pipeline that tracks gaze and moving objects.">
         <h3>Undergraduate Research Assistant</h3>
-        <p class="meta">University of Houston College of Optometry · Oct 2026 – present</p>
+        <p class="meta"><span>University of Houston College of Optometry</span><span>Oct 2026 – present</span></p>
         <ul class="impact">
           <li>Set the noise floor for later tracking tests in amblyopia research: a still ball varied by <b>0.053&nbsp;mm RMS</b> and a box by 0.021&nbsp;mm in <b>OptiTrack</b> pilot recordings.</li>
           <li>Connected gaze and motion capture for study recordings by writing a <b>Python</b> pipeline for <b>OptiTrack</b> and <b>Pupil Labs Neon</b>.</li>
         </ul>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Setup</dt><dd>Configured Motive, PrimeX cameras, eSync and PoE networking. Evaluated NatNet and Lab Streaming Layer streams for synchronizing motion and gaze.</dd></div>
-          <div><dt>Result</dt><dd>Static pilot recordings showed 0.053 mm RMS deviation for a ball and 0.021 mm for a box, which sets a repeatability baseline for later tracking tests.</dd></div>
-          <div><dt>Stack</dt><dd>Python, OptiTrack, Motive, Pupil Labs Neon, Lab Streaming Layer</dd></div>
         </dl></details>
       </article>
 
-      <article class="proj" data-model="thesis" data-cat="work" data-short="Thesis" data-name="Honors Thesis" data-color="#D9C9A0" data-blurb="My senior honors thesis. I'm studying leadership in chamber music with EEG, audio and motion data." data-meta="Aug 2026 – present · UH Honors College · Python">
+      <article class="proj" data-model="thesis" data-cat="work" data-short="Thesis" data-name="Honors Thesis" data-color="#D9C9A0" data-blurb="My senior honors thesis. I'm studying leadership in chamber music with EEG, audio and motion data.">
         <h3>Senior Honors Thesis</h3>
-        <p class="meta">University of Houston Honors College · Aug 2026 – present</p>
+        <p class="meta"><span>University of Houston Honors College</span><span>Aug 2026 – present</span></p>
         <ul class="impact">
           <li>Made EEG, audio and motion comparable on one timeline to study who leads in chamber music, using a <b>Python</b> pipeline with <b>OpenCV</b> and <b>YOLO</b> pose tracking.</li>
           <li>Set up a test of whether results hold for unseen performers: <b>leave-one-duo-out</b> evaluation and multimodal ablations across <b>4 duos</b>.</li>
         </ul>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Features</dt><dd>OpenCV and YOLO for pose processing, and motion features such as velocity, acceleration and lead–lag.</dd></div>
-          <div><dt>Evaluation</dt><dd>Leave-one-dyad-out evaluation and multimodal ablations to check whether results hold for performers the model hasn't seen. There are no final results yet.</dd></div>
-          <div><dt>Stack</dt><dd>Python, OpenCV, YOLO, EEG, audio</dd></div>
+          <div><dt>Status</dt><dd>There are no final results yet.</dd></div>
         </dl></details>
       </article>
 
-      <article class="proj" data-model="intern" data-cat="work" data-short="CED Intern" data-name="SDE Intern" data-color="#CFE1A8" data-blurb="Software Development Engineering Intern at Consolidated Electrical Distributors. I built a messaging proof of concept that the team adopted." data-meta="May – Aug 2026 · Irving, TX · C# · .NET · AWS">
+      <article class="proj" data-model="intern" data-cat="work" data-short="CED Intern" data-name="SDE Intern" data-color="#CFE1A8" data-blurb="Software Development Engineering Intern at Consolidated Electrical Distributors. I built a messaging proof of concept that the team adopted.">
         <h3>Software Development Engineering Intern</h3>
-        <p class="meta">Consolidated Electrical Distributors · May – Aug 2026 · Irving, TX</p>
+        <p class="meta"><span>Consolidated Electrical Distributors</span><span>May – Aug 2026</span><span>Irving, TX</span></p>
         <ul class="impact">
           <li>Gave the engineering team the foundation for its new messaging system: a <b>C#/.NET</b> proof of concept on <b>SQL Server</b> and <b>AWS SNS/SQS FIFO</b> that the team adopted.</li>
           <li>Delivered files up to <b>122.7&nbsp;MB</b> through the queue by storing them in <b>S3</b> and sending a reference (claim check).</li>
-          <li>Located throughput limits with a <b>26,569-message</b> run at about <b>56 messages/sec</b>, timing ingestion, persistence, dispatch and acknowledgment.</li>
-          <li>Put uploads, queue state and <b>CloudWatch</b> metrics for <b>800+ consumer locations</b> in one place with a <b>React/TypeScript</b> dashboard, containerized with <b>Docker</b>.</li>
+          <li>Located throughput limits with a <b>26,569-message</b> benchmark run at about <b>56 messages/sec</b>, timing ingestion, persistence, dispatch and acknowledgment.</li>
+          <li>Put uploads, queue state and <b>CloudWatch</b> metrics for <b>800+ consumer locations</b> in one place with a <b>React/TypeScript</b> dashboard and REST API workflows, containerized with <b>Docker</b>.</li>
         </ul>
-        <details class="case" open><summary>Case file</summary><dl>
-          <div><dt>Built</dt><dd>The messaging provider on SQL Server, SNS/SQS FIFO and S3 claim-check storage, validated with payloads up to 122.7 MB. React/TypeScript monitoring views and REST API workflows show queue state and CloudWatch metrics. Services are containerized with Docker.</dd></div>
-          <div><dt>Measured</dt><dd>Benchmarked 26,569 messages at about 56 messages/sec, and investigated the bottlenecks in ingestion, persistence, dispatch and acknowledgment.</dd></div>
-          <div><dt>Result</dt><dd>The software engineering team adopted the provider code as a foundation for its messaging system.</dd></div>
-          <div><dt>Stack</dt><dd>C#, .NET, SQL Server, AWS SNS/SQS, S3, CloudWatch, React, TypeScript, Docker</dd></div>
-        </dl></details>
       </article>
 
-      <article class="proj" data-model="profcheck" data-cat="featured" data-short="ProfCheck" data-color="#BDEA9B" data-blurb="A Chrome extension that shows instructor ratings and grades while you pick UH classes. 600+ users." data-meta="JavaScript · Chrome extension APIs · 600+ users">
+      <article class="proj" data-model="profcheck" data-cat="featured" data-short="ProfCheck" data-color="#BDEA9B" data-blurb="A Chrome extension that shows instructor ratings and grades while you pick UH classes. 600+ users.">
         <h3>UH ProfCheck</h3>
-        <p class="meta">JavaScript · Chrome Extension APIs · Mar 2026 – present</p>
+        <p class="meta"><span>Mar 2026 – present</span></p>
         <ul class="impact">
           <li>Helped <b>600+ users</b> compare instructors without leaving the UH enrollment page, by co-developing a <b>JavaScript</b> Chrome extension that shows ratings and grades there.</li>
           <li>Kept the overlays working as the page redraws, using <b>MutationObserver</b>, caching and request deduplication across two data sources.</li>
         </ul>
-        <details class="case" open><summary>Case file</summary><dl>
-          <div><dt>Built</dt><dd>MutationObserver and DOM APIs add overlays to enrollment pages that update dynamically.</dd></div>
-          <div><dt>Data</dt><dd>Combines two external data sources with caching, request deduplication and concurrent API lookups.</dd></div>
-        </dl></details>
       </article>
 
-      <article class="proj" data-model="face" data-cat="featured" data-short="Memento" data-color="#F2C9D7" data-blurb="Helps you find where you left your things. First place at Ignite 2026." data-meta="Python · OpenCV · YOLO · SQLite · 1st place, Ignite 2026">
+      <article class="proj" data-model="face" data-cat="featured" data-short="Memento" data-color="#F2C9D7" data-blurb="Helps you find where you left your things. First place at Ignite 2026.">
         <h3>Memento</h3>
-        <p class="meta">Python · OpenCV · YOLO · SQLite · Apr 2026</p>
+        <p class="meta"><span>Apr 2026</span></p>
         <ul class="impact">
           <li>Won <b>1st place of 50+ teams</b> at Ignite 2026 with a co-developed memory aid that tells you where you last left an object.</li>
           <li>Reached <b>94% accuracy at 60 FPS</b> in localized tests with <b>Python</b>, <b>OpenCV</b>, <b>YOLO</b> and <b>SQLite</b>.</li>
         </ul>
-        <details class="case" open><summary>Case file</summary><dl>
-          <div><dt>Result</dt><dd>94% accuracy in localized object-identification tests at 60 FPS. First place at Ignite 2026.</dd></div>
-        </dl></details>
       </article>
 
       <article class="proj" data-model="successor" data-cat="featured" data-short="Successor" data-color="#E6AFC2" data-blurb="A browser game where the AI gets better every time you accept its help, and eventually takes your job.">
         <h3>The Successor</h3>
-        <p class="meta">three.js · Vite · Web Audio</p>
-        <p>Built for an honors class. You play a developer at 2 a.m. with six bugs due before standup. Press Tab and the AI fixes the bug for you, fast. Fix it yourself and you're slower. Every time you accept its fix it gets bigger, and it only moves when you aren't looking. Using it is always your call.</p>
+        <p>Built for an honors class. You play a developer at 2 a.m. with six bugs due before standup. Press Tab and the AI fixes the bug for you, fast. Fix it yourself and you're slower. Every time you accept its fix it gets bigger, and it only moves when you aren't looking.</p>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Problem</dt><dd>I wanted getting replaced by AI to feel like your own doing, so the game never makes you press Tab.</dd></div>
           <div><dt>Built</dt><dd>A 2-3 minute game in a low-poly room that I generate in code. The monitor is a 480×270 canvas shown as a pixelated texture. The AI gets faster each time you accept a fix: it answers after 9&nbsp;s, then 4.5, 2.3, 1.1, 0.6, and it types faster each time. Its cursor lag shrinks until it's on top of yours. There are two endings.</dd></div>
           <div><dt>Decisions</dt><dd>Everything is generated in code, so the repo is about 4 MB and there's no asset pipeline. The sound is real viola recordings, one for each technique, played through one shared reverb and a compressor. I added a console command that jumps to any stage so I could test it.</dd></div>
-          <div><dt>Result</dt><dd>It runs in the browser on GitHub Pages.</dd></div>
         </dl></details>
-        <p class="links"><a class="btn" href="https://chaseum.github.io/the-successor-monster-at-work/">PLAY IT</a></p>
+        <p class="links"><a class="btn" href="https://chaseum.github.io/the-successor-monster-at-work/">Play the game</a></p>
       </article>
 
       <article class="proj" data-model="teraton" data-cat="featured" data-short="Teraton" data-color="#CFE1A8" data-blurb="A fake 1989 terminal I made for a class presentation. You build a human and the machine can't classify it.">
         <h3>Teraton SAU-4</h3>
-        <p class="meta">three.js · CSS3DRenderer · Supabase · row-level security</p>
         <p>Built for a class presentation on Posthuman Teratology. Everyone in the room builds a human on the terminal, and the machine fails to classify what they made. The presenter sees the results live.</p>
         <details class="case" open><summary>Case file</summary><dl>
           <div><dt>Problem</dt><dd>My school's network blocks every *.vercel.app site, so I hosted it on GitHub Pages. It also had to work on whatever laptops people brought, and the presenter needed live results.</dd></div>
@@ -160,74 +141,66 @@
           <div><dt>Backend</dt><dd>Students can only insert rows (Supabase row-level security). Each submission gets an ID made in the browser, so a resend can't be counted twice, and it waits in a localStorage queue until Supabase confirms it. The presenter page reads through a function that returns nothing unless the key's SHA-256 matches the stored hash.</dd></div>
           <div><dt>Fallbacks</dt><dd>The 3D room measures its own frame rate and lowers the resolution when it's slow. If it's still under 10 fps, or the browser drops WebGL, it switches to a 2D room made from photos, and then to line drawings.</dd></div>
         </dl></details>
-        <p class="links"><a class="btn" href="https://chaseum.github.io/teraton-posthuman-teratology/">OPEN TERMINAL</a></p>
+        <p class="links"><a class="btn" href="https://chaseum.github.io/teraton-posthuman-teratology/">Open the terminal</a></p>
       </article>
 
       <article class="proj" data-model="gym" data-cat="hacks" data-short="Gym&amp;I" data-color="#E8E7D3" data-blurb="A workout coach you don't have to touch. A Raspberry Pi watches you and an iPhone app counts reps.">
         <h3>Gym&amp;I</h3>
-        <p class="meta">CodeRed Orion 2026 · Raspberry Pi · SwiftUI · Vercel</p>
+        <p class="meta"><span>CodeRed Orion 2026</span></p>
         <p>You work out with just your iPhone and a Pi, no laptop. The Pi runs the camera and the movement model. The SwiftUI app owns rep counting, workout state and local history. A serverless gateway handles voice, conversation and memory. The wire protocol and exercise catalog are written up in the repo.</p>
-        <p class="links"><a class="btn" href="https://github.com/chaseum/gymni-codered">VIEW CODE</a></p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/gymni-codered">View code</a></p>
       </article>
 
       <article class="proj" data-model="paws" data-cat="hacks" data-short="PocketPaws" data-color="#F2C9D7" data-blurb="A pet wellness app with web and iOS versions.">
         <h3>PocketPaws</h3>
-        <p class="meta">TidalHack 2026 · FastAPI · TypeScript · React · SwiftUI</p>
+        <p class="meta"><span>TidalHack 2026</span></p>
         <p>A pet wellness prototype in four parts: a FastAPI ML service (/assess, /plan, /chat), a TypeScript gateway that handles auth, the diary and S3 photo uploads, a React web client and a SwiftUI iOS client.</p>
-        <p class="links"><a class="btn" href="https://github.com/chaseum/pocketPaws-tidalhack-2026">VIEW CODE</a></p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/pocketPaws-tidalhack-2026">View code</a></p>
       </article>
 
       <article class="proj" data-model="shield" data-cat="hacks" data-short="SeKeyity" data-color="#BDEA9B" data-blurb="A security check-up for small organizations, based on CIS and NIST controls.">
         <h3>SeKeyity</h3>
-        <p class="meta">HackMISSO 2026 · Next.js · CIS/NIST</p>
+        <p class="meta"><span>HackMISSO 2026</span></p>
         <p>For nonprofits, student orgs and small businesses. You sign up, fill in a questionnaire, and the API scores it and stores the result. The recommendations come from AI, limited to the CIS and NIST control excerpts I gave it.</p>
-        <p class="links"><a class="btn" href="https://github.com/chaseum/sekeyity-hackMISSO-26">VIEW CODE</a></p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/sekeyity-hackMISSO-26">View code</a></p>
       </article>
 
       <article class="proj" data-model="emotion" data-cat="tools" data-short="Emotion" data-color="#D9C9A0" data-blurb="Guesses your facial expression from a webcam, live.">
         <h3>Emotion Detector</h3>
-        <p class="meta">TensorFlow · OpenCV · MobileNetV2</p>
         <p>I trained two models for this, a custom CNN and a MobileNetV2 grayscale backbone, and wrote scripts to evaluate them. OpenCV's DNN finds the face, and live inference smooths the predictions with hysteresis so the label doesn't jump between emotions every frame.</p>
-        <p class="links"><a class="btn" href="https://github.com/chaseum/facial-emotion-detector">VIEW CODE</a></p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/facial-emotion-detector">View code</a></p>
       </article>
 
       <article class="proj" data-model="vinyl" data-cat="tools" data-short="Sifter" data-color="#A9C97F" data-blurb="Suggests which of your Spotify playlists a song belongs in. It only copies songs.">
         <h3>Spotify Playlist Sifter</h3>
-        <p class="meta">Python · FastAPI · scikit-learn · Dec 2025 – present · in progress</p>
+        <p class="meta"><span>Dec 2025 – present</span><span>In progress</span></p>
         <ul class="impact">
           <li>Cut average song-transfer time by <b>85%</b> against adding songs by hand, using a <b>FastAPI</b> and <b>scikit-learn</b> service that suggests a playlist for each song.</li>
           <li>Processed <b>10,000+ tracks</b> across 12 acoustic features, signing in to Spotify with <b>OAuth PKCE</b>.</li>
         </ul>
-        <details class="case" open><summary>Case file</summary><dl>
-          <div><dt>Built</dt><dd>Spotify Web API integration with OAuth PKCE. Processed 10,000+ tracks across 12 acoustic features.</dd></div>
-          <div><dt>Result</dt><dd>Cut average song-transfer time by 85% compared with adding songs to playlists one at a time by hand.</dd></div>
-        </dl></details>
-        <p class="links"><a class="btn" href="https://github.com/chaseum/spotify-playlist-sifter">VIEW CODE</a></p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/spotify-playlist-sifter">View code</a></p>
       </article>
 
       <article class="proj" data-model="ship" data-cat="tools" data-short="Battleship" data-color="#B5C99A" data-blurb="Battleship in Java. Play the computer or someone online.">
         <h3>Neo-Retro Battleship</h3>
-        <p class="meta">Java 21 · JavaFX · Maven</p>
         <p>I wrote the game engine in Java. It has AI opponents, online multiplayer and a retro-looking JavaFX interface.</p>
-        <p class="links"><a class="btn" href="https://github.com/chaseum/Neo-Retro-Battleship">VIEW CODE</a></p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/Neo-Retro-Battleship">View code</a></p>
       </article>
 
       <article class="proj" data-model="tips" data-cat="tools" data-short="Code Tips" data-color="#E9F5DB" data-blurb="Clean Code rules written up so a coding agent can follow them.">
         <h3>code-tips-skill</h3>
-        <p class="meta">Agent skill</p>
         <p>Clean Code rules as a skill for AI coding agents. Each one shows the bad version and the fixed version.</p>
-        <p class="links"><a class="btn" href="https://github.com/chaseum/code-tips-skill">VIEW CODE</a></p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/code-tips-skill">View code</a></p>
       </article>
 
       <article class="proj" data-model="cup" data-cat="tools" data-short="Matcha" data-color="#CFE1A8" data-blurb="The VS Code theme this site's colors come from.">
         <h3>Dark Matcha</h3>
-        <p class="meta">VS Code theme</p>
         <p>A dark theme in matcha green, cream and a bit of pink.</p>
-        <p class="links"><a class="btn" href="https://github.com/chaseum/dark-matcha-vscode-extension">VIEW CODE</a></p>
+        <p class="links"><a class="btn" href="https://github.com/chaseum/dark-matcha-vscode-extension">View code</a></p>
       </article>
     </section>
 
-    <section id="s-about" data-title="ABOUT ME" data-name="Chase Beeler" data-model="chase" data-cat="me" data-short="Chase" data-color="#CFE1A8" data-meta="University of Houston · CS · May 2027" data-blurb="CS student at the University of Houston, class of 2027. Interested in backend and ML infrastructure.">
+    <section id="s-about" data-title="ABOUT ME" data-name="Chase Beeler" data-model="chase" data-cat="me" data-short="Chase" data-color="#CFE1A8" data-blurb="CS student at the University of Houston, class of 2027. Interested in backend and ML infrastructure.">
       <h2>About</h2>
       <p>Hi! I'm Chase, a computer science student in the Honors College at the University of Houston, graduating May 2027.</p>
       <h3>What I do</h3>
@@ -248,11 +221,11 @@
 
     <section id="s-jobs">
       <h2>Other work</h2>
-      <div class="job"><h4>Data Console Operator</h4><p class="when">University of Houston Campus Recreation · Dec 2024 – Apr 2026</p>
+      <div class="job"><h4>Data Console Operator</h4><p class="when"><span>University of Houston Campus Recreation</span><span>Dec 2024 – Apr 2026</span></p>
         <ul class="impact"><li>Published live results for <b>200+ swimmers</b> across 30–40 events per session, reconciling touchpad, button and manual times.</li></ul></div>
-      <div class="job"><h4>Lifeguard</h4><p class="when">University of Houston Campus Recreation · Sep 2024 – Mar 2026</p>
+      <div class="job"><h4>Lifeguard</h4><p class="when"><span>University of Houston Campus Recreation</span><span>Sep 2024 – Mar 2026</span></p>
         <ul class="impact"><li>Kept swimmers safe at practices, community events and NCAA-regulated meets.</li></ul></div>
-      <div class="job"><h4>Production Assistant</h4><p class="when">Fallbrook Church · Jul 2023 – May 2024</p>
+      <div class="job"><h4>Production Assistant</h4><p class="when"><span>Fallbrook Church</span><span>Jul 2023 – May 2024</span></p>
         <ul class="impact"><li>Ran audio, projection and livestream setups for weekly services and live events.</li></ul></div>
     </section>
 
@@ -260,13 +233,13 @@
       <h2>Skills</h2>
       <p>A map of the languages, frameworks and tools I have used, and the projects that used each one. The About section lists them as plain text.</p>
     </section>
-    <section id="s-contact" data-link="https://www.linkedin.com/in/chasebeeler" data-title="CONTACT" data-name="Contact" data-model="mail" data-cat="me" data-short="Contact" data-color="#E6AFC2" data-meta="Graduating May 2027" data-blurb="Interested in backend, platform and ML infrastructure. Email is the best way to reach me.">
+    <section id="s-contact" data-link="https://www.linkedin.com/in/chasebeeler" data-title="CONTACT" data-name="Contact" data-model="mail" data-cat="me" data-short="Contact" data-color="#E6AFC2" data-blurb="Interested in backend, platform and ML infrastructure. Email is the best way to reach me.">
       <h2>Contact</h2>
       <p class="big">I'm interested in backend, platform and ML infrastructure. Email is the best way to reach me.</p>
-      <p class="links"><a class="btn" href="mailto:chaseloganbeeler@gmail.com">EMAIL ME</a><a class="btn" href="https://www.linkedin.com/in/chasebeeler">LINKEDIN</a><a class="btn" href="https://github.com/chaseum">GITHUB</a></p>
+      <p class="links"><a class="btn" href="mailto:chaseloganbeeler@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/chasebeeler">LinkedIn</a><a class="btn" href="https://github.com/chaseum">GitHub</a></p>
     </section>
   </main>
 
-  <script type="module" src="app.js?v=20261228g" onerror="document.documentElement.classList.add('plain-view')"></script>
+  <script type="module" src="app.js?v=20261230b" onerror="document.documentElement.classList.add('plain-view')"></script>
 </body>
 </html>

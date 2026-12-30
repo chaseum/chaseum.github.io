@@ -8,13 +8,13 @@ const make = (tag, cls, text) => { const e = document.createElement(tag); if (cl
 
 /* ---------- content (read from #plain) ---------- */
 // Resume and Skills are apps on HOME: no page section behind them, just an island and what opening them does
-const appEl = (model, name, color, blurb, meta, app) => { const el = make('section'); Object.assign(el.dataset, { model, name, short: name, color, blurb, meta }); el.app = app; return el; };
-const resumeApp = appEl('resume', 'Resume', '#F4D9A0', 'Experience · Projects · Education', 'Experience · Projects · Education', () => openResume());
-const skillsApp = appEl('skills', 'Skills', '#BDEA9B', 'Positions · Projects · Skill groups', 'Skill wheel', () => openSkills());
+const appEl = (model, name, color, blurb, app) => { const el = make('section'); Object.assign(el.dataset, { model, name, short: name, color, blurb }); el.app = app; return el; };
+const resumeApp = appEl('resume', 'Resume', '#F4D9A0', 'Experience, Projects, Education', () => openResume());
+const skillsApp = appEl('skills', 'Skills', '#BDEA9B', 'Experience, Projects, Skill groups', () => openSkills());
 const els = [...document.querySelectorAll('#s-works .proj'), $('#s-about'), $('#s-contact'), resumeApp, skillsApp];
 const items = els.map((el, i) => ({
   i, el, app: el.app, model: el.dataset.model, title: el.dataset.name || el.querySelector('h3').textContent, short: el.dataset.short, color: el.dataset.color || '#cfe1a8', cat: el.dataset.cat || 'me',
-  meta: el.dataset.meta || el.querySelector('.meta')?.textContent || '', blurb: el.dataset.blurb || '', link: el.dataset.link || el.querySelector('.links a.btn')?.href || '',
+  facts: [...el.querySelectorAll('.meta span')].map(s => s.textContent), blurb: el.dataset.blurb || '', link: el.dataset.link || el.querySelector('.links a.btn')?.href || '',
 }));
 const byId = id => items.find(c => c.el.id === id), byShort = short => items.find(c => c.short === short);
 let fid = 100;
@@ -23,9 +23,9 @@ const FICON = {
   Projects: '<path d="M14.5 3.5a5 5 0 0 0-4.7 6.6L3 17l4 4 6.9-6.8a5 5 0 0 0 6.6-4.7l-3.4 3.4-3-1-1-3z"/>',
 };
 const FSHAPE = '<svg class="fshape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q0 0 8 0H36Q41 0 43 5L46 13H92Q100 13 100 21V92Q100 100 92 100H8Q0 100 0 92Z" fill="#8fb07a" stroke="#6f8f66" stroke-width="1.4"/><rect x="0" y="21" width="100" height="79" rx="8" fill="#cfe1a8" stroke="#6f8f66" stroke-width="1.4"/><rect x="10" y="28" width="30" height="5" rx="2.5" fill="#6f8f66" fill-opacity=".55"/></svg>';
-const folder = (title, kids, color, noun = 'projects') => ({ folder: true, icon: FICON[title], i: fid++, title, short: title, color, kids, meta: `${kids.length} ${noun}`, blurb: kids.map(k => k.short).join(' · ') });
+const folder = (title, kids, color) => ({ folder: true, icon: FICON[title], i: fid++, title, short: title, color, kids, blurb: kids.map(k => k.short).join(', ') });
 const featured = [byShort('Memento'), byShort('ProfCheck')];
-const top = [byId('s-about'), byShort('Resume'), byShort('Skills'), folder('Experience', items.filter(c => c.cat === 'work'), '#E6AFC2', 'roles'), ...featured,
+const top = [byId('s-about'), byShort('Resume'), byShort('Skills'), folder('Experience', items.filter(c => c.cat === 'work'), '#E6AFC2'), ...featured,
   folder('Projects', items.filter(c => ['featured', 'hacks', 'tools'].includes(c.cat) && !featured.includes(c)), '#CFE1A8'), byId('s-contact')];
 
 /* ---------- audio (short UI sounds, unlocked by the first click or key) ---------- */
@@ -64,19 +64,18 @@ const img = (src, cls) => { const e = new Image(); e.alt = ''; e.src = src; if (
 const iconOf = c => icons[c.i], artOf = c => art[c.i];
 
 /* applets: shortcuts, like the real ones */
-const toast = make('div', 'toast'); toast.setAttribute('role', 'status'); $('#applets').closest('.screen').append(toast);
-// open the tab inside the click itself (blockers refuse delayed window.open), then point it at the URL once the toast has shown
+// open the tab inside the click itself (blockers refuse delayed window.open), then point it at the URL once the flash has shown
 const tab = () => { const w = window.open('', '_blank'); if (w) w.opener = null; return url => { if (!w) { location.href = url; return; } w.location.href = url; if (url.startsWith('mailto')) setTimeout(() => w.close(), 900); }; };
-// one tab at a time, on its own timer: a second click or a sound toggle would otherwise strand a blank tab
-let toastT, going = false;
-const go = (msg, url) => { if (going) return; going = true; const nav = tab(); toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); setTimeout(() => { going = false; toast.classList.remove('on'); nav(url); }, 450); };
+// flash the top screen, then open: cartridges, applets and link cards all leave the page this way. One at a time, so a double click opens one tab
+let going = false;
+const go = url => { if (going) return; going = true; const nav = tab(), top = document.getElementById('topscr'); top.classList.add('flash'); setTimeout(() => { going = false; top.classList.remove('flash'); nav(url); }, 420); };
 const APPLETS = [
   ['Settings and help', '#cfe1a8', G('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), () => openHelp()],
   ['Chase Beeler', '#e6afc2', G('<circle cx="12" cy="12" r="10"/><circle cx="8.6" cy="10" r="1.5" fill="#142018"/><circle cx="15.4" cy="10" r="1.5" fill="#142018"/><path d="M7.5 14.5c1.2 2.4 7.8 2.4 9 0" stroke="#142018" stroke-width="1.8" fill="none" stroke-linecap="round"/>'), () => goHome(0)],
   ['Skills', '#bdea9b', G('<path d="M12 12 12 4.5M12 12 5.5 16.5M12 12 18.5 16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="4.5" r="2.2"/><circle cx="5.5" cy="16.5" r="2.2"/><circle cx="18.5" cy="16.5" r="2.2"/><circle cx="12" cy="20.5" r="1.4"/>'), () => openSkills()],
   ['Resume', '#f4d9a0', G('<path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm2 9v2h9v-2zm0 4v2h9v-2zm0-8v2h4V7z" fill-rule="evenodd"/>'), () => openResume()],
-  ['Email', '#9fd7e6', G('<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 2.2 7.5 5.6 7.5-5.6" fill-rule="evenodd"/>'), () => go('Opening your mail app…', byId('s-contact').el.querySelector('a[href^="mailto:"]').href)],
-  ['GitHub', '#b5c99a', G('<path d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'), () => go('Opening GitHub…', 'https://github.com/chaseum')],
+  ['Email', '#9fd7e6', G('<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 2.2 7.5 5.6 7.5-5.6" fill-rule="evenodd"/>'), () => go(byId('s-contact').el.querySelector('a[href^="mailto:"]').href)],
+  ['GitHub', '#b5c99a', G('<path d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'), () => go('https://github.com/chaseum')],
   ['Sound on', '#f4f1dc', G('<path d="M3 9v6h4l5 4V5L7 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), () => toggleMute()],
 ];
 const SND_OFF = '<path d="M3 9v6h4l5 4V5L7 9zM16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -113,7 +112,7 @@ function select(k, focus = true, quiet = false) {
   tilesEl().forEach((t, i) => { t.classList.toggle('on', i === k); t.tabIndex = i === k ? 0 : -1; });
   bodyEl.style.setProperty('--sel', k); listEl.style.setProperty('--sel', k);
   if (!quiet) { bubble.classList.remove('swing'); void bubble.offsetWidth; bubble.classList.add('swing'); }
-  const c = cur[k]; $('#bt').textContent = c.title; $('#bs').textContent = c.meta.replaceAll(' · ', '\u00a0· '); $('#more').hidden = !!(c.folder || c.app); bubble.hidden = false; bodyEl.classList.toggle('gridv', view === 'grid');
+  const c = cur[k]; $('#bt').textContent = c.title; $('#more').hidden = !!(c.folder || c.app); bubble.hidden = false; bodyEl.classList.toggle('gridv', view === 'grid');
   $('#edgeL').classList.toggle('off', k === 0); $('#edgeR').classList.toggle('off', k === cur.length - 1);
   banner(c); if (focus) tilesEl()[k]?.focus({ preventScroll: true });
 }
@@ -122,7 +121,7 @@ bannerEl.addEventListener('click', e => { if (!e.target.closest('a')) openItem()
 function banner(c) {
   bannerEl.replaceChildren(); bannerEl.style.setProperty('--c', c.color); bannerEl.classList.add('isfolder');
   const logo = make('div', 'logo'), h = make('h2'); c.title.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 11) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []).forEach((ln, k) => { if (k) h.append(' ', document.createElement('br')); h.append(ln); });
-  const bp = make('p', '', c.blurb); bp.prepend(make('b', 'tag', c.short)); for (const k of ['d1', 'd2', 'd3', 'd4']) { const d = make('i', k); d.setAttribute('aria-hidden', 'true'); bp.append(d); } bp.lastChild.textContent = c.folder ? 'Open folder' : 'Open'; logo.append(h, bp); if (c === top[0]) logo.append(reachEl); bannerEl.append(make('div', 'glow'), logo);
+  const bp = make('p', '', c.blurb); for (const k of ['d1', 'd2', 'd3', 'd4']) { const d = make('i', k); d.setAttribute('aria-hidden', 'true'); bp.append(d); } bp.lastChild.textContent = c.folder ? 'Open folder' : 'Open'; logo.append(h, bp); if (c === top[0]) logo.append(reachEl); bannerEl.append(make('div', 'glow'), logo);
   if (stage) { bannerEl.append(stageCv); stage.show(c.folder ? c.kids.slice(0, 4).map(k => k.i) : [c.i], c.folder ? c.title : null); }
   else if (c.folder) { const g = make('div', 'collage'); c.kids.forEach(k => g.append(img(artOf(k)))); bannerEl.append(g); } else if (art.length) bannerEl.append(img(artOf(c), 'art'));
   bannerEl.classList.remove('pop'); void bannerEl.offsetWidth; bannerEl.classList.add('pop');
@@ -142,9 +141,27 @@ function openItem(c = cur[sel]) {
   launch(c);
 }
 function launch(c) {
-  if (topScr.classList.contains('flash')) return; // already launching: a double click would open two tabs
-  const nav = tab(), t = tilesEl()[cur.indexOf(c)]; play('select'); t?.classList.add('launch'); topScr.classList.add('flash');
-  setTimeout(() => { topScr.classList.remove('flash'); t?.classList.remove('launch'); nav(c.link); }, 420);
+  if (going) return;
+  const t = tilesEl()[cur.indexOf(c)]; play('select'); t?.classList.add('launch'); setTimeout(() => t?.classList.remove('launch'), 420); go(c.link);
+}
+// a link shaped like a game card: the project's art on the label, the repo or page underneath
+function cart(c, note) { // note: a card with no link, for pages that have nothing to open
+  const link = note == null && c.el.querySelector('.links a.btn'); if (!link && note == null) return null;
+  const a = make(link ? 'a' : 'div', 'cart'), label = make('span', 'clabel'), words = make('span', 'cwords'), src = c.el.dataset.logo || art.length && artOf(c);
+  if (src) label.append(img(src));
+  a.append(label, words);
+  if (!link) { words.append(make('b', '', c.title), make('span', '', note)); return a; }
+  a.href = link.href; a.target = '_blank'; a.rel = 'noopener';
+  words.append(make('b', '', link.textContent), make('span', '', new URL(link.href).pathname.split('/').filter(Boolean).pop()));
+  a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (going) return; play('select'); a.classList.add('in'); setTimeout(() => a.classList.remove('in'), 700); go(link.href); });
+  return a;
+}
+// "May – Aug 2026" or "Oct 2026 – present" as a length, counting both ends the way LinkedIn does
+function duration(range) {
+  const m = /^([A-Z][a-z]{2})(?: (\d{4}))? – (?:present|([A-Z][a-z]{2}) (\d{4}))$/.exec(range); if (!m) return '';
+  const at = (mon, y) => +y * 12 + 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(mon) / 3, now = new Date();
+  const end = m[3] ? at(m[3], m[4]) : now.getFullYear() * 12 + now.getMonth(), n = end - at(m[1], m[2] || m[4]) + 1, y = Math.floor(n / 12), mo = n % 12;
+  return n < 1 ? '' : [y && `${y} yr${y > 1 ? 's' : ''}`, mo && `${mo} mo${mo > 1 ? 's' : ''}`].filter(Boolean).join(' ');
 }
 
 const glide = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
@@ -154,19 +171,18 @@ function sectionsOf(c) {
   if (el.classList.contains('proj')) {
     out.push({ t: 'Overview', n: [...el.querySelectorAll(':scope > p:not(.meta):not(.links), :scope > ul.impact')] });
     el.querySelectorAll('.case dl > div').forEach(d => out.push({ t: d.querySelector('dt').textContent, n: [d.querySelector('dd')] }));
-    const l = el.querySelector('.links'); if (l) out.push({ t: 'Links', n: [l] });
   } else {
     let g = { t: 'Overview', n: [] }; out.push(g);
     [...el.children].forEach(k => { if (k.tagName === 'H2') return; if (k.tagName === 'H3') { g = { t: k.textContent, n: [] }; out.push(g); } else g.n.push(k); });
   }
   return out.filter(s => s.n.length);
 }
-function showManual(title, meta, secs, color) {
+function showManual(title, facts, secs, color) {
   backTo = null;
   mode = 'manual'; topScr.classList.add('reading'); dash.classList.add('reading');
   manualEl.replaceChildren(); manualEl.classList.remove('skillmap', 'resume'); manualEl.hidden = false; mframe.hidden = false; bannerEl.hidden = true; manualEl.style.setProperty('--c', color || '#e6afc2'); mframe.style.setProperty('--c', color || '#e6afc2');
   manualEl.append(make('h2', '', title));
-  if (meta) { const mp = make('p', 'meta'); meta.split(' · ').forEach(t => mp.append(make('span', '', t))); manualEl.append(mp); }
+  if (facts.length) { const mp = make('p', 'meta'); facts.forEach(t => { mp.append(make('span', '', t)); const d = duration(t); if (d) mp.append(make('span', 'dur', d)); }); [...mp.children].forEach((s, i) => s.style.setProperty('--i', i)); manualEl.append(mp); }
   tocEl.replaceChildren();
   secs.forEach((s, k) => {
     const sec = make('section'); sec.id = 'sec' + k; sec.style.setProperty('--k', k);
@@ -179,23 +195,27 @@ function showManual(title, meta, secs, color) {
   manualEl.focus({ preventScroll: true }); // the tile or button that opened this is now hidden
 }
 function openManual(c = cur[sel]) {
-  if (c.folder || mode !== 'home') return; showManual(c.title, c.meta, sectionsOf(c), c.color);
+  if (c.folder || mode !== 'home') return; showManual(c.title, c.facts, sectionsOf(c), c.color);
+  history.replaceState(null, '', '#' + c.model);
+  if (tocEl.children.length < 2) tocEl.replaceChildren(); // a lone section needs no index
+  // the game card sits on the touch screen: a link when there's something to open, otherwise just the card in the slot
+  const card = c.el.classList.contains('proj') && (cart(c) || (tocEl.children.length ? null : cart(c, c.facts[0]))); if (card) tocEl.prepend(card);
   const tags = tagRow(c.short, () => openManual(c)); if (tags) manualEl.querySelector('.bub').append(tags);
 }
 // the skills behind one position or project; each opens it on the wheel, and Back returns here
 function tagRow(short, back) {
   const tags = skillsFor(short); if (!tags.length) return null;
   const row = make('p', 'jtags');
-  tags.forEach(t => { const b = make('button', 'jtag', t.name); b.type = 'button'; b.style.setProperty('--c', t.color); b.title = 'Show in the skill wheel'; b.addEventListener('click', () => { mode = 'home'; history.replaceState(null, '', location.pathname + location.search); openSkills(t.name, short); backTo = back; }); row.append(b); });
+  tags.forEach((t, i) => { const b = make('button', 'jtag', t.name); b.type = 'button'; b.style.setProperty('--c', t.color); b.style.setProperty('--i', i); b.title = 'Show in the skill wheel'; b.addEventListener('click', () => { mode = 'home'; history.replaceState(null, '', location.pathname + location.search); openSkills(t.name, short); backTo = back; }); row.append(b); });
   return row;
 }
 function openSkills(pick, from) {
   if (mode !== 'home') return;
   const proj = Object.fromEntries(items.filter(x => x.el.classList.contains('proj')).map(x => [x.short, {
-    title: x.title, lines: [...x.el.querySelectorAll(':scope > ul.impact li, :scope > p:not(.meta):not(.links), .case dl > div')].filter(n => n.querySelector('dt')?.textContent !== 'Stack').map(n => (n.querySelector('dd') || n).textContent),
+    title: x.title, cart: () => cart(x), lines: [...x.el.querySelectorAll(':scope > ul.impact li, :scope > p:not(.meta):not(.links), .case dl > div')].filter(n => n.querySelector('dt')?.textContent !== 'Stack').map(n => (n.querySelector('dd') || n).textContent),
   }]));
-  const v = skillsView(proj, typeof pick === 'string' ? pick : null, from); showManual('Skills', '', [{ t: 'Skill map', n: [v.graph] }], '#bdea9b'); manualEl.classList.add('skillmap');
-  tocEl.replaceChildren(v.nav);
+  const v = skillsView(proj, typeof pick === 'string' ? pick : null, from); showManual('Skills', [], [{ t: 'Skill map', n: [v.graph] }], '#bdea9b'); manualEl.classList.add('skillmap');
+  tocEl.replaceChildren(v.nav); history.replaceState(null, '', '#skills');
 }
 // built from the same entries as the tiles: anything with an impact list is on the resume, in page order
 const ICON = {
@@ -209,9 +229,10 @@ const ICON = {
 const icon = (k, cls) => { const e = make('span', cls); e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`; return e; };
 function card(pic, title, meta, body, short) {
   const d = make('div', 'job'), head = make('div', 'jhead'), who = make('div'), facts = make('p', 'when'); who.append(make('h4', '', title));
-  for (const part of meta) { // "Org · dates · City, ST": each kind gets its own line or icon
+  for (const part of meta) { // each kind gets its own line or icon
     const kind = /\d{4}|present/.test(part) ? 'date' : /, [A-Z]{2}$/.test(part) ? 'pin' : null;
-    if (kind) { const f = make('span', 'fact'); f.append(icon(kind, 'mini'), part); facts.append(f); } else who.append(make('p', 'org', part));
+    if (!kind) { who.append(make('p', 'org', part)); continue; }
+    const f = make('span', 'fact'), len = duration(part); f.append(icon(kind, 'mini'), part); facts.append(f); if (len) facts.append(make('span', 'dur', len));
   }
   who.append(facts); head.append(pic, who); d.append(head, ...body);
   const tags = short && tagRow(short, openResume); if (tags) d.append(tags);
@@ -220,19 +241,20 @@ function card(pic, title, meta, body, short) {
 function openResume() {
   if (mode !== 'home') return;
   const entry = x => {
-    const meta = x.el.querySelector('.meta').textContent.split(' · '), pic = art.length ? img(artOf(x), 'jpic') : icon('school', 'jpic');
-    return card(pic, x.el.querySelector('h3').textContent, x.cat === 'work' ? meta : meta.filter(m => /\d{4}/.test(m)), [x.el.querySelector('.impact').cloneNode(true)], x.short);
+    const src = x.el.dataset.logo || art.length && artOf(x), pic = make('span', 'jpic'); pic.append(src ? img(src) : icon('school', 'mini')); // data-logo: an employer's logo file, on the same card
+    const link = x.cat !== 'work' && cart(x), body = [x.el.querySelector('.impact').cloneNode(true), ...(link ? [link] : [])];
+    return card(pic, x.el.querySelector('h3').textContent, x.cat === 'work' ? x.facts : x.facts.filter(m => /\d{4}/.test(m)), body, x.short);
   };
   const listed = items.filter(x => x.el.querySelector('.impact'));
   const edu = [...byId('s-about').el.querySelectorAll('h3')].find(h => h.textContent === 'Education');
   const school = make('div', 'job'), schoolText = make('div'); for (let n = edu.nextElementSibling; n && n.tagName === 'P'; n = n.nextElementSibling) schoolText.append(n.cloneNode(true));
   const sh = make('div', 'jhead'); sh.append(icon('school', 'jpic'), schoolText); school.append(sh);
-  const other = [...document.querySelectorAll('#s-jobs .job')].map(j => { const t = j.querySelector('h4').textContent; return card(icon(t, 'jpic'), t, j.querySelector('.when').textContent.split(' · '), [j.querySelector('.impact').cloneNode(true)]); });
-  showManual('Resume', '', [{ t: 'Experience', n: listed.filter(x => x.cat === 'work').map(entry) }, { t: 'Projects', n: listed.filter(x => x.cat !== 'work').map(entry) }, { t: 'Other work', n: other }, { t: 'Education', n: [school] }], '#f4d9a0'); manualEl.classList.add('resume');
+  const other = [...document.querySelectorAll('#s-jobs .job')].map(j => { const t = j.querySelector('h4').textContent; return card(icon(t, 'jpic'), t, [...j.querySelectorAll('.when span')].map(s => s.textContent), [j.querySelector('.impact').cloneNode(true)]); });
+  showManual('Resume', [], [{ t: 'Experience', n: listed.filter(x => x.cat === 'work').map(entry) }, { t: 'Projects', n: listed.filter(x => x.cat !== 'work').map(entry) }, { t: 'Other work', n: other }, { t: 'Education', n: [school] }], '#f4d9a0'); manualEl.classList.add('resume');
   history.replaceState(null, '', '#resume');
 }
 function closeManual() {
-  if (location.hash === '#resume') history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   mode = 'home'; topScr.classList.remove('reading'); dash.classList.remove('reading'); manualEl.hidden = true; mframe.hidden = true; bannerEl.hidden = false; bodyEl.hidden = false; tocEl.hidden = true; $('#open').hidden = false;
   $('#back').hidden = !path; play('back'); tilesEl()[sel]?.focus({ preventScroll: true });
 }
@@ -241,14 +263,15 @@ function openHelp() {
   [['Arrows or WASD', 'Move'], ['Enter', 'Open'], ['M', 'Details'], ['Esc / B', 'Back'], ['V', 'Row or grid view'], ['N', 'Sound on/off']].forEach(([k, t]) => { const li = make('li'); li.append(make('b', '', k), t); keys.append(li); });
   const snd = make('button', 'btn'); snd.type = 'button'; snd.id = 'sndh'; snd.addEventListener('click', toggleMute); // N also toggles, so paintSound keeps the label
   const w = make('div'); w.append(snd);
-  showManual('Settings and help', '', [{ t: 'Controls', n: [keys] }, { t: 'Sound', n: [w] }]); paintSound();
+  const controls = matchMedia('(hover: hover)').matches ? [{ t: 'Controls', n: [keys] }] : []; // no keyboard on a touch screen
+  showManual('Settings and help', [], [...controls, { t: 'Sound', n: [w] }]); paintSound();
 }
 function paintSound() { const h = $('#sndh'); if (h) h.textContent = muted ? 'Sound: off' : 'Sound: on'; if (!sndBtn) return; const t = muted ? 'Sound off' : 'Sound on'; sndBtn.ariaLabel = t; sndBtn.dataset.tip = t; sndBtn.setAttribute('aria-pressed', String(!muted)); sndBtn.classList.toggle('muted', muted); sndBtn.innerHTML = G(muted ? SND_OFF : SND_ONP); }
 function toggleMute() {
   muted = !muted; try { localStorage.setItem('mute', muted ? '1' : '0'); } catch {}
   if (master) master.gain.value = muted ? 0 : 1;
   if (!muted) { audio(); sfx.select(); }
-  paintSound(); toast.textContent = muted ? 'Sound off' : 'Sound on'; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 900);
+  paintSound();
 }
 paintSound();
 
@@ -256,6 +279,12 @@ $('#open').addEventListener('click', () => openItem());
 $('#more').addEventListener('click', () => openManual());
 $('#back').addEventListener('click', goBack);
 $('#edgeL').addEventListener('click', () => select(sel - 1)); $('#edgeR').addEventListener('click', () => select(sel + 1));
+
+// a ring where the stylus lands, on either screen
+addEventListener('pointerdown', e => {
+  if (dash.hidden || !e.isPrimary) return; const r = make('i', 'ripple'); r.setAttribute('aria-hidden', 'true'); r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+  r.addEventListener('animationend', () => r.remove()); setTimeout(() => r.remove(), 700); dash.append(r);
+});
 
 // the last input wins: after a key press the pointer is ignored (hover can't move the selection) until the mouse actually moves
 let kbd = false; const setKbd = v => { if (kbd !== v) { kbd = v; document.body.classList.toggle('kbd', v); } };
@@ -296,7 +325,8 @@ $('#coins').textContent = items.filter(x => !x.app).length;
   // folders borrow their kids' icons, so give them a slot in the arrays
   dash.hidden = false; document.documentElement.classList.add('dash-on'); build(); // visible first: the stage canvas needs its real size
   requestAnimationFrame(() => dash.classList.add('in'));
-  if (location.hash === '#resume') openResume();
+  const want = location.hash.slice(1), linked = items.find(x => !x.app && x.model === want); // every view has a link
+  if (want === 'resume') openResume(); else if (want === 'skills') openSkills(); else if (linked) openManual(linked);
   r?.spins((i, url) => document.querySelectorAll(`.spr.still[data-i="${i}"]`).forEach(s => { s.style.backgroundImage = `url(${url})`; s.classList.remove('still'); }));
   const boot = $('#boot'); boot && (boot.classList.add('done'), setTimeout(() => boot.remove(), 600));
 })().catch(e => { console.error(e); document.documentElement.classList.add('plain-view'); }); // never leave visitors on the splash

@@ -60,7 +60,7 @@ export function skillsView(proj, pick0, from) {
   const jobs = h('div', 'sk-row3'), builds = h('div', 'sk-row3');
   owners.forEach(k => tab(POSITIONS[k] ? jobs : builds, 'who', k, short(k)));
   tab(builds, 'clear', '', 'Show all');
-  nav.append(h('p', 'tochead', 'Positions'), jobs, h('p', 'tochead', 'Projects'), builds);
+  nav.append(h('p', 'tochead', 'Experience'), jobs, h('p', 'tochead', 'Projects'), builds);
   const stage = h('div', 'sk-stage'), detail = h('div', 'sk-detail'); detail.setAttribute('aria-live', 'polite');
   const slot = h('div', 'sk-say'); slot.append(detail); root.append(stage, slot);
 
@@ -99,7 +99,7 @@ export function skillsView(proj, pick0, from) {
     const head = h('p', 'sk-head');
     if (pick) {
       const at = who && used(who).includes(by[pick]) ? who : owners.find(k => used(k).includes(by[pick]));
-      head.append(h('b', '', pick), ` · ${name(at)}`); detail.append(head);
+      head.append(h('b', '', pick), h('span', 'sk-at', name(at))); detail.append(head);
       const hits = proj[at].lines.filter(l => mention(l, pick)).slice(0, 2);
       (hits.length ? hits : proj[at].lines.slice(0, 1)).forEach(line => {
         const q = h('p', 'sk-how'), m = mention(line, pick);
@@ -109,7 +109,7 @@ export function skillsView(proj, pick0, from) {
       });
       row('Also in', owners.filter(k => k !== at && used(k).includes(by[pick])).map(k => chip('also', k, short(k))));
     } else if (who) {
-      head.append(h('b', '', name(who))); detail.append(head);
+      head.append(h('b', '', name(who))); const link = proj[who].cart(); if (link) head.append(link); detail.append(head);
       row('', used(who).filter(s => sector === null || s.cat === sector).map(skillChip));
     } else if (sector !== null) {
       head.append(h('b', '', CATS[sector][0])); detail.append(head);
