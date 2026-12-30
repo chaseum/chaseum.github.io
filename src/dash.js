@@ -9,8 +9,8 @@ const make = (tag, cls, text) => { const e = document.createElement(tag); if (cl
 /* ---------- content (read from #plain) ---------- */
 // Resume and Skills are apps on HOME: no page section behind them, just an island and what opening them does
 const appEl = (model, name, color, blurb, app) => { const el = make('section'); Object.assign(el.dataset, { model, name, short: name, color, blurb }); el.app = app; return el; };
-const resumeApp = appEl('resume', 'Resume', '#F4D9A0', 'Experience, Projects, Education', () => openResume());
-const skillsApp = appEl('skills', 'Skills', '#BDEA9B', 'Experience, Projects, Skill groups', () => openSkills());
+const resumeApp = appEl('resume', 'Resume', '#F4D9A0', '*Experience*, *Projects*, *Education*', () => openResume());
+const skillsApp = appEl('skills', 'Skills', '#BDEA9B', '*Experience*, *Projects*, *Skill groups*', () => openSkills());
 const els = [...document.querySelectorAll('#s-works .proj'), $('#s-about'), $('#s-contact'), resumeApp, skillsApp];
 const items = els.map((el, i) => ({
   i, el, app: el.app, model: el.dataset.model, title: el.dataset.name || el.querySelector('h3').textContent, short: el.dataset.short, color: el.dataset.color || '#cfe1a8', cat: el.dataset.cat || 'me',
@@ -23,7 +23,7 @@ const FICON = {
   Projects: '<path d="M14.5 3.5a5 5 0 0 0-4.7 6.6L3 17l4 4 6.9-6.8a5 5 0 0 0 6.6-4.7l-3.4 3.4-3-1-1-3z"/>',
 };
 const FSHAPE = '<svg class="fshape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q0 0 8 0H36Q41 0 43 5L46 13H92Q100 13 100 21V92Q100 100 92 100H8Q0 100 0 92Z" fill="#8fb07a" stroke="#6f8f66" stroke-width="1.4"/><rect x="0" y="21" width="100" height="79" rx="8" fill="#cfe1a8" stroke="#6f8f66" stroke-width="1.4"/><rect x="10" y="28" width="30" height="5" rx="2.5" fill="#6f8f66" fill-opacity=".55"/></svg>';
-const folder = (title, kids, color) => ({ folder: true, icon: FICON[title], i: fid++, title, short: title, color, kids, blurb: kids.map(k => k.short).join(', ') });
+const folder = (title, kids, color) => ({ folder: true, icon: FICON[title], i: fid++, title, short: title, color, kids, blurb: kids.map(k => `*${k.short}*`).join(', ') });
 const featured = [byShort('Memento'), byShort('ProfCheck')];
 const top = [byId('s-about'), byShort('Resume'), byShort('Skills'), folder('Experience', items.filter(c => c.cat === 'work'), '#E6AFC2'), ...featured,
   folder('Projects', items.filter(c => ['featured', 'hacks', 'tools'].includes(c.cat) && !featured.includes(c)), '#CFE1A8'), byId('s-contact')];
@@ -121,7 +121,7 @@ bannerEl.addEventListener('click', e => { if (!e.target.closest('a')) openItem()
 function banner(c) {
   bannerEl.replaceChildren(); bannerEl.style.setProperty('--c', c.color); bannerEl.classList.add('isfolder');
   const logo = make('div', 'logo'), h = make('h2'); c.title.split(' ').reduce((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= 16) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []).forEach((ln, k) => { if (k) h.append(' ', document.createElement('br')); h.append(ln); });
-  const bp = make('p', '', c.blurb); bp.prepend(make('b', 'tag', c.short)); for (const k of ['d1', 'd2', 'd3', 'd4']) { const d = make('i', k); d.setAttribute('aria-hidden', 'true'); bp.append(d); } bp.lastChild.textContent = c.folder ? 'Open folder' : 'Open'; logo.append(h, bp); if (c === top[0]) logo.append(reachEl); bannerEl.append(make('div', 'glow'), logo);
+  const bp = make('p'); c.blurb.split('*').forEach((t, i) => bp.append(i % 2 ? make('em', '', t) : t)); bp.prepend(make('b', 'tag', c.short)); for (const k of ['d1', 'd2', 'd3', 'd4']) { const d = make('i', k); d.setAttribute('aria-hidden', 'true'); bp.append(d); } bp.lastChild.textContent = c.folder ? 'Open folder' : 'Open'; logo.append(h, bp); if (c === top[0]) logo.append(reachEl); bannerEl.append(make('div', 'glow'), logo);
   if (stage) { bannerEl.append(stageCv); stage.show(c.folder ? c.kids.slice(0, 4).map(k => k.i) : [c.i], c.folder ? c.title : null); }
   else if (c.folder) { const g = make('div', 'collage'); c.kids.forEach(k => g.append(img(artOf(k)))); bannerEl.append(g); } else if (art.length) bannerEl.append(img(artOf(c), 'art'));
   bannerEl.classList.remove('pop'); void bannerEl.offsetWidth; bannerEl.classList.add('pop');

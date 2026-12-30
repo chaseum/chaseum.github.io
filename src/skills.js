@@ -45,14 +45,13 @@ export const skillsFor = short => skills.filter(s => s.parent && s.projects.incl
 /* proj: { [data-short]: { title, lines: what was written about it } }, in page order */
 export function skillsView(proj, pick0, from) {
   // Sectors are skill groups. Picking a position or project lights what it used, all over the whole wheel;
-  // picking a group or a skill turns that sector to face right and zooms in, keeping the position or project lit.
+  // picking a group or a skill turns that sector to face right, keeping the position or project lit.
   const small = matchMedia('(max-aspect-ratio: 1/1), (max-width: 700px)').matches;
   const used = k => leaves.filter(s => s.projects.includes(k));
   const owners = Object.keys(proj).filter(k => used(k).length).sort((a, b) => !!POSITIONS[b] - !!POSITIONS[a]);
   const name = k => POSITIONS[k] || proj[k].title, short = k => SHORT[k] || k;
   const first = leaves.find(s => s.name === pick0);
-  // phones open zoomed on the first sector, because the whole wheel's labels are too small to read there
-  let who = first && owners.includes(from) ? from : null, pick = first?.name || null, sector = first ? first.cat : small ? 0 : null;
+  let who = first && owners.includes(from) ? from : null, pick = first?.name || null, sector = first ? first.cat : null;
   const root = h('div', 'sk live');
 
   const nav = h('div', 'sk-nav'); // positions and projects, shown on the bottom screen
@@ -78,9 +77,9 @@ export function skillsView(proj, pick0, from) {
     stage.querySelectorAll('[data-k]').forEach(g => { g.classList.toggle('dim', !!rel && !rel.has(g.dataset.k)); g.classList.toggle('sel', pick === g.dataset.k); });
     stage.querySelectorAll('[data-e]').forEach(q => q.classList.toggle('dim', !!rel && !rel.has(q.dataset.e)));
     stage.querySelectorAll('[data-c]').forEach(q => q.classList.toggle('dim', !!cats && !cats.has(+q.dataset.c)));
-    root.classList.toggle('whole', sector === null);
+    root.classList.add('whole'); // the wheel is always shown in full; picking turns it, never zooms
     // with the whole wheel up, the lit skills grow so the pattern reads at a glance
-    root.classList.toggle('hot', sector === null && !!rel);
+    root.classList.toggle('hot', !!rel);
     // lines lit before and after stay put; only new ones draw out, and dropped ones fade with their dim class
     stage.querySelectorAll('line').forEach(q => q.classList.toggle('lit', !!rel && !q.classList.contains('dim')));
     nav.querySelectorAll('.sk-group').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === 'clear' ? !rel : b.dataset.k === who)));
@@ -163,16 +162,12 @@ export function skillsView(proj, pick0, from) {
     const core = el('g', { 'data-t': 'clear' }, svg); el('circle', { cx, cy, r: 46, class: 'core' }, core); el('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', class: 'core-t' }, core, 'Chase');
   }
   stage.append(svg);
-  const show = () => { svg.setAttribute('viewBox', box.join(' ')); svg.classList.toggle('zoomed', sector !== null); };
-  const radiusNow = s => radius(s) * (sector === null && lit()?.has(s.name) ? (small ? 2.6 : 1.6) : 1);
+  const show = () => svg.setAttribute('viewBox', box.join(' '));
+  const radiusNow = s => radius(s) * (lit()?.has(s.name) ? (small ? 2.6 : 1.6) : 1);
   /* turn, zoom and dot size move together from wherever they are now */
   const glide = () => {
-    let to = sector === null ? 0 : -span[sector].mid, goal = [...FULL];
-    if (sector === null) { if (small && lit()) goal = [105, 105, 790, 790]; } // phones drop the rim text, so crop to the dots
-    else {
-      const w = 560, hgt = w * (stage.clientHeight / stage.clientWidth || 1);
-      goal = [cx + 45, (pick ? at(pick, to)[1] : cy) - hgt / 2, w, hgt]; // a picked skill sits mid-height
-    }
+    // phones hide the rim labels, so the same whole wheel is framed without their margin
+    const to = sector === null ? 0 : -span[sector].mid, goal = small ? [95, 95, 810, 810] : FULL;
     const from = { turn, box: [...box], r: skills.map(s => +dots.get(s.name).getAttribute('r')) }, d = ((to - turn) % 360 + 540) % 360 - 180, size = skills.map(radiusNow);
     cancelAnimationFrame(raf);
     let t0 = null;
@@ -185,18 +180,7 @@ export function skillsView(proj, pick0, from) {
     };
     frame(performance.now());
   };
-  // drag pans and ctrl/pinch zooms once a sector is zoomed
-  const zoom = f => { if (sector === null) return; cancelAnimationFrame(raf); const w = Math.min(FULL[2], Math.max(300, box[2] * f)), k = w / box[2]; box = [box[0] + box[2] * (1 - k) / 2, box[1] + box[3] * (1 - k) / 2, w, box[3] * k]; show(); };
   new ResizeObserver(() => glide()).observe(stage);
-  let start = null, moved = false;
-  stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : .87); }, { passive: false });
-  stage.addEventListener('pointerdown', e => { start = [e.clientX, e.clientY]; moved = false; });
-  stage.addEventListener('pointermove', e => {
-    if (!start || sector === null) return; const dx = e.clientX - start[0], dy = e.clientY - start[1]; if (!moved && Math.hypot(dx, dy) < 5) return;
-    moved = true; cancelAnimationFrame(raf); const k = box[2] / svg.getBoundingClientRect().width; box[0] -= dx * k; box[1] -= dy * k; start = [e.clientX, e.clientY]; show();
-  });
-  addEventListener('pointerup', () => { start = null; });
-  stage.addEventListener('click', e => { if (moved) e.stopPropagation(); }, true); // a drag is not a pick
 
   const draw = () => { paint(); glide(); detail.scrollTop = 0; more(); };
 

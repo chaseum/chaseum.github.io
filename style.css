@@ -745,3 +745,15 @@ div.cart { display: flex; align-items: center; gap: 10px; max-width: 100%; box-s
 .manual h2, #banner .logo p .tag { background: color-mix(in srgb, var(--c, #e6afc2) 55%, #355241); color: #f4f1dc; }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner .logo .tag { white-space: normal; max-width: 100%; } }
 @media (min-aspect-ratio: 1/1) and (min-width: 701px) { #banner .logo p .tag { top: calc(var(--u) * -1); } }
+
+/* color in the bubble: it takes the project's color, and the key words are picked out */
+#banner .logo p::before, #banner .logo p::after { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='30 80 362 186' preserveAspectRatio='none'%3E%3Cpath d='M70 100C120 84 200 98 270 88C330 80 376 92 384 130C392 170 372 182 382 214C390 246 340 262 290 258C220 252 160 266 100 258C52 254 40 232 46 200C50 170 30 150 40 128C46 108 56 104 70 100Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='30 80 362 186' preserveAspectRatio='none'%3E%3Cpath d='M70 100C120 84 200 98 270 88C330 80 376 92 384 130C392 170 372 182 382 214C390 246 340 262 290 258C220 252 160 266 100 258C52 254 40 232 46 200C50 170 30 150 40 128C46 108 56 104 70 100Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+#banner .logo p::before { background: color-mix(in srgb, var(--c, #cfe1a8) 55%, #f4f1dc); opacity: .94; }
+#banner .logo p::after { background: color-mix(in srgb, var(--c, #e6afc2) 70%, #b0567a); opacity: .85; }
+#banner .logo p em { font-style: normal; font-weight: 900; color: #962f5c; }
+#banner .logo p em:nth-of-type(3n+2) { color: #14655a; } #banner .logo p em:nth-of-type(3n) { color: #7a4d06; }
+/* the wheel stays full size on phones, where its labels would be a few pixels tall: the colored chips under it name things */
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { .sk .sk-stage .wheel text.leaf, .sk .sk-stage .wheel text.area, .sk .sk-stage .catname, .sk.hot .sk-stage .wheel text.leaf, .sk.hot .sk-stage .wheel text.area { display: none; } }
+/* in the wheel's box, View code and the skill chips are the same size */
+#manual .sk-detail .sk-row .sk-pj, #manual .sk-detail a.cart { box-sizing: border-box; min-height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 3px 12px; font-size: var(--s); line-height: 1.2; }
+#manual .sk-detail a.cart .cwords b { font-size: var(--s); line-height: 1.2; }
