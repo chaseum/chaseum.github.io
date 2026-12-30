@@ -675,8 +675,6 @@ a.cart.in .clabel { animation: cartin .7s cubic-bezier(.3,1.5,.5,1); }
 .manual .job a.cart .cwords b { margin: 0; }
 .dur { display: inline-block; padding: 0 8px; border-radius: 99px; background: #e9f5db; box-shadow: inset 0 0 0 1.5px #8fb07a; color: #213327; font-weight: 800; white-space: nowrap; }
 .sk-at { display: block; font-weight: 700; }
-/* the blob's Open is the second button on the screen, so it is outlined; the bar below is the filled one */
-#dash #banner .logo p i.d4 { background: transparent; color: #213327; box-shadow: inset 0 0 0 2px #355241; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { a.cart, a.cart.in .clabel { transition: none; animation: none; } }
 a.cart { flex: none; }
 #toc a.cart { align-self: center; margin: 4px 0 10px; }
@@ -739,3 +737,11 @@ div.cart { display: flex; align-items: center; gap: 10px; max-width: 100%; box-s
   #banner .logo .reach { position: absolute; left: 0; top: 74vh; margin: 0; }
   #banner .logo p { font-size: clamp(13px, calc(var(--u) * 5.6), 17px); line-height: 1.45; max-width: min(var(--col), 400px); }
 }
+
+/* the colored name tag on the bubble */
+#banner .logo p .tag { position: absolute; left: calc(var(--u) * 10); top: calc(var(--u) * -9); padding: calc(var(--u) * 3.5) calc(var(--u) * 11); border-radius: 999px; background: var(--c, #e6afc2); color: #213327; font: 800 calc(var(--u) * 8.5)/1 var(--sans); transform: rotate(-4deg); white-space: nowrap; }
+#banner .logo p, #banner .logo p .tag { font-family: var(--sans); font-weight: 800; font-size: max(12px, calc(var(--u) * 7.4)); letter-spacing: 0; }
+#banner .logo p .tag { line-height: 1; }
+.manual h2, #banner .logo p .tag { background: color-mix(in srgb, var(--c, #e6afc2) 55%, #355241); color: #f4f1dc; }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) { #banner .logo .tag { white-space: normal; max-width: 100%; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 701px) { #banner .logo p .tag { top: calc(var(--u) * -1); } }
